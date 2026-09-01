@@ -1,6 +1,6 @@
 ---
 date: "2025-07-13 07:55"
-title: Exploring Kubernetes - Developer to Platform Engineer Guide
+title: Developer to Platform Engineer Guide
 description: A practical journey through Kubernetes for developers and platform engineers. Learn core concepts, kubectl, and Helm through real-world scenarios.
 ---
 <img src="images/exploring_kubernetes.png" alt="Exploring Kubernetes" class="img-responsive-right" width="300">
