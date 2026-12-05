@@ -27,23 +27,12 @@ This is the moment it becomes real.
 
 ## The Deployment Journey
 
-```mermaid
-graph TD
-    A[You: kubectl apply] --> B[Deployment Created]
-    B --> C[ReplicaSet Created]
-    C --> D1[Pod 1]
-    C --> D2[Pod 2]
-    D1 --> E1[nginx container]
-    D2 --> E2[nginx container]
+Everything in this article starts with one command and one file. Here is what that single `kubectl apply` sets in motion:
 
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E2 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![kubectl apply sends one file. It creates a Deployment named nginx-deployment, which keeps 2 replicas of nginx:1.21. The Deployment creates a ReplicaSet, which keeps the Pod count at 2, and the ReplicaSet creates Pod 1 and Pod 2, each running an nginx container.](../../images/kubectl_first_deploy/what_apply_creates.svg){ width="900" }
+<figcaption>You write the Deployment. Kubernetes creates the ReplicaSet and the Pods for you, and keeps them at the count you asked for.</figcaption>
+</figure>
 
 ---
 
@@ -104,29 +93,14 @@ spec:
 
     **How label matching works:**
 
-    ```mermaid
-    graph TD
-        Deployment["<b>Deployment</b><br/>selector:<br/>matchLabels:<br/>app: nginx"]
+    ![Two Pods wear the label app: nginx and a third wears app: redis. The Deployment's selector app: nginx and the Service's selector app: nginx both point to the two nginx Pods: the Deployment manages them and the Service sends incoming traffic to them. No selector matches the redis Pod, so both ignore it.](../../images/kubectl_first_deploy/labels_glue.svg){ width="900" }
 
-        Deployment -->|"creates & manages"| Pod1["<b>Pod 1</b><br/>labels:<br/>app: nginx"]
-        Deployment -->|"creates & manages"| Pod2["<b>Pod 2</b><br/>labels:<br/>app: nginx"]
-
-        Pod1 <-->|"label match:<br/>app: nginx"| Service["<b>Service</b><br/>selector:<br/>app: nginx"]
-        Pod2 <-->|"label match:<br/>app: nginx"| Service
-
-        Traffic["Traffic"] -->|"external traffic"| Service
-
-        style Deployment fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Pod1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Pod2 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Service fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Traffic fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
+    *Both selectors look for the same tag. A Pod without it is invisible to them, whatever its name.*
 
     **The critical rule:** All three must have `app: nginx` for this to work:
 
     - Deployment's `selector.matchLabels` → finds Pods to manage
-    - Pod's `labels` → identifies which Deployment owns it
+    - Pod's `labels` → the tag both selectors look for (ownership is recorded separately, in the Pod's `ownerReferences`)
     - Service's `selector` → finds Pods to route traffic to
 
     **If labels don't match, nothing connects.** This is the #1 beginner mistake.

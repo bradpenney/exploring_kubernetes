@@ -25,28 +25,10 @@ Understanding what Helm actually does makes you a better troubleshooter. When so
 
 ---
 
-```mermaid
-graph LR
-    Chart["Chart Templates<br/>(blueprint)"]
-    Values["Your values.yaml<br/>(your settings)"]
-    Engine["Helm Engine<br/>(template renderer)"]
-    Manifests["Kubernetes YAML<br/>(rendered output)"]
-    API["Kubernetes API<br/>(cluster)"]
-    Running["Running Resources<br/>Pods, Services..."]
-
-    Chart --> Engine
-    Values --> Engine
-    Engine --> Manifests
-    Manifests --> API
-    API --> Running
-
-    style Chart fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Values fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Engine fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Manifests fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style API fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Running fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A chart template has blanks such as replicas: {{ .Values.replicaCount }} and image: {{ .Values.image.tag }}. Your values.yaml sets replicaCount: 2 and image tag 1.21. Helm renders the two together on your machine into plain Kubernetes YAML, replicas: 2 and the 1.21 image, and that plain YAML is what reaches the cluster, which runs 2 Pods.](../../images/helm_understanding/render.svg){ width="900" }
+<figcaption>Helm is a YAML generator. By the time anything reaches the cluster, the blanks are filled and it is ordinary Kubernetes YAML.</figcaption>
+</figure>
 
 ---
 
@@ -100,29 +82,10 @@ You'll see familiar resource types: `kind: Deployment`, `kind: Service`, `kind: 
 
 Even though Helm created everything, the Kubernetes resource hierarchy is the same as if you had written the YAML yourself. A Helm release creates a **Deployment**, which manages a **ReplicaSet**, which manages **Pods**. A **Service** routes traffic to those Pods using label selectors.
 
-```mermaid
-graph TD
-    H["Helm Release: my-app<br/>(tracks everything)"]
-    Dep["Deployment<br/>(manages the update strategy)"]
-    RS["ReplicaSet<br/>(ensures N copies running)"]
-    P1["Pod 1<br/>(running container)"]
-    P2["Pod 2<br/>(running container)"]
-    Svc["Service<br/>(stable network entry point)"]
-
-    H --> Dep
-    Dep --> RS
-    RS --> P1
-    RS --> P2
-    Svc <-.->|"routes traffic to"| P1
-    Svc <-.->|"routes traffic to"| P2
-
-    style H fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Dep fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style RS fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Svc fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A dashed boundary marks the Helm release my-app. Inside it, the same objects you would write by hand: a Deployment that creates a ReplicaSet, which creates two Pods, and a Service that routes to them. Beside it, the release's history: one Secret per revision, named sh.helm.release.v1.my-app.v1, v2 and v3. helm upgrade, rollback and uninstall all read these Secrets, so never edit or delete them.](../../images/helm_understanding/release.svg){ width="900" }
+<figcaption>Inside the release are the same objects you would write by hand. The release itself is only Helm's record of them.</figcaption>
+</figure>
 
 **Where Helm adds value beyond a raw `kubectl apply`:**
 
@@ -154,25 +117,10 @@ kubectl get secrets -l owner=helm
 
 Here is the honest challenge with Helm: when something breaks, **you have to debug through multiple abstraction layers**. Each layer is a place where things can go wrong.
 
-```mermaid
-graph TD
-    Values["values.yaml<br/>Your settings"]
-    Templates["Chart Templates<br/>Go templating logic"]
-    Rendered["Rendered YAML<br/>What Helm generates"]
-    K8s["Kubernetes Resources<br/>What actually runs"]
-    Error["❌ Error<br/>Which layer?"]
-
-    Values --> Templates
-    Templates --> Rendered
-    Rendered --> K8s
-    K8s --> Error
-
-    style Values fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Templates fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Rendered fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style K8s fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Error fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Four stacked layers, with the command that checks each. Template logic: what does the chart expect? helm show values. Applied values: what configuration was used? helm get values. Rendered YAML: what did Helm actually apply? helm get manifest. Running resources: are the Pods running? kubectl get pods and describe pod. An arrow says to trace upwards from the bottom. A dashed line between applied values and rendered YAML marks where a template error stops: nothing renders, so nothing reaches the cluster.](../../images/helm_understanding/layers.svg){ width="900" }
+<figcaption>Each layer has its own command. A template error never gets as far as the cluster, so <code>kubectl</code> will not show it.</figcaption>
+</figure>
 
 ### Common Troubleshooting Scenarios
 

@@ -66,28 +66,10 @@ You have access to YOUR namespace, not the whole cluster.
 
 **Namespace isolation means you only see resources in YOUR namespace by design.** Other teams have their own namespaces isolated from yours. If `kubectl get pods` returns "No resources found," that's normal—you haven't deployed anything yet. Other teams' applications are running in their namespaces, invisible to you unless you explicitly switch namespaces with `-n other-namespace`. This isolation is a security and organizational feature, not a limitation.
 
-```mermaid
-graph TD
-    You[You<br/>Developer]
-    kubectl[kubectl CLI]
-    auth[Your Identity<br/>AWS IAM / Azure AD / OIDC / Cert]
-    kubeconfig[~/.kube/config<br/>generated config]
-    cluster[Kubernetes Cluster]
-    namespace[Your Namespace<br/>dev-yourteam]
-
-    You -->|runs commands| kubectl
-    kubectl -->|reads| kubeconfig
-    kubeconfig -->|authenticates with| auth
-    auth -->|proves identity to| cluster
-    cluster -->|grants access to| namespace
-
-    style You fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style kubectl fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style auth fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style kubeconfig fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style cluster fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style namespace fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![On the left, you run kubectl on your laptop; your kubeconfig file says which cluster to reach and who you are. The request passes an identity check, done by cloud IAM, Microsoft Entra ID, OIDC or a certificate. On the right, your company's cluster holds four namespaces: dev-yourteam is lit and holds your Pods, while team-payments, team-search and kube-system are dimmed, reachable only where role-based access control grants access.](../../images/kubectl_access/connecting.svg){ width="900" }
+<figcaption>Every <code>kubectl</code> command carries your identity. The cluster checks it, then lets you work in your own namespace.</figcaption>
+</figure>
 
 ---
 
@@ -405,49 +387,10 @@ But you don't create this file manually—your platform team's instructions will
 
 **Check what your platform team told you:**
 
-```mermaid
-graph TD
-    Start[Platform team gave you<br/>instructions]
-    CheckInstructions{What did they<br/>tell you to install?}
-
-    AWS[AWS CLI<br/>aws]
-    GCP[gcloud CLI<br/>gcloud]
-    Azure[Azure CLI<br/>az]
-    Browser[Login via<br/>browser/portal]
-    CertFile[Certificate files<br/>.crt and .key]
-    ConfigFile[kubeconfig file<br/>to copy]
-
-    Start --> CheckInstructions
-
-    CheckInstructions -->|aws CLI| AWS
-    CheckInstructions -->|gcloud CLI| GCP
-    CheckInstructions -->|az CLI| Azure
-    CheckInstructions -->|Browser login<br/>URL/portal| Browser
-    CheckInstructions -->|Certificate files| CertFile
-    CheckInstructions -->|Just a config file| ConfigFile
-
-    AWS --> CloudProvider[☁️ Cloud Provider<br/>AWS EKS tab]
-    GCP --> CloudProvider2[☁️ Cloud Provider<br/>GKE tab]
-    Azure --> CloudProvider3[☁️ Cloud Provider<br/>AKS tab]
-    Browser --> OIDC[🔐 OIDC/SSO Login tab]
-    CertFile --> Certificate[🔑 Certificate-Based Auth tab]
-    ConfigFile --> Shared[⚠️ Shared Config File tab<br/>Anti-pattern]
-
-    style Start fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CheckInstructions fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CloudProvider fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CloudProvider2 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CloudProvider3 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style OIDC fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Certificate fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Shared fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style AWS fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style GCP fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Azure fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Browser fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CertFile fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style ConfigFile fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A decision fan. What your platform team's setup instructions handed you decides which tab below to read: a cloud CLI to install (aws, gcloud or az) leads to the Cloud Provider tab for EKS, GKE or AKS; a login page in your browser leads to the OIDC/SSO Login tab; certificate files ending .crt and .key lead to the Certificate-Based Auth tab; and just a kubeconfig file leads to the Shared Config File tab, marked red as an anti-pattern: ask for your own credentials.](../../images/kubectl_access/which_method.svg){ width="900" }
+<figcaption>Match what you were handed to the tab below. A shared kubeconfig file is the one to push back on.</figcaption>
+</figure>
 
 <div class="grid cards" markdown>
 

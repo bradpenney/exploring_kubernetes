@@ -40,22 +40,10 @@ Let's get you set up and connected.
 
 **Important:** `Helm` uses the same `kubeconfig` credentials you set up in [Getting kubectl Access](../kubectl/access.md). Everything you learned there about authentication, contexts, and namespaces applies to `Helm`—it's using the exact same configuration.
 
-```mermaid
-graph TD
-    You[You<br/>Developer]
-    Helm[Helm CLI]
-    kubectl[kubectl<br/>Credentials]
-    cluster[Kubernetes Cluster]
-
-    You -->|runs| Helm
-    Helm -->|uses| kubectl
-    kubectl -->|authenticates to| cluster
-
-    style You fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Helm fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style kubectl fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style cluster fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two command-line tools, kubectl and helm, both read the same kubeconfig file, which names your cluster, your user and your namespace, dev-yourteam. Helm is a separate tool and does not call kubectl. With the same identity, both reach the same namespace in the cluster: whatever kubectl can do there, helm can too, and nothing more.](../../images/helm_access/shared_kubeconfig.svg){ width="900" }
+<figcaption>Helm needs nothing new: it uses the kubeconfig your platform team already set up for <code>kubectl</code>.</figcaption>
+</figure>
 
 ---
 

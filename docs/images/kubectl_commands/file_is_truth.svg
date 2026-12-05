@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>On the left, deployment.yaml, kept in Git, says replicas: 3. kubectl apply makes the cluster on the right match the file: 3 Pods. kubectl scale changes the cluster but not the file, so the next apply resets it; it is break-glass only. kubectl delete removes resources with no confirmation.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="450" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="50.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Your YAML file is the source of truth; the cluster follows it</text>
+<path d="M70,130 h150 l30,30 v190 h-180 Z" fill="#2d3748" stroke="#f59e0b" stroke-width="2.5"/>
+<path d="M220,130 v30 h30" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="160.0" y="152.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">deployment.yaml</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="86.0" y="192.0" font-size="12" fill="#a0aec0" text-anchor="start" font-weight="normal">kind: Deployment</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="86.0" y="214.0" font-size="12" fill="#a0aec0" text-anchor="start" font-weight="normal">spec:</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="86.0" y="236.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="normal">  replicas: 3</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="86.0" y="258.0" font-size="12" fill="#a0aec0" text-anchor="start" font-weight="normal">  template: …</text>
+<text x="160.0" y="375.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">in Git, reviewed</text>
+<rect x="560" y="110" width="300" height="250" rx="18" fill="#2d3748" fill-opacity="0.35" stroke="#a0aec0" stroke-opacity="0.6" stroke-width="2"/>
+<text x="710.0" y="138.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">The cluster</text>
+<ellipse cx="621.5" cy="305.0" rx="49.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="578.0,260.0 644.0,260.0 665.0,246.5 599.0,246.5" fill="#6a9a7e"/>
+<rect x="578.0" y="260.0" width="66.0" height="40.0" fill="#2b7048"/>
+<rect x="578.0" y="260.0" width="66.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="644.0,300.0 644.0,260.0 665.0,246.5 665.0,286.5" fill="#173d27"/>
+<polygon points="596.0,258.0 620.0,258.0 631.2,250.8 607.2,250.8" fill="#f8bb54"/>
+<rect x="596.0" y="258.0" width="24.0" height="24.0" fill="#f59e0b"/>
+<rect x="596.0" y="258.0" width="24.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="620.0,282.0 620.0,258.0 631.2,250.8 631.2,274.8" fill="#865606"/>
+<ellipse cx="709.5" cy="305.0" rx="49.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="666.0,260.0 732.0,260.0 753.0,246.5 687.0,246.5" fill="#6a9a7e"/>
+<rect x="666.0" y="260.0" width="66.0" height="40.0" fill="#2b7048"/>
+<rect x="666.0" y="260.0" width="66.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="732.0,300.0 732.0,260.0 753.0,246.5 753.0,286.5" fill="#173d27"/>
+<polygon points="684.0,258.0 708.0,258.0 719.2,250.8 695.2,250.8" fill="#f8bb54"/>
+<rect x="684.0" y="258.0" width="24.0" height="24.0" fill="#f59e0b"/>
+<rect x="684.0" y="258.0" width="24.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="708.0,282.0 708.0,258.0 719.2,250.8 719.2,274.8" fill="#865606"/>
+<ellipse cx="797.5" cy="305.0" rx="49.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="754.0,260.0 820.0,260.0 841.0,246.5 775.0,246.5" fill="#6a9a7e"/>
+<rect x="754.0" y="260.0" width="66.0" height="40.0" fill="#2b7048"/>
+<rect x="754.0" y="260.0" width="66.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="820.0,300.0 820.0,260.0 841.0,246.5 841.0,286.5" fill="#173d27"/>
+<polygon points="772.0,258.0 796.0,258.0 807.2,250.8 783.2,250.8" fill="#f8bb54"/>
+<rect x="772.0" y="258.0" width="24.0" height="24.0" fill="#f59e0b"/>
+<rect x="772.0" y="258.0" width="24.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="796.0,282.0 796.0,258.0 807.2,250.8 807.2,274.8" fill="#865606"/>
+<text x="710.0" y="335.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="normal">3 Pods, matching the file</text>
+<line x1="265" y1="190" x2="545" y2="190" stroke="#f59e0b" stroke-width="4" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="405.0" y="178.0" font-size="13" fill="#fbbf24" text-anchor="middle" font-weight="normal">kubectl apply -f</text>
+<text x="405.0" y="210.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">make the cluster match the file</text>
+<path d="M405,395 C470,395 520,380 560,345" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="335.0" y="400.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">kubectl scale</text>
+<text x="335.0" y="420.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">changes the cluster, not the file:</text>
+<text x="335.0" y="437.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the next apply resets it (break-glass only)</text>
+<line x1="710" y1="420" x2="710" y2="375" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="710.0" y="440.0" font-size="12" fill="#fc8181" text-anchor="middle" font-weight="normal">kubectl delete</text>
+<text x="710.0" y="458.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="normal" font-style="italic">removes it, no confirmation</text>
+</svg>

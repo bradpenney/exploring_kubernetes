@@ -34,75 +34,14 @@ This guide is for application developers who need to deploy their code to a Kube
 Day One offers two paths depending on how your team works with Kubernetes:
 
 - **kubectl Path (From Scratch)**: Write YAML manifests manually and deploy with `kubectl apply` commands
-- **Helm Path (Package Manager)**: Use packaged charts and deploy with `helm install` commands
+- **Helm Path (Package Manager)**: Use packaged charts, deploy with `helm install`, and customize through a values file instead of raw YAML
 
-Both paths follow a similar pattern and reach the same destination—a deployed application. The difference is in the tools you use. Choose the journey that matches how your team deploys applications:
+Both paths follow a similar pattern and reach the same destination—a deployed application. The difference is in the tools you use. The map below shows where they split and where they meet again:
 
-=== "kubectl Journey (From Scratch)"
-
-    ```mermaid
-    flowchart TD
-        Start[You receive kubectl<br/>credentials]
-        Connect[Connect to cluster<br/>kubectl config]
-        Verify[Verify access<br/>kubectl get nodes]
-        Check[Check your namespace<br/>kubectl config view]
-        Deploy[Deploy your app<br/>kubectl apply -f app.yaml]
-        Watch[Watch deployment<br/>kubectl get pods]
-        Logs[Check logs<br/>kubectl logs pod-name]
-        Success[App running!<br/>Confidence built]
-
-        Start --> Connect
-        Connect --> Verify
-        Verify --> Check
-        Check --> Deploy
-        Deploy --> Watch
-        Watch --> Logs
-        Logs --> Success
-
-        style Start fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Connect fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Verify fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Check fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Deploy fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Watch fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Logs fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Success fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
-
-    **The kubectl path:** Write YAML manifests by hand, deploy with `kubectl apply`, understand every building block from the ground up.
-
-=== "Helm Journey (Package Manager)"
-
-    ```mermaid
-    flowchart TD
-        Start[You receive kubectl<br/>credentials]
-        InstallHelm[Install Helm CLI<br/>brew install helm]
-        Connect[Connect to cluster<br/>helm list]
-        Repo[Add chart repository<br/>helm repo add]
-        Deploy[Deploy your app<br/>helm install my-app chart/]
-        Watch[Watch deployment<br/>helm status my-app]
-        Logs[Check logs<br/>kubectl logs pod-name]
-        Success[App running!<br/>Confidence built]
-
-        Start --> InstallHelm
-        InstallHelm --> Connect
-        Connect --> Repo
-        Repo --> Deploy
-        Deploy --> Watch
-        Watch --> Logs
-        Logs --> Success
-
-        style Start fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style InstallHelm fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Connect fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Repo fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Deploy fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Watch fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Logs fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Success fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
-
-    **The Helm path:** Use packaged charts (from CI/CD or vendors), deploy with `helm install`, customize through values files rather than raw YAML.
+<figure markdown>
+![A route map of the two Day One paths. Both start the same way: get credentials from your platform team, then connect with a kubeconfig context and check your namespace, which Helm uses too. The route then forks. The kubectl path writes the YAML and runs kubectl apply. The Helm path installs the helm CLI and runs helm install with a chart. Both rejoin to watch the Pods start with kubectl get pods and read them with kubectl logs, ending at a running application.](../images/day_one_overview/two_paths.svg){ width="900" }
+<figcaption>Only the middle of the journey differs. Both paths connect with the same credentials, and both end in ordinary Pods that you check with <code>kubectl</code>.</figcaption>
+</figure>
 
 ## Understanding Your Context
 

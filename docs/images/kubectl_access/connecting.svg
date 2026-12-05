@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>On the left, you run kubectl on your laptop; your kubeconfig file says which cluster to reach and who you are. The request passes an identity check, done by cloud IAM, Microsoft Entra ID, OIDC or a certificate. On the right, your company's cluster holds four namespaces: dev-yourteam is lit and holds your Pods, while team-payments, team-search and kube-system are dimmed, reachable only where role-based access control grants access.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="50.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Your kubectl reaches one namespace in a shared cluster</text>
+<ellipse cx="139.5" cy="305.0" rx="100.5" ry="12.6" fill="#000" fill-opacity="0.4"/>
+<polygon points="45.0,286.0 185.0,286.0 234.0,254.5 94.0,254.5" fill="#9ba6b5"/>
+<rect x="45.0" y="286.0" width="140.0" height="14.0" fill="#718096"/>
+<rect x="45.0" y="286.0" width="140.0" height="14.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="185.0,300.0 185.0,286.0 234.0,254.5 234.0,268.5" fill="#3e4652"/>
+<rect x="62" y="176" width="112" height="100" rx="8" fill="#1a202c" stroke="#718096" stroke-width="3"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="118.0" y="210.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="normal">$ kubectl</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="118.0" y="232.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="normal">get pods</text>
+<text x="118.0" y="330.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">You, running kubectl</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="118.0" y="350.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">~/.kube/config</text>
+<text x="118.0" y="368.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">says which cluster and who you are</text>
+<line x1="200" y1="230" x2="268" y2="230" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="320" cy="230" r="58" fill="url(#glow)"/>
+<path d="M320,182 L360,198 L360,236 Q360,268 320,284 Q280,268 280,236 L280,198 Z" fill="#6f55a3" stroke="#9f7aea" stroke-width="3"/>
+<path d="M300,232 L314,248 L342,214" fill="none" stroke="#e6e6e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320.0" y="318.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Identity check</text>
+<text x="320.0" y="338.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">cloud IAM, Entra ID,</text>
+<text x="320.0" y="355.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">OIDC, or a certificate</text>
+<line x1="372" y1="230" x2="452" y2="230" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="465" y="95" width="405" height="320" rx="18" fill="#2d3748" fill-opacity="0.35" stroke="#a0aec0" stroke-opacity="0.6" stroke-width="2"/>
+<text x="667.0" y="122.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Your company's cluster</text>
+<rect x="485" y="145" width="170" height="115" rx="12" fill="#48bb78" fill-opacity="0.16" stroke="#48bb78" stroke-width="2.5" stroke-dasharray=""/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="570.0" y="169.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="normal">dev-yourteam</text>
+<ellipse cx="531.6" cy="238.0" rx="24.6" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="513.0,209.0 539.0,209.0 550.2,201.8 524.2,201.8" fill="#7ab7ea"/>
+<rect x="513.0" y="209.0" width="26.0" height="24.0" fill="#4299e1"/>
+<rect x="513.0" y="209.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="539.0,233.0 539.0,209.0 550.2,201.8 550.2,225.8" fill="#24547b"/>
+<ellipse cx="573.6" cy="238.0" rx="24.6" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="555.0,209.0 581.0,209.0 592.2,201.8 566.2,201.8" fill="#7ecfa0"/>
+<rect x="555.0" y="209.0" width="26.0" height="24.0" fill="#48bb78"/>
+<rect x="555.0" y="209.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="581.0,233.0 581.0,209.0 592.2,201.8 592.2,225.8" fill="#276642"/>
+<ellipse cx="615.6" cy="238.0" rx="24.6" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="597.0,209.0 623.0,209.0 634.2,201.8 608.2,201.8" fill="#7ab7ea"/>
+<rect x="597.0" y="209.0" width="26.0" height="24.0" fill="#4299e1"/>
+<rect x="597.0" y="209.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="623.0,233.0 623.0,209.0 634.2,201.8 634.2,225.8" fill="#24547b"/>
+<rect x="680" y="145" width="170" height="115" rx="12" fill="#718096" fill-opacity="0.06" stroke="#718096" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="765.0" y="169.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal">team-payments</text>
+<polygon points="708.0,209.0 734.0,209.0 745.2,201.8 719.2,201.8" fill="#808895"/>
+<rect x="708.0" y="209.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="708.0" y="209.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="734.0,233.0 734.0,209.0 745.2,201.8 745.2,225.8" fill="#282e39"/>
+<polygon points="750.0,209.0 776.0,209.0 787.2,201.8 761.2,201.8" fill="#808895"/>
+<rect x="750.0" y="209.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="750.0" y="209.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="776.0,233.0 776.0,209.0 787.2,201.8 787.2,225.8" fill="#282e39"/>
+<polygon points="792.0,209.0 818.0,209.0 829.2,201.8 803.2,201.8" fill="#808895"/>
+<rect x="792.0" y="209.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="792.0" y="209.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="818.0,233.0 818.0,209.0 829.2,201.8 829.2,225.8" fill="#282e39"/>
+<rect x="680" y="145" width="170" height="115" rx="12" fill="#1a202c" fill-opacity="0.45"/>
+<rect x="485" y="285" width="170" height="115" rx="12" fill="#718096" fill-opacity="0.06" stroke="#718096" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="570.0" y="309.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal">team-search</text>
+<polygon points="513.0,349.0 539.0,349.0 550.2,341.8 524.2,341.8" fill="#808895"/>
+<rect x="513.0" y="349.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="513.0" y="349.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="539.0,373.0 539.0,349.0 550.2,341.8 550.2,365.8" fill="#282e39"/>
+<polygon points="555.0,349.0 581.0,349.0 592.2,341.8 566.2,341.8" fill="#808895"/>
+<rect x="555.0" y="349.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="555.0" y="349.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="581.0,373.0 581.0,349.0 592.2,341.8 592.2,365.8" fill="#282e39"/>
+<polygon points="597.0,349.0 623.0,349.0 634.2,341.8 608.2,341.8" fill="#808895"/>
+<rect x="597.0" y="349.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="597.0" y="349.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="623.0,373.0 623.0,349.0 634.2,341.8 634.2,365.8" fill="#282e39"/>
+<rect x="485" y="285" width="170" height="115" rx="12" fill="#1a202c" fill-opacity="0.45"/>
+<rect x="680" y="285" width="170" height="115" rx="12" fill="#718096" fill-opacity="0.06" stroke="#718096" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="765.0" y="309.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal">kube-system</text>
+<polygon points="708.0,349.0 734.0,349.0 745.2,341.8 719.2,341.8" fill="#808895"/>
+<rect x="708.0" y="349.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="708.0" y="349.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="734.0,373.0 734.0,349.0 745.2,341.8 745.2,365.8" fill="#282e39"/>
+<polygon points="750.0,349.0 776.0,349.0 787.2,341.8 761.2,341.8" fill="#808895"/>
+<rect x="750.0" y="349.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="750.0" y="349.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="776.0,373.0 776.0,349.0 787.2,341.8 787.2,365.8" fill="#282e39"/>
+<polygon points="792.0,349.0 818.0,349.0 829.2,341.8 803.2,341.8" fill="#808895"/>
+<rect x="792.0" y="349.0" width="26.0" height="24.0" fill="#4a5568"/>
+<rect x="792.0" y="349.0" width="26.0" height="24.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="818.0,373.0 818.0,349.0 829.2,341.8 829.2,365.8" fill="#282e39"/>
+<rect x="680" y="285" width="170" height="115" rx="12" fill="#1a202c" fill-opacity="0.45"/>
+<text x="570.0" y="272.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="bold">your namespace</text>
+<text x="667.0" y="432.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Other teams' namespaces: reachable only where RBAC grants access</text>
+</svg>

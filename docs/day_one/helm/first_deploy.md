@@ -25,27 +25,10 @@ This article covers the two ways you'll most likely encounter `Helm` in your dai
 
 ---
 
-```mermaid
-graph TD
-    Task[You need to deploy<br/>to the cluster]
-    Task --> Q{What are<br/>you deploying?}
-    Q -->|Your app| S1[CI/CD Pipeline Chart<br/>local directory or .tgz]
-    Q -->|Third-party tool| S2[Vendor Repository<br/>bitnami/nginx, prometheus...]
-    S1 --> V1[Edit values.yaml<br/>Set image tag and replicas]
-    S2 --> V2[Export and edit<br/>values.yaml]
-    V1 --> Install[helm install release-name chart]
-    V2 --> Install
-    Install --> Verify[Verify with helm list<br/>and kubectl get all]
-
-    style Task fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Q fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S2 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style V1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style V2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Install fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Verify fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A route map. You need to deploy something, and the route forks by where the chart comes from. For your own app, the chart comes from your CI pipeline as a directory or .tgz file, and you set your values such as the image tag and replica count. For a third-party tool, the chart comes from the vendor's repository; you export its default values with helm show values and edit them. Both routes rejoin at helm install with your values file, then verify with helm list and kubectl get all, ending at a running release.](../../images/helm_first_deploy/two_sources.svg){ width="900" }
+<figcaption>Where the chart comes from changes the first two steps. From <code>helm install</code> on, both paths are identical.</figcaption>
+</figure>
 
 ## Which Scenario Are You In?
 

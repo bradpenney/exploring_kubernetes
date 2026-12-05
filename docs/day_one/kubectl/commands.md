@@ -27,19 +27,10 @@ This guide organizes the essential commands by what you're trying to do, shows y
 
 **Start with read-only commands.** They're safe, informative, and help you understand what's actually running in your cluster before you make any changes.
 
-```mermaid
-graph TD
-    Start[Read-Only Commands<br/>✅ Safe to explore] --> Get[kubectl get<br/>List resources]
-    Start --> Describe[kubectl describe<br/>Detailed info + events]
-    Start --> Logs[kubectl logs<br/>Application output]
-    Start --> Explain[kubectl explain<br/>Documentation]
-
-    style Start fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Get fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Describe fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Logs fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Explain fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A Pod in the centre with four read-only commands around it. kubectl get lists what exists and whether it is running. kubectl describe shows the detail plus recent events. kubectl logs shows what the application printed. kubectl explain gives built-in documentation for any field. None of them change anything, so they are safe to run as often as you like.](../../images/kubectl_commands/read_only.svg){ width="900" }
+<figcaption>Four ways to look at the same thing. Reach for these first: they never change anything.</figcaption>
+</figure>
 
 These are the commands you'll run dozens of times per day. They're all equally important—use whichever one fits your current need:
 
@@ -290,24 +281,10 @@ These are the commands you'll run dozens of times per day. They're all equally i
 
 Now we move from read-only to commands that **modify your cluster**. These are still safe in your dev namespace, but use them with awareness.
 
-```mermaid
-graph TD
-    Start[Need to change<br/>resources?] --> Apply[kubectl apply<br/>Create/Update]
-    Apply --> Check{Is it working?}
-
-    Check -->|Yes| Scale[kubectl scale<br/>Adjust replicas]
-    Check -->|No| Delete[kubectl delete<br/>Remove resources]
-
-    Scale --> Done[Changes applied<br/>⚠️ Namespace modified]
-    Delete --> Done
-
-    style Start fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Apply fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Check fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Scale fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Delete fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Done fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![On the left, deployment.yaml, kept in Git, says replicas: 3. kubectl apply makes the cluster on the right match the file: 3 Pods. kubectl scale changes the cluster but not the file, so the next apply resets it; it is break-glass only. kubectl delete removes resources with no confirmation.](../../images/kubectl_commands/file_is_truth.svg){ width="900" }
+<figcaption>Change the file, then apply it. Anything you change in the cluster directly, the next <code>apply</code> undoes.</figcaption>
+</figure>
 
 === "kubectl apply"
 
@@ -436,35 +413,10 @@ graph TD
 
 When things break (and they will), these commands help you investigate and fix problems.
 
-```mermaid
-graph TD
-    Start[Something's broken?] --> Port[kubectl port-forward<br/>Test locally]
-    Port --> Works{Does it work<br/>locally?}
-
-    Works -->|No| Exec[kubectl exec<br/>Shell into pod]
-    Works -->|Yes| Rollout[kubectl rollout<br/>Check deployment]
-
-    Exec --> Debug[Debug inside<br/>container]
-    Rollout --> Fix{Need to<br/>rollback?}
-
-    Fix -->|Yes| Undo[kubectl rollout undo<br/>Revert to previous]
-    Fix -->|No| Restart[kubectl rollout restart<br/>Recreate pods]
-
-    Debug --> Solved[Problem identified<br/>⚠️ Fix and redeploy]
-    Undo --> Solved
-    Restart --> Solved
-
-    style Start fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Port fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Works fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Exec fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Rollout fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Debug fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Fix fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Undo fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Restart fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Solved fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A triage tree. First, kubectl rollout status: did the latest release finish? If not, it is a bad release: kubectl rollout undo rolls back, then fix the YAML. If it finished, kubectl port-forward tests whether the app answers directly. If it does not, the app itself is failing: look inside with kubectl logs or kubectl exec. If it does, the app is fine and the problem is in front of it, in the Service or Ingress. Investigation commands are green; rollout undo is amber because it changes the cluster, so commit the fix to your YAML afterwards.](../../images/kubectl_commands/triage.svg){ width="900" }
+<figcaption>Two questions split most problems three ways: a bad release, a broken app, or something in front of the app.</figcaption>
+</figure>
 
 === "kubectl port-forward"
 

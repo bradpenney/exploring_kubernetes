@@ -24,20 +24,10 @@ Now it's next week. Your CI/CD pipeline built a new image and you need to push a
 
 ---
 
-```mermaid
-flowchart TD
-    Q{What are you<br/>trying to do?}
-    Q -->|"See what's running"| Read["Read-Only Commands<br/>helm list · status · get values"]
-    Q -->|"Apply changes"| Manage["Management Commands<br/>helm upgrade · rollback · uninstall"]
-    Q -->|"Investigate a problem"| Debug["Helm Inspection Tools<br/>helm history · get manifest"]
-    Q -->|"Debug app behavior"| kubectl["Switch to kubectl<br/>logs · describe · port-forward"]
-
-    style Q fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Read fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Manage fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Debug fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style kubectl fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A decision fan with four branches. To see what's running, use the read-only helm list, helm status and helm get values. To change a release, use helm upgrade, helm rollback or helm uninstall, which change the cluster. To find what Helm did, use the read-only helm history and helm get manifest. To debug the application itself, go back to kubectl: logs, describe and port-forward.](../../images/helm_commands/which_command.svg){ width="900" }
+<figcaption>Start from the goal. Two of the four groups never change anything, and app problems are a <code>kubectl</code> job.</figcaption>
+</figure>
 
 ---
 

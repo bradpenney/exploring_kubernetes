@@ -28,34 +28,10 @@ This article reveals what Kubernetes created when you deployed your applicationâ
 
 When you deployed your application in [Your First Deployment](first_deploy.md), Kubernetes didn't just start containers. It created multiple resources working together in a specific hierarchy. Here's what got created and how they relate:
 
-```mermaid
-graph TD
-    Y1[You: kubectl apply<br/>deployment.yaml]
-
-    Y1 --> Dep[Deployment<br/>manages desired state]
-    Dep --> RS[ReplicaSet<br/>maintains pod count]
-    RS --> P1[Pod 1<br/>app: nginx]
-    RS --> P2[Pod 2<br/>app: nginx]
-    RS --> P3[Pod 3<br/>app: nginx]
-
-    P1 <-.->|Routes traffic| Svc[Service<br/>selector: app=nginx<br/>separate YAML]
-    P2 <-.->|Routes traffic| Svc
-    P3 <-.->|Routes traffic| Svc
-
-    Svc <-->|Requests & Responses| External[Other Apps<br/>Other Services<br/>External Traffic]
-
-    Svc -.- Y2[You: kubectl apply<br/>service.yaml]
-
-    style Y1 fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Y2 fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Dep fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style RS fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Svc fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style External fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three Pods labelled app: nginx sit in the centre. From above, kubectl apply of deployment.yaml creates a Deployment, which manages desired state and creates a ReplicaSet, which keeps the Pod count at 3 and creates the Pods. From below, kubectl apply of service.yaml creates a Service with selector app=nginx: a stable address that takes traffic from other apps, services and external clients and routes it to the Pods by label.](../../images/kubectl_understanding/hierarchy.svg){ width="900" }
+<figcaption>Two files, two jobs. The Deployment side keeps the right Pods running; the Service side gets traffic to them.</figcaption>
+</figure>
 
 **Pods are the center - two flows connect to them:**
 

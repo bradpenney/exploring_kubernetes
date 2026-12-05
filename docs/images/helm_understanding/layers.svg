@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Four stacked layers, with the command that checks each. Template logic: what does the chart expect? helm show values. Applied values: what configuration was used? helm get values. Rendered YAML: what did Helm actually apply? helm get manifest. Running resources: are the Pods running? kubectl get pods and describe pod. An arrow says to trace upwards from the bottom. A dashed line between applied values and rendered YAML marks where a template error stops: nothing renders, so nothing reaches the cluster.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="490" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="50.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">When it breaks, start at the bottom and work up</text>
+<ellipse cx="277.5" cy="155.0" rx="173.5" ry="9.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="110.0,110.0 410.0,110.0 445.0,87.5 145.0,87.5" fill="#6587a2"/>
+<rect x="110.0" y="110.0" width="300.0" height="40.0" fill="#24547b"/>
+<rect x="110.0" y="110.0" width="300.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="410.0,150.0 410.0,110.0 445.0,87.5 445.0,127.5" fill="#132e43"/>
+<text x="275.0" y="134.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Template logic</text>
+<text x="500.0" y="120.0" font-size="13" fill="#e6e6e6" text-anchor="start" font-weight="normal">What does the chart expect?</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="500.0" y="142.0" font-size="12" fill="#4299e1" text-anchor="start" font-weight="normal">helm show values &lt;chart&gt;</text>
+<ellipse cx="277.5" cy="250.0" rx="173.5" ry="9.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="110.0,205.0 410.0,205.0 445.0,182.5 145.0,182.5" fill="#897ba6"/>
+<rect x="110.0" y="205.0" width="300.0" height="40.0" fill="#574380"/>
+<rect x="110.0" y="205.0" width="300.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="410.0,245.0 410.0,205.0 445.0,182.5 445.0,222.5" fill="#2f2446"/>
+<text x="275.0" y="229.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Applied values</text>
+<text x="500.0" y="215.0" font-size="13" fill="#e6e6e6" text-anchor="start" font-weight="normal">What configuration was used?</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="500.0" y="237.0" font-size="12" fill="#9f7aea" text-anchor="start" font-weight="normal">helm get values &lt;release&gt;</text>
+<ellipse cx="277.5" cy="345.0" rx="173.5" ry="9.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="110.0,300.0 410.0,300.0 445.0,277.5 145.0,277.5" fill="#61908e"/>
+<rect x="110.0" y="300.0" width="300.0" height="40.0" fill="#1e615e"/>
+<rect x="110.0" y="300.0" width="300.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="410.0,340.0 410.0,300.0 445.0,277.5 445.0,317.5" fill="#103533"/>
+<text x="275.0" y="324.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Rendered YAML</text>
+<text x="500.0" y="310.0" font-size="13" fill="#e6e6e6" text-anchor="start" font-weight="normal">What did Helm actually apply?</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="500.0" y="332.0" font-size="12" fill="#38b2ac" text-anchor="start" font-weight="normal">helm get manifest &lt;release&gt;</text>
+<ellipse cx="277.5" cy="440.0" rx="173.5" ry="9.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="110.0,395.0 410.0,395.0 445.0,372.5 145.0,372.5" fill="#67937a"/>
+<rect x="110.0" y="395.0" width="300.0" height="40.0" fill="#276642"/>
+<rect x="110.0" y="395.0" width="300.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="410.0,435.0 410.0,395.0 445.0,372.5 445.0,412.5" fill="#153824"/>
+<text x="275.0" y="419.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Running resources</text>
+<text x="500.0" y="405.0" font-size="13" fill="#e6e6e6" text-anchor="start" font-weight="normal">Are the Pods actually running?</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="500.0" y="427.0" font-size="12" fill="#48bb78" text-anchor="start" font-weight="normal">kubectl get pods / describe pod</text>
+<line x1="70" y1="445" x2="70" y2="105" stroke="#f59e0b" stroke-width="4" marker-end="url(#arrow)"/>
+<text transform="rotate(-90 56 290)" x="56.0" y="290.0" font-size="12" fill="#f59e0b" text-anchor="middle" font-weight="bold">trace upwards</text>
+<line x1="100" y1="262" x2="850" y2="262" stroke="#fc8181" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="850.0" y="282.0" font-size="11" fill="#fc8181" text-anchor="end" font-weight="normal" font-style="italic">a template error stops here: nothing renders, nothing reaches the cluster</text>
+<text x="450.0" y="490.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Start where you see the symptom, then go up one layer at a time.</text>
+</svg>

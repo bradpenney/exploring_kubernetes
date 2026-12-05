@@ -23,22 +23,12 @@ You just found out your company uses Kubernetes. Or maybe you saw it on a job de
 
 ## The Container Orchestration Challenge
 
-```mermaid
-flowchart TD
-    Dev[Development<br/>docker-compose up<br/>✅ Easy]
-    Prod[Production<br/>100 servers<br/>1000s of containers]
-    Manual[Manual Management<br/>❌ Impossible]
-    K8s[Kubernetes<br/>✅ Automated]
+A few containers on one machine are easy to look after. Spread the same work across a hundred servers and someone has to keep track of every container, all the time.
 
-    Dev --> Prod
-    Prod --> Manual
-    Manual -.->|Solution| K8s
-
-    style Dev fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Prod fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Manual fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style K8s fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three panels. On a laptop, four containers run on one machine and docker compose up starts them: easy. With 100 servers managed by hand, a sample of 12 servers shows crashed containers and one dead server, with three questions nobody can answer fast enough. With Kubernetes, a control plane connected to every server keeps 90 containers running out of 90 desired, restarting crashes and moving work off dead servers.](../images/what_is_kubernetes/scale.svg){ width="900" }
+<figcaption>The same containers at three scales. On one machine you can manage them yourself; across 100 servers, Kubernetes watches every one and closes the gap between what you asked for and what is running.</figcaption>
+</figure>
 
 ## The Problem: Too Many Containers, Not Enough Hands
 
@@ -49,7 +39,7 @@ Imagine you've containerized your application. You have:
 - A cache container (Redis)
 - Maybe a message queue (RabbitMQ)
 
-**On your laptop:** Docker Compose handles this beautifully. One `docker-compose up` and everything runs.
+**On your laptop:** Docker Compose handles this beautifully. One `docker compose up` and everything runs.
 
 ??? info "Don't have Docker Compose experience? That's okay!"
     Not everyone comes to Kubernetes from Docker Compose—and that's perfectly fine.
@@ -110,19 +100,9 @@ Think of it like an operating system for a data center:
 
     **The flow:**
 
-    ```mermaid
-    flowchart LR
-        Image["<b>Container Image</b><br/>nginx:1.21<br/>(stored in registry)"]
-        Container["<b>Container</b><br/>Running nginx process<br/>(executing)"]
-        Pod["<b>Pod</b><br/>Kubernetes wrapper<br/>(managed by K8s)"]
+    ![On the left, the container image nginx:1.21, packaged layers stored in a registry and not running. An arrow labelled pulled and started, done by the container runtime, leads to a running container inside a Pod. The Pod is what Kubernetes schedules, restarts and gives an IP address; there is usually one container per Pod.](../images/what_is_kubernetes/image_container_pod.svg){ width="900" }
 
-        Image -->|"docker run<br/>or kubectl"| Container
-        Container -->|"wrapped inside"| Pod
-
-        style Image fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Container fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-        style Pod fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    ```
+    *The image is the package, the container is the running process, and the Pod is the wrapper Kubernetes manages.*
 
     **TL;DR:** Image = packaged app, Container = running app, Pod = Kubernetes' management unit for containers
 
@@ -255,7 +235,7 @@ The name "Kubernetes" means "helmsman" (ship pilot) in Greek. The logo is a ship
 
 **Kubernetes is NOT:**
 
-- ❌ A replacement for Docker (K8s uses Docker/containerd)
+- ❌ A replacement for container runtimes (it hands containers to one, usually containerd or CRI-O)
 - ❌ A cloud provider (it runs ON clouds)
 - ❌ Easy (it's powerful but complex)
 - ❌ Required for small projects (might be overkill)
