@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A Pod in the centre with four read-only commands around it. kubectl get lists what exists and whether it is running. kubectl describe shows the detail plus recent events. kubectl logs shows what the application printed. kubectl explain gives built-in documentation for any field. None of them change anything, so they are safe to run as often as you like.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="50.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Four read-only views of the same Pod: none of them change anything</text>
+<line x1="450" y1="255" x2="235" y2="130" stroke="#48bb78" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="450" y1="255" x2="665" y2="130" stroke="#48bb78" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="450" y1="255" x2="235" y2="350" stroke="#48bb78" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="450" y1="255" x2="665" y2="350" stroke="#48bb78" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="450" cy="260" r="85" fill="url(#glow)" opacity="0.6"/>
+<ellipse cx="467.5" cy="270.0" rx="83.5" ry="9.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="390.0,215.0 510.0,215.0 545.0,192.5 425.0,192.5" fill="#6a9a7e"/>
+<rect x="390.0" y="215.0" width="120.0" height="50.0" fill="#2b7048"/>
+<rect x="390.0" y="215.0" width="120.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="510.0,265.0 510.0,215.0 545.0,192.5 545.0,242.5" fill="#173d27"/>
+<polygon points="432.0,209.0 468.0,209.0 484.8,198.2 448.8,198.2" fill="#f8bb54"/>
+<rect x="432.0" y="209.0" width="36.0" height="34.0" fill="#f59e0b"/>
+<rect x="432.0" y="209.0" width="36.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="468.0,243.0 468.0,209.0 484.8,198.2 484.8,232.2" fill="#865606"/>
+<text x="462.0" y="291.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">my-app Pod</text>
+<rect x="40" y="80" width="300" height="105" rx="12" fill="#1a202c" fill-opacity="0.85" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="106.0" font-size="13" fill="#48bb78" text-anchor="start" font-weight="normal">kubectl get</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="130.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">NAME            READY  STATUS</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="147.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">my-app-7c5d…   1/1    Running</text>
+<text x="54.0" y="172.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal" font-style="italic">a list: what exists, is it running?</text>
+<rect x="560" y="80" width="300" height="105" rx="12" fill="#1a202c" fill-opacity="0.85" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="574.0" y="106.0" font-size="13" fill="#48bb78" text-anchor="start" font-weight="normal">kubectl describe</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="574.0" y="130.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">Image:   nginx:1.21</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="574.0" y="147.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">Events:  Pulled, Started</text>
+<text x="574.0" y="172.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal" font-style="italic">the detail, plus recent events</text>
+<rect x="40" y="300" width="300" height="105" rx="12" fill="#1a202c" fill-opacity="0.85" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="326.0" font-size="13" fill="#48bb78" text-anchor="start" font-weight="normal">kubectl logs</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="350.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">GET / 200</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="367.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">GET /health 200</text>
+<text x="54.0" y="392.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal" font-style="italic">what the app itself printed</text>
+<rect x="560" y="300" width="300" height="105" rx="12" fill="#1a202c" fill-opacity="0.85" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="574.0" y="326.0" font-size="13" fill="#48bb78" text-anchor="start" font-weight="normal">kubectl explain</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="574.0" y="350.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">FIELD: replicas &lt;integer&gt;</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="574.0" y="367.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal">number of desired pods</text>
+<text x="574.0" y="392.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal" font-style="italic">built-in docs for any field</text>
+<text x="450.0" y="435.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="bold">Safe to run as often as you like</text>
+</svg>

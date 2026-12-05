@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A cluster holds three namespaces. team-a and team-b each have their own Pods, Deployments, Services, ConfigMaps, Secrets and PersistentVolumeClaims. kube-system holds cluster components such as CoreDNS, kube-proxy and the network plugin's agents, and is marked hands off. Outside every namespace sit the cluster-scoped resources, one global copy shared by everyone: Nodes, PersistentVolumes, StorageClasses, the Namespaces themselves, ClusterRoles and CustomResourceDefinitions. kubectl api-resources --namespaced=false lists them.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Namespaces scope most objects; a few belong to the whole cluster</text>
+<rect x="40" y="75" width="820" height="400" rx="20" fill="#2d3748" fill-opacity="0.3" stroke="#a0aec0" stroke-opacity="0.6" stroke-width="2"/>
+<text x="60.0" y="102.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="bold">Cluster</text>
+<rect x="60" y="120" width="250" height="200" rx="14" fill="#48bb78" fill-opacity="0.08" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="185.0" y="145.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="normal">namespace: team-a</text>
+<rect x="70" y="165" width="111" height="26" rx="6" fill="#1a202c" stroke="#48bb78" stroke-opacity="0.8"/>
+<text x="125.5" y="182.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Pods</text>
+<rect x="189" y="165" width="111" height="26" rx="6" fill="#1a202c" stroke="#48bb78" stroke-opacity="0.8"/>
+<text x="244.5" y="182.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Deployments</text>
+<rect x="70" y="197" width="111" height="26" rx="6" fill="#1a202c" stroke="#48bb78" stroke-opacity="0.8"/>
+<text x="125.5" y="214.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Services</text>
+<rect x="189" y="197" width="111" height="26" rx="6" fill="#1a202c" stroke="#48bb78" stroke-opacity="0.8"/>
+<text x="244.5" y="214.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">ConfigMaps</text>
+<rect x="70" y="229" width="111" height="26" rx="6" fill="#1a202c" stroke="#48bb78" stroke-opacity="0.8"/>
+<text x="125.5" y="246.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Secrets</text>
+<rect x="189" y="229" width="111" height="26" rx="6" fill="#1a202c" stroke="#48bb78" stroke-opacity="0.8"/>
+<text x="244.5" y="246.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">PVCs</text>
+<rect x="328" y="120" width="250" height="200" rx="14" fill="#4299e1" fill-opacity="0.08" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="453.0" y="145.0" font-size="12" fill="#4299e1" text-anchor="middle" font-weight="normal">namespace: team-b</text>
+<rect x="338" y="165" width="111" height="26" rx="6" fill="#1a202c" stroke="#4299e1" stroke-opacity="0.8"/>
+<text x="393.5" y="182.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Pods</text>
+<rect x="457" y="165" width="111" height="26" rx="6" fill="#1a202c" stroke="#4299e1" stroke-opacity="0.8"/>
+<text x="512.5" y="182.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Deployments</text>
+<rect x="338" y="197" width="111" height="26" rx="6" fill="#1a202c" stroke="#4299e1" stroke-opacity="0.8"/>
+<text x="393.5" y="214.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Services</text>
+<rect x="457" y="197" width="111" height="26" rx="6" fill="#1a202c" stroke="#4299e1" stroke-opacity="0.8"/>
+<text x="512.5" y="214.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">ConfigMaps</text>
+<rect x="338" y="229" width="111" height="26" rx="6" fill="#1a202c" stroke="#4299e1" stroke-opacity="0.8"/>
+<text x="393.5" y="246.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Secrets</text>
+<rect x="457" y="229" width="111" height="26" rx="6" fill="#1a202c" stroke="#4299e1" stroke-opacity="0.8"/>
+<text x="512.5" y="246.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">PVCs</text>
+<rect x="596" y="120" width="250" height="200" rx="14" fill="#fc8181" fill-opacity="0.08" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="721.0" y="145.0" font-size="12" fill="#fc8181" text-anchor="middle" font-weight="normal">namespace: kube-system</text>
+<rect x="606" y="165" width="111" height="26" rx="6" fill="#1a202c" stroke="#fc8181" stroke-opacity="0.8"/>
+<text x="661.5" y="182.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">CoreDNS</text>
+<rect x="725" y="165" width="111" height="26" rx="6" fill="#1a202c" stroke="#fc8181" stroke-opacity="0.8"/>
+<text x="780.5" y="182.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">kube-proxy</text>
+<rect x="606" y="197" width="111" height="26" rx="6" fill="#1a202c" stroke="#fc8181" stroke-opacity="0.8"/>
+<text x="661.5" y="214.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">CNI agents</text>
+<text x="721.0" y="300.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="normal" font-style="italic">cluster system: hands off</text>
+<text x="70.0" y="352.0" font-size="13" fill="#fbbf24" text-anchor="start" font-weight="bold">Cluster-scoped: one global copy, shared by every namespace</text>
+<rect x="70" y="368" width="250" height="26" rx="6" fill="#1a202c" stroke="#f59e0b" stroke-opacity="0.8"/>
+<text x="195.0" y="385.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Nodes</text>
+<rect x="328" y="368" width="250" height="26" rx="6" fill="#1a202c" stroke="#f59e0b" stroke-opacity="0.8"/>
+<text x="453.0" y="385.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">PersistentVolumes</text>
+<rect x="586" y="368" width="250" height="26" rx="6" fill="#1a202c" stroke="#f59e0b" stroke-opacity="0.8"/>
+<text x="711.0" y="385.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">StorageClasses</text>
+<rect x="70" y="400" width="250" height="26" rx="6" fill="#1a202c" stroke="#f59e0b" stroke-opacity="0.8"/>
+<text x="195.0" y="417.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Namespaces themselves</text>
+<rect x="328" y="400" width="250" height="26" rx="6" fill="#1a202c" stroke="#f59e0b" stroke-opacity="0.8"/>
+<text x="453.0" y="417.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">ClusterRoles</text>
+<rect x="586" y="400" width="250" height="26" rx="6" fill="#1a202c" stroke="#f59e0b" stroke-opacity="0.8"/>
+<text x="711.0" y="417.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">CRDs</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="458.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">kubectl api-resources --namespaced=false</text>
+</svg>

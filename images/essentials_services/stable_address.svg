@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Two panels. Calling a Pod by IP: the frontend calls 10.42.0.5, but that Pod is gone and its replacement has the new address 10.42.0.17, so the hardcoded call breaks; Pods are replaced all the time and their IPs change. Calling a Service by name: the frontend calls backend-svc, which has a stable name and IP and forwards to whichever backend Pods exist now, at 10.42.0.9, 10.42.0.12 and 10.42.0.17.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="430" height="400" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="230.0" y="50.0" font-size="15" fill="#fc8181" text-anchor="middle" font-weight="bold">Calling a Pod by IP</text>
+<rect x="455" y="15" width="430" height="400" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="670.0" y="50.0" font-size="15" fill="#48bb78" text-anchor="middle" font-weight="bold">Calling a Service by name</text>
+<ellipse cx="120.5" cy="255.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="65.0,216.0 155.0,216.0 176.0,202.5 86.0,202.5" fill="#678cab"/>
+<rect x="65.0" y="216.0" width="90.0" height="34.0" fill="#275b87"/>
+<rect x="65.0" y="216.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,250.0 155.0,216.0 176.0,202.5 176.0,236.5" fill="#15324a"/>
+<polygon points="98.0,212.0 122.0,212.0 131.8,205.7 107.8,205.7" fill="#f8bb54"/>
+<rect x="98.0" y="212.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="98.0" y="212.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="122.0,234.0 122.0,212.0 131.8,205.7 131.8,227.7" fill="#865606"/>
+<text x="110.0" y="280.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">frontend</text>
+<line x1="165" y1="225" x2="300" y2="165" stroke="#fc8181" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="230.0" y="175.0" font-size="12" fill="#fc8181" text-anchor="middle" font-weight="normal">10.42.0.5</text>
+<g opacity="0.35"><ellipse cx="340.5" cy="180.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/><polygon points="285.0,141.0 375.0,141.0 396.0,127.5 306.0,127.5" fill="#6a9a7e"/><rect x="285.0" y="141.0" width="90.0" height="34.0" fill="#2b7048"/><rect x="285.0" y="141.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/><polygon points="375.0,175.0 375.0,141.0 396.0,127.5 396.0,161.5" fill="#173d27"/><polygon points="318.0,137.0 342.0,137.0 351.8,130.7 327.8,130.7" fill="#f8bb54"/><rect x="318.0" y="137.0" width="24.0" height="22.0" fill="#f59e0b"/><rect x="318.0" y="137.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/><polygon points="342.0,159.0 342.0,137.0 351.8,130.7 351.8,152.7" fill="#865606"/></g>
+<text x="330.0" y="120.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">old Pod: gone</text>
+<line x1="305" y1="135" x2="355" y2="185" stroke="#fc8181" stroke-width="4"/><line x1="355" y1="135" x2="305" y2="185" stroke="#fc8181" stroke-width="4"/>
+<ellipse cx="340.5" cy="325.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="285.0,286.0 375.0,286.0 396.0,272.5 306.0,272.5" fill="#6a9a7e"/>
+<rect x="285.0" y="286.0" width="90.0" height="34.0" fill="#2b7048"/>
+<rect x="285.0" y="286.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="375.0,320.0 375.0,286.0 396.0,272.5 396.0,306.5" fill="#173d27"/>
+<polygon points="318.0,282.0 342.0,282.0 351.8,275.7 327.8,275.7" fill="#f8bb54"/>
+<rect x="318.0" y="282.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="318.0" y="282.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="342.0,304.0 342.0,282.0 351.8,275.7 351.8,297.7" fill="#865606"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="330.0" y="350.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal">new Pod: 10.42.0.17</text>
+<text x="225.0" y="395.0" font-size="12" fill="#fc8181" text-anchor="middle" font-weight="normal" font-style="italic">Pods are replaced all the time; their IPs change</text>
+<ellipse cx="540.5" cy="255.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="485.0,216.0 575.0,216.0 596.0,202.5 506.0,202.5" fill="#678cab"/>
+<rect x="485.0" y="216.0" width="90.0" height="34.0" fill="#275b87"/>
+<rect x="485.0" y="216.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="575.0,250.0 575.0,216.0 596.0,202.5 596.0,236.5" fill="#15324a"/>
+<polygon points="518.0,212.0 542.0,212.0 551.8,205.7 527.8,205.7" fill="#f8bb54"/>
+<rect x="518.0" y="212.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="518.0" y="212.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="542.0,234.0 542.0,212.0 551.8,205.7 551.8,227.7" fill="#865606"/>
+<text x="530.0" y="280.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">frontend</text>
+<line x1="585" y1="235" x2="640" y2="235" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="717.6" cy="265.0" rx="73.6" ry="6.5" fill="#000" fill-opacity="0.4"/>
+<polygon points="650.0,220.0 760.0,220.0 785.2,203.8 675.2,203.8" fill="#897ba6"/>
+<rect x="650.0" y="220.0" width="110.0" height="40.0" fill="#574380"/>
+<rect x="650.0" y="220.0" width="110.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="760.0,260.0 760.0,220.0 785.2,203.8 785.2,243.8" fill="#2f2446"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="710.0" y="188.0" font-size="13" fill="#9f7aea" text-anchor="middle" font-weight="normal">backend-svc</text>
+<text x="710.0" y="290.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">stable name and IP</text>
+<line x1="770" y1="235" x2="800" y2="130" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<ellipse cx="840.5" cy="155.0" rx="46.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="800.0,116.0 860.0,116.0 881.0,102.5 821.0,102.5" fill="#6a9a7e"/>
+<rect x="800.0" y="116.0" width="60.0" height="34.0" fill="#2b7048"/>
+<rect x="800.0" y="116.0" width="60.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="860.0,150.0 860.0,116.0 881.0,102.5 881.0,136.5" fill="#173d27"/>
+<polygon points="818.0,112.0 842.0,112.0 851.8,105.7 827.8,105.7" fill="#f8bb54"/>
+<rect x="818.0" y="112.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="818.0" y="112.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="842.0,134.0 842.0,112.0 851.8,105.7 851.8,127.7" fill="#865606"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="830.0" y="176.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.0.9</text>
+<line x1="770" y1="235" x2="800" y2="230" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<ellipse cx="840.5" cy="255.0" rx="46.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="800.0,216.0 860.0,216.0 881.0,202.5 821.0,202.5" fill="#6a9a7e"/>
+<rect x="800.0" y="216.0" width="60.0" height="34.0" fill="#2b7048"/>
+<rect x="800.0" y="216.0" width="60.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="860.0,250.0 860.0,216.0 881.0,202.5 881.0,236.5" fill="#173d27"/>
+<polygon points="818.0,212.0 842.0,212.0 851.8,205.7 827.8,205.7" fill="#f8bb54"/>
+<rect x="818.0" y="212.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="818.0" y="212.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="842.0,234.0 842.0,212.0 851.8,205.7 851.8,227.7" fill="#865606"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="830.0" y="276.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.0.12</text>
+<line x1="770" y1="235" x2="800" y2="330" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<ellipse cx="840.5" cy="355.0" rx="46.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="800.0,316.0 860.0,316.0 881.0,302.5 821.0,302.5" fill="#6a9a7e"/>
+<rect x="800.0" y="316.0" width="60.0" height="34.0" fill="#2b7048"/>
+<rect x="800.0" y="316.0" width="60.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="860.0,350.0 860.0,316.0 881.0,302.5 881.0,336.5" fill="#173d27"/>
+<polygon points="818.0,312.0 842.0,312.0 851.8,305.7 827.8,305.7" fill="#f8bb54"/>
+<rect x="818.0" y="312.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="818.0" y="312.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="842.0,334.0 842.0,312.0 851.8,305.7 851.8,327.7" fill="#865606"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="830.0" y="376.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.0.17</text>
+<text x="665.0" y="395.0" font-size="12" fill="#48bb78" text-anchor="middle" font-weight="normal" font-style="italic">the name never changes; the Pods behind it can</text>
+</svg>

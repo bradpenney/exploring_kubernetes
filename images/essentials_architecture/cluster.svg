@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" width="900" height="540" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Two regions. The control plane decides: the scheduler picks a node for each Pod, controllers reconcile desired against actual state, and etcd is the cluster's only database. All three connect to the API server, the front door, and only the API server talks to etcd. On each node, the kubelet watches the API server for work and reports status, calls the container runtime (containerd or CRI-O) through the CRI to run your Pods, and kube-proxy programs Service routing to those Pods. Every node runs the same three components.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="510" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Everything talks to the API server; only the API server talks to etcd</text>
+<rect x="35" y="70" width="420" height="440" rx="18" fill="#4299e1" fill-opacity="0.06" stroke="#4299e1" stroke-opacity="0.6" stroke-width="2"/>
+<text x="245.0" y="96.0" font-size="14" fill="#4299e1" text-anchor="middle" font-weight="bold">Control plane: decides</text>
+<rect x="485" y="70" width="380" height="440" rx="18" fill="#48bb78" fill-opacity="0.06" stroke="#48bb78" stroke-opacity="0.6" stroke-width="2"/>
+<text x="675.0" y="96.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">Each node: runs your Pods</text>
+<line x1="245" y1="290" x2="120" y2="175" stroke="#f59e0b" stroke-width="3" stroke-opacity="0.7"/>
+<line x1="245" y1="290" x2="370" y2="175" stroke="#f59e0b" stroke-width="3" stroke-opacity="0.7"/>
+<line x1="245" y1="290" x2="245" y2="420" stroke="#f59e0b" stroke-width="3" stroke-opacity="0.7"/>
+<ellipse cx="130.5" cy="173.0" rx="91.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="45.0,132.0 195.0,132.0 216.0,118.5 66.0,118.5" fill="#6587a2"/>
+<rect x="45.0" y="132.0" width="150.0" height="36.0" fill="#24547b"/>
+<rect x="45.0" y="132.0" width="150.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="195.0,168.0 195.0,132.0 216.0,118.5 216.0,154.5" fill="#132e43"/>
+<text x="130.0" y="156.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Scheduler</text>
+<text x="130.0" y="192.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">picks a node per Pod</text>
+<ellipse cx="380.5" cy="173.0" rx="91.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="295.0,132.0 445.0,132.0 466.0,118.5 316.0,118.5" fill="#6587a2"/>
+<rect x="295.0" y="132.0" width="150.0" height="36.0" fill="#24547b"/>
+<rect x="295.0" y="132.0" width="150.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="445.0,168.0 445.0,132.0 466.0,118.5 466.0,154.5" fill="#132e43"/>
+<text x="380.0" y="156.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Controllers</text>
+<text x="380.0" y="192.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">reconcile desired vs actual</text>
+<ellipse cx="245" cy="455" rx="58" ry="14" fill="#674f98" stroke="#9f7aea" stroke-width="1.5"/>
+<ellipse cx="245" cy="439" rx="58" ry="14" fill="#5f498c" stroke="#9f7aea" stroke-width="1.5"/>
+<ellipse cx="245" cy="423" rx="58" ry="14" fill="#574380" stroke="#9f7aea" stroke-width="1.5"/>
+<text x="245.0" y="412.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">etcd</text>
+<text x="245.0" y="488.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the cluster's only database</text>
+<circle cx="245" cy="290" r="62" fill="url(#glow)"/>
+<circle cx="245" cy="290" r="30" fill="url(#vball)"/>
+<text x="245.0" y="248.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="bold">API server</text>
+<text x="285.0" y="340.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">the front door</text>
+<line x1="285" y1="280" x2="565" y2="175" stroke="#f59e0b" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="425.0" y="254.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">watches for work,</text>
+<text x="425.0" y="269.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">reports status</text>
+<ellipse cx="650.5" cy="173.0" rx="91.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="565.0,132.0 715.0,132.0 736.0,118.5 586.0,118.5" fill="#67937a"/>
+<rect x="565.0" y="132.0" width="150.0" height="36.0" fill="#276642"/>
+<rect x="565.0" y="132.0" width="150.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="715.0,168.0 715.0,132.0 736.0,118.5 736.0,154.5" fill="#153824"/>
+<text x="650.0" y="156.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kubelet</text>
+<text x="650.0" y="192.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the node's agent</text>
+<line x1="640" y1="200" x2="640" y2="240" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="652.0" y="214.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="bold">CRI</text>
+<ellipse cx="650.5" cy="283.0" rx="101.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="555.0,242.0 725.0,242.0 746.0,228.5 576.0,228.5" fill="#67937a"/>
+<rect x="555.0" y="242.0" width="170.0" height="36.0" fill="#276642"/>
+<rect x="555.0" y="242.0" width="170.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="725.0,278.0 725.0,242.0 746.0,228.5 746.0,264.5" fill="#153824"/>
+<text x="650.0" y="266.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Container runtime</text>
+<text x="650.0" y="302.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">containerd or CRI-O</text>
+<line x1="640" y1="310" x2="640" y2="365" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="595.5" cy="425.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="540.0,386.0 630.0,386.0 651.0,372.5 561.0,372.5" fill="#6a9a7e"/>
+<rect x="540.0" y="386.0" width="90.0" height="34.0" fill="#2b7048"/>
+<rect x="540.0" y="386.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="630.0,420.0 630.0,386.0 651.0,372.5 651.0,406.5" fill="#173d27"/>
+<polygon points="573.0,382.0 597.0,382.0 606.8,375.7 582.8,375.7" fill="#f8bb54"/>
+<rect x="573.0" y="382.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="573.0" y="382.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="597.0,404.0 597.0,382.0 606.8,375.7 606.8,397.7" fill="#865606"/>
+<ellipse cx="700.5" cy="425.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="645.0,386.0 735.0,386.0 756.0,372.5 666.0,372.5" fill="#6a9a7e"/>
+<rect x="645.0" y="386.0" width="90.0" height="34.0" fill="#2b7048"/>
+<rect x="645.0" y="386.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="735.0,420.0 735.0,386.0 756.0,372.5 756.0,406.5" fill="#173d27"/>
+<polygon points="678.0,382.0 702.0,382.0 711.8,375.7 687.8,375.7" fill="#f8bb54"/>
+<rect x="678.0" y="382.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="678.0" y="382.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="702.0,404.0 702.0,382.0 711.8,375.7 711.8,397.7" fill="#865606"/>
+<text x="640.0" y="450.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">your Pods</text>
+<ellipse cx="810.5" cy="173.0" rx="66.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="750.0,132.0 850.0,132.0 871.0,118.5 771.0,118.5" fill="#61908e"/>
+<rect x="750.0" y="132.0" width="100.0" height="36.0" fill="#1e615e"/>
+<rect x="750.0" y="132.0" width="100.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="850.0,168.0 850.0,132.0 871.0,118.5 871.0,154.5" fill="#103533"/>
+<text x="810.0" y="156.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kube-proxy</text>
+<text x="810.0" y="192.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Service routing</text>
+<line x1="820" y1="205" x2="745" y2="390" stroke="#38b2ac" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="675.0" y="492.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">every node runs the same three components</text>
+</svg>
