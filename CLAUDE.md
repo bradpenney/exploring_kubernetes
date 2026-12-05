@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code when working with this repository.
 
+## Shared standards (read first)
+
+@../exploring_standards/core.md
+@../exploring_standards/sites/kubernetes.md
+
+These imports load the estate standards from the private `exploring_standards`
+repo, cloned beside this one. If they didn't load (not cloned on this machine),
+run `gh repo clone bradpenney/exploring_standards ../exploring_standards` before
+writing anything. The standards win over older wording in this file; `core.md`
+says which detail file to read for each kind of work (figures: `figures.md`).
+
 ## Repository Overview
 
 **Exploring Kubernetes** teaches Kubernetes for application developers and platform engineers through a progressive learning journey—from first deployment to production operations. It follows the same editorial standards and progressive structure as [Exploring Enterprise Linux](https://github.com/bradpenney/exploring_linux).
@@ -271,80 +282,10 @@ Avoid duplication and repetition at all costs. Every time we repeat information,
 
 Before marking any article complete, use the Explore agent to search for repeated concepts across published articles in the same section. If found, consolidate and cross-link.
 
-## Critical Persona Insight
+## Audience
 
-**IMPORTANT**: This site has a unique audience assumption that differs from typical Kubernetes tutorials:
-
-> ### ⚠️ The persona is INTERNAL — never spell it out in published content (2026-06-18)
->
-> The per-tier persona targeting is the **secret sauce**. It must shape *voice, depth, what we cover, and what we assume* — but the reader should never be told who they are. **No "Who This Is For: the developer who wants to go deep + the junior SRE" sections, no "for the intermediate platform engineer" intros** in published `.md`. Frame everything as content/outcomes ("what a Pod *is*, why it works this way, its blast radius"), tone promises ("direct, no hand-holding") are fine. The personas below live in CLAUDE.md and memory ONLY. (Site-level SEO metadata like "for developers and platform engineers" is fine — that's broad, not the granular strategy.)
-
-### Day One: Application Developer Persona
-
-**Who they are:**
-- Application developer (not infrastructure/ops initially)
-- Works at a company that uses Kubernetes
-- Has kubectl access to a **real, running enterprise DEV cluster**
-- Needs to deploy their application
-- **Intimidated by the command line** (common for app developers!)
-- Linux beginner at most—limited terminal comfort
-
-**What they have:**
-- kubectl installed and configured (IT/ops did this)
-- Access to a development Kubernetes cluster (OpenShift, EKS, AKS, GKE, or on-prem)
-- A containerized application that needs to be deployed
-- Possibly zero Kubernetes knowledge
-
-**What they DON'T have:**
-- Their own cluster to manage (no minikube/kind/infrastructure focus)
-- Deep Linux knowledge
-- Ops/admin responsibilities (yet)
-
-**Teaching approach for Day One:**
-- Assume real cluster access, NOT local cluster setup
-- Focus on `kubectl` commands they'll use daily
-- Emphasize deploying applications, not infrastructure
-- Reassure them they won't break production by exploring
-- Provide clear "read-only" vs "destructive" command labels
-- Use their actual use case: "You need to deploy your app to dev"
-
-### Essentials: Dual Persona (deep-diving dev + junior SRE/platform engineer)
-
-**IMPORTANT (updated 2026-06-18):** Essentials is NOT a continuation of the Day One app-developer voice. The reader has moved past "make it run." Essentials serves **two overlapping readers**:
-
-1. **The application developer who wants to go deep** — already shipping to the cluster, now wants the real mental model of how Kubernetes works underneath.
-2. **The junior SRE / platform engineer** — owns these primitives operationally, not just as a consumer of them.
-
-Both are competent. Treat them as **peers**, not beginners.
-
-**Tone — peer-to-peer, ops-aware (this is the global Efficient-tier voice, applied early here):**
-- **Drop the hand-holding.** No "don't panic," no "you can't break anything," no excessive reassurance. Day One did that job.
-- **Lead with why it works this way.** Don't just describe a primitive — explain the design decision behind it (why Pods wrap containers, why Services exist as virtual IPs, why namespaces are soft boundaries).
-- **Always include the cluster/ops angle.** What does this primitive mean for the scheduler, the control plane, multi-tenancy, blast radius, and other teams on a shared cluster? The junior platform engineer needs this; the deep-diving dev benefits from it.
-- **Safety becomes operational, not emotional.** Replace "don't worry, you won't break prod" with crisp blast-radius notes: what breaks, who it affects, what the recovery is.
-- **Declarative everything.** Lead with edit-YAML → `kubectl apply`. Treat imperative `kubectl create/edit/patch/label --overwrite` as quick-and-dirty dev shortcuts at most, clearly labelled — never the production path. (See the declarative rule in the workspace memory.)
-
-**Avoid in Essentials:**
-- "Translation for app developers:" asides and "this is the hardest concept for developers coming from servers" framing — that's Day One register.
-- Coddling safety admonitions ("you're still in your namespace, exploring is encouraged").
-
-### Efficiency: Intermediate Platform Engineer Persona
-
-**The audience steps up again at Efficiency.** This is the **intermediate platform engineer / SRE** — someone now responsible for running workloads, not just understanding primitives. Essentials' deep-diving application developer may follow along, but Efficiency is written **for the platform engineer**: managing Deployments and rollouts, exposing services through Ingress, controlling traffic with Network Policies, debugging networking across the cluster. The deep-diving dev is welcome but is no longer the primary reader; assume operational ownership and shared-cluster responsibility. Mastery then takes the same persona to production scale.
-
-### Mastery: Platform Engineer Persona
-
-In the Mastery tier, the persona shifts to platform engineers and DevOps/SRE roles who need to:
-- Understand cluster architecture deeply
-- Manage networking, storage, security
-- Run Kubernetes in production
-- Handle ops concerns (logging, monitoring, scaling)
-
-(Persona ladder: Day One = intimidated app dev → Essentials = deep-diving dev + junior platform engineer → Efficiency = intermediate platform engineer → Mastery = production platform engineer/SRE. The audience steps up at each tier; voice gets more peer-level and more ops-focused throughout.)
-
-**If local cluster needed (Mastery tier):**
-- Recommend **k0s** (lightweight, production-like)
-- NOT minikube or kind (too abstracted from real Kubernetes)
+This site's audience personas live in the private standards repo
+(`sites/kubernetes.md`, imported above). This repo is public: don't restate them here.
 
 ## Project Structure
 
