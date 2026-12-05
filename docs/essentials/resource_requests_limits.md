@@ -45,30 +45,10 @@ The pod was never close to its limit — *on average*. That distinction is the s
 
 ---
 
-```mermaid
-graph TD
-    A[Container spec] --> B{requests set?}
-    B -->|Yes| C[Scheduler only places<br/>Pod on a node with<br/>that much spare capacity]
-    B -->|No| D[Scheduler treats it as<br/>needing ~nothing —<br/>can land anywhere]
-    C --> E{limits set?}
-    D --> E
-    E -->|Yes| F[Kernel enforces the ceiling<br/>at runtime]
-    E -->|No| G[Container can use whatever<br/>the node has free]
-    F --> H{Which resource?}
-    H -->|CPU| I[Throttled — slowed down,<br/>not killed]
-    H -->|Memory| J[OOMKilled — process dies,<br/>container restarts]
-
-    style A fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style F fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style G fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style H fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style I fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style J fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two panels. Requests are what the scheduler books: Node A has 3.5 of its 4 CPU booked and Node B has 1.5, so a new Pod requesting 1.5 CPU fits on Node B only; bookings count, not actual use. Limits are what the kernel enforces: a container over its CPU limit is throttled, slowed down with no error, restart or status change; a container over its memory limit is OOMKilled and restarts, and repeated kills become CrashLoopBackOff. CPU can be slowed; memory can't be taken back.](../images/essentials_resource_requests_limits/booking_and_ceiling.svg){ width="900" }
+<figcaption>Requests decide where a Pod can go. Limits decide what happens when it gets greedy, and CPU and memory answer differently.</figcaption>
+</figure>
 
 ---
 
@@ -157,6 +137,11 @@ This is the mechanism behind the opening scenario, and it's worth understanding 
 None of this is Kubernetes-specific: a `resources.limits.cpu` value is Kubernetes configuring the Linux [CFS cgroups controller](https://linux.bradpenney.io/efficiency/namespaces_cgroups/) underneath the container, via that controller's own `cpu.max` quota-per-period setting. The kernel enforces a CPU limit using a **quota over a fixed period** — by default, a 100-millisecond window. A `500m` limit doesn't mean "never exceed 50% of a core, smoothly" — it means "in any given 100ms window, this container gets a total of 50ms of CPU time across however many threads it runs, then it's cut off until the next window starts."
 
 That's fine for a single-threaded process trickling out CPU evenly. It's a trap for anything with multiple threads or a Go/Java-style runtime that parallelizes work across cores: if your container briefly uses 4 threads at once (a request handler, a GC pass, a background goroutine, a logging flush, all landing in the same few milliseconds), it can burn through the *entire 100ms quota in under 10ms of wall-clock time*, then sit throttled for the remaining 90ms of that window. Do that a few times a second and you get exactly what the opening scenario described: a CPU graph averaged over a minute that looks nowhere near the limit, and real, repeated latency spikes that the averaged graph completely hides.
+
+<figure markdown>
+![Three 100-millisecond periods for a container with a 500m CPU limit, which allows 50 milliseconds of CPU per period. Four threads run at once and each uses 12.5 milliseconds, spending the whole 50 millisecond quota in the first 12.5 milliseconds of wall-clock time; all four are then throttled for the remaining 87.5 milliseconds of every period. Below, the 1-minute average on a dashboard is a calm line well under the limit. Every request that lands in a throttled gap waits up to 87.5 milliseconds, and the average never shows it.](../images/essentials_resource_requests_limits/cfs_quota.svg){ width="900" }
+<figcaption>The quota is per period, not per second. Spend it in a burst and the container waits out the rest of the window, which no averaged graph will show.</figcaption>
+</figure>
 
 !!! warning "Averages Hide This On Purpose"
     `kubectl top` and most dashboards report CPU as a time-averaged percentage. Throttling happens in sub-period bursts far shorter than any sampling interval you're likely watching. **"My CPU graph looks fine" is not evidence you aren't being throttled** — check throttling directly, not usage.

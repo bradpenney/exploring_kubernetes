@@ -43,29 +43,10 @@ Bake any of that into the image and you've broken the contract. Now "promote to 
 
 ---
 
-```mermaid
-graph TD
-    CM["ConfigMap<br/>non-sensitive key/values"]
-    SEC["Secret<br/>sensitive key/values"]
-    Pod["Pod"]
-    EnvC["env vars"]
-    EnvS["env vars"]
-    VolC["mounted files<br/>/etc/config"]
-    VolS["mounted files<br/>/etc/secrets"]
-
-    CM --> EnvC --> Pod
-    CM --> VolC --> Pod
-    SEC --> EnvS --> Pod
-    SEC --> VolS --> Pod
-
-    style CM fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style SEC fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Pod fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style EnvC fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style EnvS fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style VolC fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style VolS fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A ConfigMap, for non-sensitive settings, and a Secret, for sensitive values, can each reach your container two ways. As environment variables, such as LOG_LEVEL and DB_PASSWORD, which are read once at process start, so a change needs a Pod restart. Or as mounted files, such as /etc/config/app.yaml and /etc/secrets/db, which the kubelet updates in place, eventually, so an app that re-reads its config picks up changes with no restart.](../images/essentials_config_and_secrets/delivery.svg){ width="900" }
+<figcaption>How you deliver config decides what a change costs: a restart for env vars, nothing for files the app re-reads.</figcaption>
+</figure>
 
 ---
 

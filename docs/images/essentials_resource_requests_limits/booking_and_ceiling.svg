@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Two panels. Requests are what the scheduler books: Node A has 3.5 of its 4 CPU booked and Node B has 1.5, so a new Pod requesting 1.5 CPU fits on Node B only; bookings count, not actual use. Limits are what the kernel enforces: a container over its CPU limit is throttled, slowed down with no error, restart or status change; a container over its memory limit is OOMKilled and restarts, and repeated kills become CrashLoopBackOff. CPU can be slowed; memory can't be taken back.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="430" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="455" y="15" width="430" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="230.0" y="48.0" font-size="15" fill="#4299e1" text-anchor="middle" font-weight="bold">requests: what the scheduler books</text>
+<text x="670.0" y="48.0" font-size="15" fill="#fc8181" text-anchor="middle" font-weight="bold">limits: what the kernel enforces</text>
+<rect x="90" y="100" width="90" height="240" rx="6" fill="#1a202c" stroke="#a0aec0"/>
+<rect x="94" y="280.0" width="82" height="58.0" rx="3" fill="#347ab4"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="135.0" y="314.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">1</text>
+<rect x="94" y="190.0" width="82" height="88.0" rx="3" fill="#2c6899"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="135.0" y="239.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">1.5</text>
+<rect x="94" y="130.0" width="82" height="58.0" rx="3" fill="#24557e"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="135.0" y="164.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">1</text>
+<text x="135.0" y="360.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Node A</text>
+<text x="135.0" y="376.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">4 CPU</text>
+<rect x="260" y="100" width="90" height="240" rx="6" fill="#1a202c" stroke="#a0aec0"/>
+<rect x="264" y="280.0" width="82" height="58.0" rx="3" fill="#347ab4"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="305.0" y="314.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">1</text>
+<rect x="264" y="250.0" width="82" height="28.0" rx="3" fill="#2c6899"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="305.0" y="269.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">0.5</text>
+<text x="305.0" y="360.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Node B</text>
+<text x="305.0" y="376.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">4 CPU</text>
+<rect x="270" y="155" width="82" height="88.0" rx="3" fill="none" stroke="#48bb78" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="311.0" y="186.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal">new: 1.5</text>
+<text x="230.0" y="410.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">A new Pod requesting 1.5 CPU fits on Node B only.</text>
+<text x="230.0" y="426.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Booked, not measured: actual use doesn't matter here.</text>
+<rect x="490" y="95" width="360" height="135" rx="12" fill="#1a202c" stroke="#d69e2e" stroke-width="2"/>
+<text x="670.0" y="122.0" font-size="14" fill="#d69e2e" text-anchor="middle" font-weight="bold">CPU over its limit</text>
+<text x="670.0" y="147.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">throttled: slowed down, not killed</text>
+<text x="670.0" y="167.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">no error, no restart, no status change:</text>
+<text x="670.0" y="183.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">just slower requests</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="670.0" y="210.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="normal">cpu throttled</text>
+<rect x="490" y="250" width="360" height="135" rx="12" fill="#1a202c" stroke="#fc8181" stroke-width="2"/>
+<text x="670.0" y="277.0" font-size="14" fill="#fc8181" text-anchor="middle" font-weight="bold">Memory over its limit</text>
+<text x="670.0" y="302.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">OOMKilled: the process dies</text>
+<text x="670.0" y="322.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the container restarts; repeat it and</text>
+<text x="670.0" y="338.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">you get CrashLoopBackOff</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="670.0" y="365.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="normal">Last State: OOMKilled</text>
+<text x="670.0" y="420.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">CPU can be slowed; memory can't be taken back.</text>
+</svg>

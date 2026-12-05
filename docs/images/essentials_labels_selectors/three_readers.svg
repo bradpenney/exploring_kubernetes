@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Three readers of the same labels. A Service with selector app=backend sends traffic to the matching Pods. A ReplicaSet with selector app=backend counts them toward its replicas. kubectl get pods -l app=backend filters what you see. All three find the same two Pods labelled app=backend; no selector matches the Pod labelled app=frontend.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="450" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">One set of labels, read by three different things</text>
+<line x1="150" y1="190" x2="250" y2="320" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>
+<line x1="150" y1="190" x2="450" y2="320" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>
+<line x1="450" y1="190" x2="250" y2="320" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>
+<line x1="450" y1="190" x2="450" y2="320" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>
+<line x1="750" y1="190" x2="250" y2="320" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>
+<line x1="750" y1="190" x2="450" y2="320" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>
+<ellipse cx="161.9" cy="155.0" rx="92.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="75.0,110.0 225.0,110.0 248.8,94.7 98.8,94.7" fill="#897ba6"/>
+<rect x="75.0" y="110.0" width="150.0" height="40.0" fill="#574380"/>
+<rect x="75.0" y="110.0" width="150.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="225.0,150.0 225.0,110.0 248.8,94.7 248.8,134.7" fill="#2f2446"/>
+<text x="160.0" y="102.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Service</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="158.0" y="175.0" font-size="11" fill="#9f7aea" text-anchor="middle" font-weight="normal">selector: app=backend</text>
+<text x="158.0" y="205.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">sends traffic to them</text>
+<ellipse cx="461.9" cy="155.0" rx="92.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="375.0,110.0 525.0,110.0 548.8,94.7 398.8,94.7" fill="#6587a2"/>
+<rect x="375.0" y="110.0" width="150.0" height="40.0" fill="#24547b"/>
+<rect x="375.0" y="110.0" width="150.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="525.0,150.0 525.0,110.0 548.8,94.7 548.8,134.7" fill="#132e43"/>
+<text x="460.0" y="102.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">ReplicaSet</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="458.0" y="175.0" font-size="11" fill="#4299e1" text-anchor="middle" font-weight="normal">selector: app=backend</text>
+<text x="458.0" y="205.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">counts them toward its replicas</text>
+<ellipse cx="761.9" cy="155.0" rx="92.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="675.0,110.0 825.0,110.0 848.8,94.7 698.8,94.7" fill="#61908e"/>
+<rect x="675.0" y="110.0" width="150.0" height="40.0" fill="#1e615e"/>
+<rect x="675.0" y="110.0" width="150.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="825.0,150.0 825.0,110.0 848.8,94.7 848.8,134.7" fill="#103533"/>
+<text x="760.0" y="102.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kubectl</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="758.0" y="175.0" font-size="11" fill="#38b2ac" text-anchor="middle" font-weight="normal">get pods -l app=backend</text>
+<text x="758.0" y="205.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">filters what you see</text>
+<ellipse cx="260.5" cy="385.0" rx="71.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="195.0,346.0 305.0,346.0 326.0,332.5 216.0,332.5" fill="#6a9a7e"/>
+<rect x="195.0" y="346.0" width="110.0" height="34.0" fill="#2b7048"/>
+<rect x="195.0" y="346.0" width="110.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="305.0,380.0 305.0,346.0 326.0,332.5 326.0,366.5" fill="#173d27"/>
+<polygon points="238.0,342.0 262.0,342.0 271.8,335.7 247.8,335.7" fill="#f8bb54"/>
+<rect x="238.0" y="342.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="238.0" y="342.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="262.0,364.0 262.0,342.0 271.8,335.7 271.8,357.7" fill="#865606"/>
+<path d="M195,410 L207,398 L294.4,398 L294.4,422 L207,422 Z" fill="#6e4704" stroke="#f59e0b" stroke-width="2"/>
+<circle cx="205" cy="410" r="3" fill="#f59e0b"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="252.7" y="414.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">app=backend</text>
+<ellipse cx="460.5" cy="385.0" rx="71.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="395.0,346.0 505.0,346.0 526.0,332.5 416.0,332.5" fill="#6a9a7e"/>
+<rect x="395.0" y="346.0" width="110.0" height="34.0" fill="#2b7048"/>
+<rect x="395.0" y="346.0" width="110.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="505.0,380.0 505.0,346.0 526.0,332.5 526.0,366.5" fill="#173d27"/>
+<polygon points="438.0,342.0 462.0,342.0 471.8,335.7 447.8,335.7" fill="#f8bb54"/>
+<rect x="438.0" y="342.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="438.0" y="342.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="462.0,364.0 462.0,342.0 471.8,335.7 471.8,357.7" fill="#865606"/>
+<path d="M395,410 L407,398 L494.4,398 L494.4,422 L407,422 Z" fill="#6e4704" stroke="#f59e0b" stroke-width="2"/>
+<circle cx="405" cy="410" r="3" fill="#f59e0b"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="452.7" y="414.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">app=backend</text>
+<ellipse cx="660.5" cy="385.0" rx="71.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="595.0,346.0 705.0,346.0 726.0,332.5 616.0,332.5" fill="#7b818b"/>
+<rect x="595.0" y="346.0" width="110.0" height="34.0" fill="#434c5a"/>
+<rect x="595.0" y="346.0" width="110.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="705.0,380.0 705.0,346.0 726.0,332.5 726.0,366.5" fill="#242931"/>
+<polygon points="638.0,342.0 662.0,342.0 671.8,335.7 647.8,335.7" fill="#f8bb54"/>
+<rect x="638.0" y="342.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="638.0" y="342.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="662.0,364.0 662.0,342.0 671.8,335.7 671.8,357.7" fill="#865606"/>
+<path d="M595,410 L607,398 L701.8,398 L701.8,422 L607,422 Z" fill="#484e56" stroke="#a0aec0" stroke-width="2"/>
+<circle cx="605" cy="410" r="3" fill="#a0aec0"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="656.4" y="414.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">app=frontend</text>
+<text x="650.0" y="445.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">no selector matches it</text>
+<text x="350.0" y="445.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal" font-style="italic">every reader finds the same two Pods</text>
+</svg>

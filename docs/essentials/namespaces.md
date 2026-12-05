@@ -43,26 +43,10 @@ The trap is assuming a namespace is more of a wall than it is. It cleanly separa
 
 ---
 
-```mermaid
-graph TD
-    Cluster["Cluster"]
-    NS1["Namespace: team-a"]
-    NS2["Namespace: team-b"]
-    KS["Namespace: kube-system<br/>(cluster system — hands off)"]
-    A1["Pods / Services / Secrets"]
-    B1["Pods / Services / Secrets"]
-
-    Cluster --> NS1 --> A1
-    Cluster --> NS2 --> B1
-    Cluster --> KS
-
-    style Cluster fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style NS1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style NS2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style KS fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style A1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A cluster holds three namespaces. team-a and team-b each have their own Pods, Deployments, Services, ConfigMaps, Secrets and PersistentVolumeClaims. kube-system holds cluster components such as CoreDNS, kube-proxy and the network plugin's agents, and is marked hands off. Outside every namespace sit the cluster-scoped resources, one global copy shared by everyone: Nodes, PersistentVolumes, StorageClasses, the Namespaces themselves, ClusterRoles and CustomResourceDefinitions. kubectl api-resources --namespaced=false lists them.](../images/essentials_namespaces/scope.svg){ width="900" }
+<figcaption>Most of what you create lives in a namespace. Nodes, PersistentVolumes and cluster-wide roles do not, and one change to them reaches every team.</figcaption>
+</figure>
 
 ---
 

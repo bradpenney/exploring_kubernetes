@@ -36,30 +36,10 @@ A Pod can be `Running` and still be completely broken. The container process is 
 
 ---
 
-```mermaid
-graph TD
-    A[Pod starts] --> B{Startup probe<br/>configured?}
-    B -->|Yes| C{Startup probe<br/>passing?}
-    B -->|No| D{Liveness probe<br/>passing?}
-    C -->|No| C
-    C -->|Yes| D
-    D -->|No| E[Container restarted]
-    D -->|Yes| F{Readiness probe<br/>passing?}
-    E --> A
-    F -->|No| G[Pod marked NotReady<br/>removed from Service]
-    F -->|Yes| H[Pod marked Ready<br/>receives traffic]
-    G --> F
-    H --> F
-
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style F fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style G fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style H fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A timeline. First the startup probe checks until it passes once, giving a slow-booting app time; liveness and readiness are held off meanwhile, and if startup fails for too long the container is restarted. After it passes, two probes run side by side and independently. Liveness: when it fails, the container is restarted. Readiness: when it fails, the Pod is taken out of the Service until it passes again. A Pod can be alive and not ready.](../images/essentials_probes/probes_timeline.svg){ width="900" }
+<figcaption>Each probe has one consequence. Liveness restarts, readiness removes from traffic, startup buys time.</figcaption>
+</figure>
 
 ---
 

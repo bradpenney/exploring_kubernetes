@@ -46,22 +46,10 @@ When you deploy to Kubernetes, you're creating Pods. When you check logs, you're
 
 ---
 
-```mermaid
-graph TD
-    Container["Container<br/>(your running app)"]
-    Pod["Pod<br/>(Kubernetes wrapper)"]
-    Node["Node<br/>(server)"]
-    Cluster["Cluster"]
-
-    Container -->|"wrapped in"| Pod
-    Pod -->|"scheduled on"| Node
-    Node -->|"part of"| Cluster
-
-    style Container fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Pod fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Node fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Cluster fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A cluster holds two nodes, each a server, VM or bare metal. Node 1 runs two Pods and Node 2 runs two. Each Pod has its own IP address, such as 10.42.0.5, and holds its containers: one Pod on Node 1 holds two, the app container and a sidecar, which share the Pod's single IP. The Pod is the unit Kubernetes schedules; the node is where the kubelet runs Pods; the cluster is every node under one control plane.](../images/essentials_pods/nesting.svg){ width="900" }
+<figcaption>Kubernetes never schedules a bare container. The Pod is the smallest unit it places, and everything in one Pod shares its IP.</figcaption>
+</figure>
 
 ---
 

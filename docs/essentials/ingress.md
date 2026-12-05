@@ -53,23 +53,10 @@ And one idea organizes all of it: **an Ingress is just data — every hard quest
 
 ---
 
-```mermaid
-flowchart TD
-    ING["Ingress objects — DATA only<br/>host/path rules → Services<br/>(the 40 objects you inherited)"]
-    IC["Ingress CONTROLLER — the machinery<br/>watches Ingress objects, programs itself<br/>(ingress-nginx, Traefik, HAProxy, ...)"]
-    LB["The controller's own<br/>LoadBalancer Service"]
-    S1["Service: shop-svc"]
-    S2["Service: api-svc"]
-    LB --> IC
-    ING -->|read by| IC
-    IC -->|shop.example.com| S1
-    IC -->|api.example.com| S2
-    style ING fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style IC fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style LB fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S2 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![On the left, a stack of Ingress objects, the 40 you inherited, each holding only rules such as host shop.example.com to shop-svc. The Ingress controller reads them and programs itself from the rules. Traffic reaches the controller through its own LoadBalancer Service, and the controller routes shop.example.com to the shop-svc Service and api.example.com to api-svc. In inherited clusters the controller is often ingress-nginx, retired in March 2026: plan the move to Gateway API.](../images/essentials_ingress/data_and_machinery.svg){ width="900" }
+<figcaption>Editing an Ingress changes data, not machinery. Nothing happens until a controller reads it.</figcaption>
+</figure>
 
 ---
 

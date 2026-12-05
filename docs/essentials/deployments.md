@@ -41,22 +41,10 @@ Kubernetes works on a desired-state model.
 
 This loop runs forever. If a node dies and takes a Pod with it, the controller notices the count dropped to 2 and starts a replacement on a healthy node — no human involved. This is **self-healing**, and it's the whole reason naked Pods aren't a production pattern: nothing is watching them.
 
-```mermaid
-graph TB
-    Applied[Manifest Applied<br/>OCI artifact → GitOps controller] --> Desired[Desired State<br/>3 replicas]
-    Current[Current State<br/>2 replicas] -.->|Controller watches| Compare{Matches?}
-    Desired -.->|Controller watches| Compare
-    Compare -->|No| Action[Create 1 new Pod]
-    Action --> Current
-    Compare -->|Yes| Wait[Wait and watch]
-    Wait -.-> Current
-
-    style Applied fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Desired fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Current fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Compare fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Action fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A loop run by the Deployment controller. Observe: 2 Pods are running. Compare: desired 3 is not current 2. Act: create 1 Pod. Watch again, with no human involved, and repeat forever. Desired state, replicas: 3, is authored in Git, published as an OCI artifact and applied by a GitOps controller such as Flux. When a node dies and takes a Pod with it, the next observation sees 2 and the loop puts the third back.](../images/essentials_deployments/controller_loop.svg){ width="900" }
+<figcaption>Nobody tells the controller to fix things. It keeps comparing, and any gap it finds, it closes.</figcaption>
+</figure>
 
 !!! warning "In practice: GitOps applies this, and manual changes don't stick"
     Every example on this page uses `kubectl apply -f` directly, because that's the fastest way to *learn* what a Deployment does. In a real production setup, the applying is rarely a person typing that command — it's a controller like Flux reconciling on a loop, without anyone triggering it by hand. What Flux watches at runtime isn't Git directly, either: a live runtime dependency on GitHub (or any Git host) being reachable is an anti-pattern this site doesn't teach. Config gets *authored* in Git, then packaged and pushed to an OCI registry as an artifact — that artifact, not the Git repo, is what the cluster actually polls. Same controller loop shown above; the only thing that changes is who (or what) puts the manifest in front of the API server.
@@ -84,21 +72,10 @@ A Deployment doesn't manage Pods directly: it manages a **ReplicaSet**, which ma
 - The **ReplicaSet's** only job is keeping the right number of Pods running.
 - The **Deployment's** job is managing *which version* of those Pods should exist.
 
-```mermaid
-graph TD
-    Applied[Manifest Applied] --> Dep[Deployment]
-    Dep -- "Manages versions" --> RS[ReplicaSet]
-    RS -- "Maintains count" --> P1[Pod v1.2]
-    RS -- "Maintains count" --> P2[Pod v1.2]
-    RS -- "Maintains count" --> P3[Pod v1.2]
-
-    style Applied fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Dep fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style RS fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A Deployment with image web:1.2 manages two ReplicaSets. The ReplicaSet for web:1.1 is scaled to 0 and kept for an instant rollback; its three Pod slots are empty. The ReplicaSet for web:1.2 is the current version and runs 3 Pods.](../images/essentials_deployments/versions.svg){ width="900" }
+<figcaption>A rollout makes a new ReplicaSet. The old one drops to zero but stays, which is why a rollback is instant.</figcaption>
+</figure>
 
 **Why the extra layer?** When you update your app's version, the Deployment creates a *new* ReplicaSet for the new version while scaling the old one down. Two ReplicaSets existing side by side, briefly, is what makes rolling updates and instant rollbacks possible — see [ReplicaSets Under the Hood](replicasets.md) for exactly how that handoff works.
 

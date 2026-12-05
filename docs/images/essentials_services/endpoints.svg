@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A Service with selector app=backend matches three Pods labelled app=backend and ignores a Pod labelled app=frontend. The EndpointSlice controller keeps the live list of ready Pods in an EndpointSlice: 10.42.0.5 and 10.42.0.12 on port 8080. The Pod at 10.42.0.9 matches the selector but is failing its readiness probe, so it is pulled from the list. kube-proxy on every node reads the list and programs iptables or IPVS rules, so a packet sent to the Service's ClusterIP is rewritten to one ready Pod IP.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">How a Service finds its Pods: a selector, a live list, and kernel rules</text>
+<ellipse cx="412.6" cy="145.0" rx="88.6" ry="6.5" fill="#000" fill-opacity="0.4"/>
+<polygon points="330.0,100.0 470.0,100.0 495.2,83.8 355.2,83.8" fill="#897ba6"/>
+<rect x="330.0" y="100.0" width="140.0" height="40.0" fill="#574380"/>
+<rect x="330.0" y="100.0" width="140.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="470.0,140.0 470.0,100.0 495.2,83.8 495.2,123.8" fill="#2f2446"/>
+<text x="408.0" y="92.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Service</text>
+<path d="M330,162 L342,150 L503.4,150 L503.4,174 L342,174 Z" fill="#473669" stroke="#9f7aea" stroke-width="2"/>
+<circle cx="340" cy="162" r="3" fill="#9f7aea"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="424.7" y="166.0" font-size="11" fill="#9f7aea" text-anchor="middle" font-weight="normal">selector: app=backend</text>
+<line x1="400" y1="178" x2="120" y2="262" stroke="#9f7aea" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.8"/>
+<line x1="400" y1="178" x2="290" y2="262" stroke="#9f7aea" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.8"/>
+<line x1="400" y1="178" x2="460" y2="262" stroke="#9f7aea" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.8"/>
+<ellipse cx="130.5" cy="315.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="75.0,276.0 165.0,276.0 186.0,262.5 96.0,262.5" fill="#6a9a7e"/>
+<rect x="75.0" y="276.0" width="90.0" height="34.0" fill="#2b7048"/>
+<rect x="75.0" y="276.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="165.0,310.0 165.0,276.0 186.0,262.5 186.0,296.5" fill="#173d27"/>
+<polygon points="108.0,272.0 132.0,272.0 141.8,265.7 117.8,265.7" fill="#f8bb54"/>
+<rect x="108.0" y="272.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="108.0" y="272.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="132.0,294.0 132.0,272.0 141.8,265.7 141.8,287.7" fill="#865606"/>
+<path d="M60,340 L72,328 L159.4,328 L159.4,352 L72,352 Z" fill="#6e4704" stroke="#f59e0b" stroke-width="2"/>
+<circle cx="70" cy="340" r="3" fill="#f59e0b"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="117.7" y="344.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">app=backend</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="120.0" y="372.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.0.5</text>
+<ellipse cx="300.5" cy="315.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="245.0,276.0 335.0,276.0 356.0,262.5 266.0,262.5" fill="#a68e5f"/>
+<rect x="245.0" y="276.0" width="90.0" height="34.0" fill="#805e1b"/>
+<rect x="245.0" y="276.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="335.0,310.0 335.0,276.0 356.0,262.5 356.0,296.5" fill="#46330e"/>
+<polygon points="278.0,272.0 302.0,272.0 311.8,265.7 287.8,265.7" fill="#f8bb54"/>
+<rect x="278.0" y="272.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="278.0" y="272.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="302.0,294.0 302.0,272.0 311.8,265.7 311.8,287.7" fill="#865606"/>
+<path d="M230,340 L242,328 L329.4,328 L329.4,352 L242,352 Z" fill="#6e4704" stroke="#f59e0b" stroke-width="2"/>
+<circle cx="240" cy="340" r="3" fill="#f59e0b"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="287.7" y="344.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">app=backend</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="290.0" y="372.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.0.9</text>
+<text x="290.0" y="392.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">readiness failing</text>
+<ellipse cx="470.5" cy="315.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="415.0,276.0 505.0,276.0 526.0,262.5 436.0,262.5" fill="#6a9a7e"/>
+<rect x="415.0" y="276.0" width="90.0" height="34.0" fill="#2b7048"/>
+<rect x="415.0" y="276.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="505.0,310.0 505.0,276.0 526.0,262.5 526.0,296.5" fill="#173d27"/>
+<polygon points="448.0,272.0 472.0,272.0 481.8,265.7 457.8,265.7" fill="#f8bb54"/>
+<rect x="448.0" y="272.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="448.0" y="272.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="472.0,294.0 472.0,272.0 481.8,265.7 481.8,287.7" fill="#865606"/>
+<path d="M400,340 L412,328 L499.4,328 L499.4,352 L412,352 Z" fill="#6e4704" stroke="#f59e0b" stroke-width="2"/>
+<circle cx="410" cy="340" r="3" fill="#f59e0b"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="457.7" y="344.0" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="normal">app=backend</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="460.0" y="372.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.0.12</text>
+<ellipse cx="640.5" cy="315.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="585.0,276.0 675.0,276.0 696.0,262.5 606.0,262.5" fill="#7b818b"/>
+<rect x="585.0" y="276.0" width="90.0" height="34.0" fill="#434c5a"/>
+<rect x="585.0" y="276.0" width="90.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="675.0,310.0 675.0,276.0 696.0,262.5 696.0,296.5" fill="#242931"/>
+<polygon points="618.0,272.0 642.0,272.0 651.8,265.7 627.8,265.7" fill="#f8bb54"/>
+<rect x="618.0" y="272.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="618.0" y="272.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="642.0,294.0 642.0,272.0 651.8,265.7 651.8,287.7" fill="#865606"/>
+<path d="M570,340 L582,328 L676.8,328 L676.8,352 L582,352 Z" fill="#484e56" stroke="#a0aec0" stroke-width="2"/>
+<circle cx="580" cy="340" r="3" fill="#a0aec0"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="631.4" y="344.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">app=frontend</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="630.0" y="372.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">10.42.1.3</text>
+<text x="630.0" y="392.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">no match: ignored</text>
+<rect x="650" y="95" width="210" height="125" rx="10" fill="#1a202c" stroke="#38b2ac" stroke-width="2"/>
+<text x="755.0" y="117.0" font-size="13" fill="#38b2ac" text-anchor="middle" font-weight="bold">EndpointSlice</text>
+<text x="755.0" y="133.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the live list of ready Pods</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="755.0" y="157.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">10.42.0.5:8080</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="755.0" y="177.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">10.42.0.12:8080</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="755.0" y="199.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="normal">10.42.0.9  (pulled)</text>
+<line x1="480" y1="120" x2="640" y2="135" stroke="#38b2ac" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="560.0" y="92.0" font-size="10" fill="#38b2ac" text-anchor="middle" font-weight="normal">kept current by the</text>
+<text x="560.0" y="104.0" font-size="10" fill="#38b2ac" text-anchor="middle" font-weight="normal">EndpointSlice controller</text>
+<rect x="60" y="420" width="780" height="50" rx="10" fill="#38b2ac" fill-opacity="0.12" stroke="#38b2ac" stroke-width="2"/>
+<text x="450.0" y="441.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kube-proxy on every node reads the list and programs iptables or IPVS rules</text>
+<text x="450.0" y="459.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a packet to the Service's ClusterIP is rewritten to one ready Pod IP</text>
+<path d="M860,220 C890,300 880,400 842,432" fill="none" stroke="#38b2ac" stroke-width="2.5" marker-end="url(#arrow)"/>
+</svg>

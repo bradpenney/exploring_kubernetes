@@ -53,25 +53,10 @@ Both outcomes come from the same fact: `type: LoadBalancer` isn't a feature, it'
 
 ---
 
-```mermaid
-flowchart TD
-    C[Client on the internet] --> LB["External load balancer<br/>the external IP lives HERE, outside the Pods —<br/>cloud-provisioned, or a role MetalLB fills on bare metal"]
-    LB --> N1["Node 1<br/>NodePort 31672"]
-    LB --> N2["Node 2<br/>NodePort 31672"]
-    N1 --> KP["kube-proxy rules<br/>(the ClusterIP layer)"]
-    N2 --> KP
-    KP --> P1[Pod]
-    KP --> P2[Pod]
-    KP --> P3[Pod]
-    style C fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style LB fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style N1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style N2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style KP fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A client on the internet sends traffic to the external IP 203.0.113.10, which lives on a load balancer outside the Pods: a cloud load balancer, or MetalLB on bare metal. The load balancer forwards to NodePort 31672 on any node. On each node, kube-proxy's ClusterIP rules pick a Pod, which may be on another node. Each layer is built on the one below: LoadBalancer, then NodePort, then ClusterIP.](../images/essentials_loadbalancer_services/packet_path.svg){ width="900" }
+<figcaption>The external IP is the only new piece. Behind it sit the NodePort and ClusterIP machinery every Service already has.</figcaption>
+</figure>
 
 ---
 

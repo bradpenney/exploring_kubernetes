@@ -50,35 +50,10 @@ Services provide a permanent name and IP address for a group of Pods — even as
 
 ---
 
-```mermaid
-graph TD
-    subgraph "The Problem: Pod IPs Change"
-        FP1["Frontend Pod"]
-        FP1 -->|"http://10.42.0.5 (hardcoded)"| Dead["Pod restarts — IP changes<br/>connection broken"]
-    end
-
-    Dead -->|"Services fix this"| FP2
-
-    subgraph "The Solution: A Service gives you a stable address"
-        FP2["Frontend Pod"]
-        Svc["Service: backend-svc<br/>stable DNS name — never changes"]
-        P1["Pod 10.42.0.5"]
-        P2["Pod 10.42.0.9"]
-        P3["Pod 10.42.0.12"]
-        FP2 -->|"http://backend-svc"| Svc
-        Svc --> P1
-        Svc --> P2
-        Svc --> P3
-    end
-
-    style FP1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Dead fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style FP2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Svc fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two panels. Calling a Pod by IP: the frontend calls 10.42.0.5, but that Pod is gone and its replacement has the new address 10.42.0.17, so the hardcoded call breaks; Pods are replaced all the time and their IPs change. Calling a Service by name: the frontend calls backend-svc, which has a stable name and IP and forwards to whichever backend Pods exist now, at 10.42.0.9, 10.42.0.12 and 10.42.0.17.](../images/essentials_services/stable_address.svg){ width="900" }
+<figcaption>Pod IPs are disposable. A Service gives callers one address that outlives every Pod behind it.</figcaption>
+</figure>
 
 ---
 
@@ -105,25 +80,10 @@ A Service doesn't hardcode Pod names or IPs: it uses **label selectors** to dyna
 2. You configure the Service to select Pods with `app: backend`
 3. Kubernetes continuously scans the cluster and routes traffic to any running Pod matching that label
 
-```mermaid
-graph TD
-    Svc["Service<br/>selector: app=backend"]
-    P1["Pod<br/>app=backend"]
-    P2["Pod<br/>app=backend"]
-    P3["Pod<br/>app=backend"]
-    P4["Pod<br/>app=frontend<br/>(ignored)"]
-
-    Svc -->|"routes to"| P1
-    Svc -->|"routes to"| P2
-    Svc -->|"routes to"| P3
-    Svc -.->|"not matched"| P4
-
-    style Svc fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P4 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A Service with selector app=backend matches three Pods labelled app=backend and ignores a Pod labelled app=frontend. The EndpointSlice controller keeps the live list of ready Pods in an EndpointSlice: 10.42.0.5 and 10.42.0.12 on port 8080. The Pod at 10.42.0.9 matches the selector but is failing its readiness probe, so it is pulled from the list. kube-proxy on every node reads the list and programs iptables or IPVS rules, so a packet sent to the Service's ClusterIP is rewritten to one ready Pod IP.](../images/essentials_services/endpoints.svg){ width="900" }
+<figcaption>The selector picks candidates, the EndpointSlice keeps only the ready ones, and <code>kube-proxy</code> turns that list into kernel rules on every node.</figcaption>
+</figure>
 
 When a Pod dies, Kubernetes removes it from the Service's routing list automatically. When a new Pod with the right label starts, it's added. You don't manage this — Kubernetes does.
 

@@ -48,39 +48,10 @@ This is the foundation the rest of Essentials leans on. Before you dig into [Pod
 
 ---
 
-```mermaid
-graph TD
-    subgraph "Control Plane"
-        API["API Server"]
-        ETCD["etcd"]
-        SCHED["Scheduler"]
-        CTRL["Controllers"]
-    end
-
-    subgraph "Node"
-        KUBELET["kubelet"]
-        PROXY["kube-proxy"]
-        CR["Container Runtime"]
-        POD["Your Pods"]
-    end
-
-    SCHED -->|"reads/writes desired state"| API
-    CTRL -->|"watches, reconciles"| API
-    API --> ETCD
-    API <-->|"watches for work, reports status"| KUBELET
-    KUBELET -->|"CRI calls"| CR
-    CR --> POD
-    PROXY -.->|"routes Service traffic"| POD
-
-    style API fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style ETCD fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style SCHED fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CTRL fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style KUBELET fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PROXY fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CR fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style POD fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two regions. The control plane decides: the scheduler picks a node for each Pod, controllers reconcile desired against actual state, and etcd is the cluster's only database. All three connect to the API server, the front door, and only the API server talks to etcd. On each node, the kubelet watches the API server for work and reports status, calls the container runtime (containerd or CRI-O) through the CRI to run your Pods, and kube-proxy programs Service routing to those Pods. Every node runs the same three components.](../images/essentials_architecture/cluster.svg){ width="900" }
+<figcaption>The control plane decides and the nodes do the work. They never talk to each other directly: everything goes through the API server.</figcaption>
+</figure>
 
 ---
 

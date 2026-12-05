@@ -29,21 +29,10 @@ Creating a Deployment automatically creates a ReplicaSet behind it. So what does
 
 **Short answer:** a ReplicaSet is deliberately dumb. It has exactly two inputs — a target count, a way to find Pods — and one job: make reality match the count. No memory of versions, no rollout logic, no opinions. Everything below is a consequence of that narrowness: what a controller this simple is good at, what it can't do (hence Deployment), and what breaks when one of its two inputs goes wrong.
 
-```mermaid
-graph TD
-    RS[ReplicaSet<br/>desired: 3] -->|watches| P1[Pod]
-    RS -->|watches| P2[Pod]
-    RS -->|watches| P3[Pod]
-    P2 -.->|crashes| Gone[Pod gone<br/>current: 2]
-    Gone -->|controller notices mismatch| New[New Pod created<br/>current: 3 again]
-
-    style RS fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Gone fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style New fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three frames. Steady: desired 3, current 3. A Pod crashes: desired 3, current 2, one slot is gone. Replaced: the ReplicaSet controller notices the gap and creates a new Pod, so current is 3 again. No one runs a command.](../images/essentials_replicasets/self_healing.svg){ width="900" }
+<figcaption>The ReplicaSet only knows two numbers. When they differ, it closes the gap.</figcaption>
+</figure>
 
 ---
 

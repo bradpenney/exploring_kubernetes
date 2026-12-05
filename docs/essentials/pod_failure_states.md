@@ -29,35 +29,10 @@ These are the statuses you'll see in the `STATUS` column of `kubectl get pods` w
 
 Most Pod problems announce themselves as one of a handful of statuses. Learn what each one is actually telling you, and the fix usually follows.
 
-```mermaid
-flowchart TD
-    S["kubectl get pods<br/>read the STATUS column"] --> CLB{"CrashLoopBackOff?"}
-    S --> PEND{"Pending?"}
-    S --> IPB{"ImagePullBackOff?"}
-    S --> RUN{"Running, but<br/>unresponsive?"}
-
-    CLB -->|"yes"| LOGS["kubectl logs --previous<br/>container started, then crashed"]
-    PEND -->|"yes"| DESC1["kubectl describe pod<br/>scheduler rejected every Node"]
-    IPB -->|"yes"| DESC2["kubectl describe pod<br/>registry/image problem"]
-    RUN -->|"yes"| EXEC["kubectl logs / kubectl exec<br/>app-level problem, not Kubernetes"]
-
-    LOGS --> OOM{"Last State:<br/>OOMKilled?"}
-    OOM -->|"yes"| MEM["kernel OOM killer enforced<br/>resources.limits.memory"]
-    OOM -->|"no"| APP["application error —<br/>read the crash output"]
-
-    style S fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CLB fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PEND fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style IPB fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style RUN fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style OOM fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style LOGS fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style DESC1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style DESC2 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style EXEC fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style MEM fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style APP fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![kubectl get pods, then read the STATUS column. CrashLoopBackOff: the container started, then crashed; run kubectl logs --previous to read its last output, and check whether its Last State is OOMKilled: if yes, the memory limit killed it; if not, it is the app's own error. Pending: the scheduler rejected every node; run kubectl describe pod and read the Events. ImagePullBackOff: a registry or image problem, such as the name, tag or credentials; run kubectl describe pod. Running but unresponsive: an application problem, not a Kubernetes one; use kubectl logs or kubectl exec.](../images/essentials_pod_failure_states/status_triage.svg){ width="900" }
+<figcaption>The status is a pointer, not a diagnosis. Each one tells you which command to run next.</figcaption>
+</figure>
 
 | Status | What Actually Failed | First Command |
 |---|---|---|

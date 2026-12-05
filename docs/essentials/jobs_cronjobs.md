@@ -53,23 +53,10 @@ A Deployment's entire purpose is keeping something running forever. A database m
 
 </div>
 
-```mermaid
-graph LR
-    D[Deployment] --> PR[Pod Running]
-    PR --> PE[Pod Exits]
-    PE --> R[Restart Pod]
-    R --> PR
-
-    J[Job] --> PJ[Pod Running]
-    PJ --> PS[Pod Succeeds]
-    PS --> C[Complete]
-
-    style D fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style J fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PR fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PJ fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two lifecycles. A Deployment's Pod runs, exits, and is restarted every time, because it should never stop. A Job's Pod runs and succeeds, and the Job is complete; the finished Pod stays so you can read its logs. If the Job's Pod fails, it is retried, up to backoffLimit, which is 4 in this example.](../images/essentials_jobs_cronjobs/lifecycles.svg){ width="900" }
+<figcaption>Same Pods, opposite goals. A Deployment treats an exit as a fault; a Job treats a clean exit as success.</figcaption>
+</figure>
 
 A Deployment treats "the container exited" as a failure to fix. A Job treats it as success. Same primitive underneath, a controller creating Pods from a template, but the definition of done is inverted — and that inversion is the whole spine of this article.
 

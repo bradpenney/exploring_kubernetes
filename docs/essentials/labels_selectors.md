@@ -40,29 +40,10 @@ That query mechanism is **labels and selectors**, and it's not a side feature. I
 
 ---
 
-```mermaid
-graph TD
-    Svc["Service<br/>selector: app=backend"]
-    Dep["Deployment<br/>(owns app=backend)"]
-    CLI["kubectl get -l app=backend"]
-    P1["Pod<br/>app=backend"]
-    P2["Pod<br/>app=backend"]
-    P3["Pod<br/>app=frontend (ignored)"]
-
-    Svc -->|"query"| P1
-    Svc -->|"query"| P2
-    Dep -->|"owns"| P1
-    Dep -->|"owns"| P2
-    CLI -->|"filter"| P1
-    Svc -.->|"no match"| P3
-
-    style Svc fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Dep fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CLI fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P3 fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three readers of the same labels. A Service with selector app=backend sends traffic to the matching Pods. A ReplicaSet with selector app=backend counts them toward its replicas. kubectl get pods -l app=backend filters what you see. All three find the same two Pods labelled app=backend; no selector matches the Pod labelled app=frontend.](../images/essentials_labels_selectors/three_readers.svg){ width="900" }
+<figcaption>A label is only a key and a value. Its meaning comes from whatever reads it, and three different things read the same ones.</figcaption>
+</figure>
 
 ---
 
