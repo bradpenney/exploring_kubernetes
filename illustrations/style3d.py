@@ -22,7 +22,7 @@ def svg(width, height, body, title):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'width="{width}" height="{height}" role="img" font-family="{FONT}">\n'
-        f"<title>{title}</title>\n{body}\n</svg>\n"
+        f"<title>{escape(title)}</title>\n{body}\n</svg>\n"
     )
 
 
