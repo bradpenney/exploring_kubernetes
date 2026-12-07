@@ -51,26 +51,10 @@ That bottleneck isn't a tooling accident; it's what happens when one resource ha
 
 ---
 
-```mermaid
-flowchart TD
-    GC["GatewayClass: traefik<br/>cluster-scoped — WHICH implementation<br/>(one manifest in the platform config)"]
-    GW["Gateway: web-gateway — ns: infra<br/>listeners: ports, hostnames, TLS certs<br/>owned by the PLATFORM TEAM"]
-    R1["HTTPRoute: shop — ns: team-shop<br/>owned by the SHOP TEAM"]
-    R2["HTTPRoute: api — ns: team-api<br/>owned by the API TEAM"]
-    S1["Service: shop-svc"]
-    S2["Service: api-svc"]
-    GC --> GW
-    R1 -->|parentRef| GW
-    R2 -->|parentRef| GW
-    R1 --> S1
-    R2 --> S2
-    style GC fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style GW fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style R1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style R2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S1 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S2 fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three ownership bands. The platform team owns the cluster-scoped GatewayClass traefik, which says which implementation runs, and the Gateway web-gateway in the infra namespace, which holds the listeners, hostnames and TLS and allows routes only from namespaces labelled gateway-access: granted. App teams own HTTPRoutes in their own namespaces: shop in team-shop and api in team-api carry the label and attach to the Gateway by parentRef, sending traffic to shop-svc and api-svc. A route in team-sandbox has no label, so it never attaches.](../../images/efficiency_gateway_api/ownership.svg){ width="900" }
+<figcaption>Gateway API splits one Ingress object into three resources, each owned by the team that should decide it.</figcaption>
+</figure>
 
 ---
 

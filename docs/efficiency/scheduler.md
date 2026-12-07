@@ -49,18 +49,10 @@ You `kubectl apply` a Deployment, and thirty seconds later a Pod is still sittin
 
 **[How the OS Scheduler Actually Decides](https://cs.bradpenney.io/efficiency/systems/os_scheduler/)** covered a specific shape of problem: many contenders, one shared resource (a CPU core), and something that has to decide who goes next. **kube-scheduler** solves the exact same shape of problem, one level up: many Pods, a fleet of Nodes, and a decision about which Pod belongs on which machine. Neither the kubelet nor the Pod itself makes this call; it's a dedicated control-plane component, watching the API server for Pods with no assigned Node and deciding, one at a time, where each one goes.
 
-```mermaid
-graph LR
-    A["Pod created,<br/>no nodeName set"] --> B["kube-scheduler<br/>watches for it"]
-    B --> C["Filtering:<br/>which Nodes CAN run it?"]
-    C --> D["Scoring:<br/>which candidate is BEST?"]
-    D --> E["Bind: nodeName<br/>written to the Pod"]
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A Pod is placed in three steps. Filtering starts from all six nodes and removes the three that cannot run it: one without enough CPU left, one with a taint the Pod doesn't tolerate, and one whose labels don't match its nodeSelector. Scoring ranks the three feasible nodes, here 87, 64 and 52. Bind writes the winner, node-4, into the Pod's nodeName. If no node survives filtering, the Pod stays Pending. The scores are illustrative.](../images/efficiency_scheduler/funnel.svg){ width="900" }
+<figcaption>Filtering is pass or fail; scoring only ranks what survived. A Pod that stays Pending never got past the first step.</figcaption>
+</figure>
 
 Every unscheduled Pod goes through the same two phases:
 

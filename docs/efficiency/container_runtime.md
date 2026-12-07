@@ -50,28 +50,10 @@ If you've ever read a cluster upgrade changelog, seen "Docker support removed," 
 
 ---
 
-```mermaid
-graph TD
-    KUBELET["kubelet"]
-    CRI["CRI<br/>(gRPC interface)"]
-    RUNTIME["containerd / CRI-O"]
-    OCI["runc / crun<br/>(OCI runtime)"]
-    NS["Linux namespaces<br/>+ cgroups"]
-    PROC["Your container's<br/>process"]
-
-    KUBELET -->|"RunPodSandbox,<br/>CreateContainer, ..."| CRI
-    CRI --> RUNTIME
-    RUNTIME -->|"OCI runtime spec"| OCI
-    OCI --> NS
-    NS --> PROC
-
-    style KUBELET fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CRI fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style RUNTIME fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style OCI fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style NS fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PROC fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A stack of four layers, each speaking one interface to the next. The kubelet, the node agent, makes CRI gRPC calls such as RunPodSandbox and CreateContainer to the container runtime, containerd or CRI-O; Kubernetes ends there, and any CRI runtime can be swapped in. The runtime hands an OCI runtime spec, a bundle of config.json and a root filesystem, to the OCI runtime, runc or crun. That makes system calls such as clone() and cgroup writes, and the kernel takes over: Linux namespaces and cgroups isolate your container's process.](../images/efficiency_container_runtime/runtime_stack.svg){ width="900" }
+<figcaption>Kubernetes stops at the CRI. Below it, any conforming runtime can do the work, and the kernel does the actual isolating.</figcaption>
+</figure>
 
 ---
 

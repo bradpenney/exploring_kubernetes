@@ -51,24 +51,10 @@ The [Gateway article](gateway_api.md) left you holding a promise: its HTTPS list
 
 ---
 
-```mermaid
-flowchart TD
-    G["Gateway listener<br/>certificateRefs: example-com-tls<br/>+ cert-manager annotation"]
-    CM["cert-manager<br/>reconcile loop"]
-    CI["ClusterIssuer<br/>letsencrypt-prod (platform policy)"]
-    CA["Let's Encrypt<br/>ACME challenges"]
-    S["Secret: example-com-tls<br/>kubernetes.io/tls — filled and refilled"]
-    G -->|watched by| CM
-    CI -->|how to issue| CM
-    CM <-->|prove & receive| CA
-    CM -->|writes| S
-    S -->|mounted by| G
-    style G fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CM fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CI fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CA fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![A Gateway listener references the Secret example-com-tls and carries the cert-manager annotation. cert-manager watches it, reads how to issue from the ClusterIssuer letsencrypt-prod, which is platform policy, and proves control of the name to Let's Encrypt over ACME to receive a certificate. It writes the certificate into the kubernetes.io/tls Secret, and refills it at every renewal. The listener serves whatever is in the Secret, so renewals need no one.](../../images/efficiency_cert_manager/renewal_loop.svg){ width="900" }
+<figcaption>Nobody fetches a certificate. The listener asks for a Secret, and cert-manager keeps that Secret valid.</figcaption>
+</figure>
 
 ---
 

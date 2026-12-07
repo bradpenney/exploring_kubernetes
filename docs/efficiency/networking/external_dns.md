@@ -51,20 +51,10 @@ That's the last ticket, and this article deletes it. **external-dns** watches yo
 
 ---
 
-```mermaid
-flowchart TD
-    R["HTTPRoute: pay<br/>hostnames: pay.example.com"]
-    GW["Gateway: web-gateway<br/>status.addresses: 203.0.113.42"]
-    ED["external-dns<br/>reconcile loop"]
-    Z["Your DNS zone<br/>pay.example.com → 203.0.113.42<br/>+ TXT ownership record"]
-    R -->|hostnames| ED
-    GW -->|target address| ED
-    ED -->|creates & maintains| Z
-    style R fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style GW fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style ED fill:#326CE5,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Z fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![external-dns takes two facts from the cluster: the name pay.example.com from the HTTPRoute pay, and the address 203.0.113.42 from the Gateway web-gateway's status. It writes them into your DNS zone as an A record, plus a TXT record marking the owner as prod-cluster. A record it did not create, such as mail.example.com's MX record, has no TXT record of ours and is never touched. The TXT record is how external-dns knows which records it owns: --txt-owner-id=prod-cluster.](../../images/efficiency_external_dns/dns_records.svg){ width="900" }
+<figcaption>The cluster already knows the name and the address. external-dns writes them down, and marks what it wrote as its own.</figcaption>
+</figure>
 
 ---
 

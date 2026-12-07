@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570" width="900" height="570" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Three ownership bands. The platform team owns the cluster-scoped GatewayClass traefik, which says which implementation runs, and the Gateway web-gateway in the infra namespace, which holds the listeners, hostnames and TLS and allows routes only from namespaces labelled gateway-access: granted. App teams own HTTPRoutes in their own namespaces: shop in team-shop and api in team-api carry the label and attach to the Gateway by parentRef, sending traffic to shop-svc and api-svc. A route in team-sandbox has no label, so it never attaches.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="540" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Each team owns its own layer; routes attach only where they're allowed</text>
+<rect x="40" y="80" width="820" height="110" rx="12" fill="#4299e1" fill-opacity="0.07" stroke="#4299e1" stroke-opacity="0.5"/>
+<text x="56.0" y="100.0" font-size="12" fill="#4299e1" text-anchor="start" font-weight="bold">Platform team · cluster-scoped</text>
+<rect x="40" y="205" width="820" height="110" rx="12" fill="#9f7aea" fill-opacity="0.07" stroke="#9f7aea" stroke-opacity="0.5"/>
+<text x="56.0" y="225.0" font-size="12" fill="#9f7aea" text-anchor="start" font-weight="bold">Platform team · namespace infra</text>
+<rect x="40" y="345" width="820" height="190" rx="12" fill="#48bb78" fill-opacity="0.07" stroke="#48bb78" stroke-opacity="0.5"/>
+<text x="56.0" y="365.0" font-size="12" fill="#48bb78" text-anchor="start" font-weight="bold"></text>
+<rect x="330" y="100" width="240" height="75" rx="10" fill="#1a202c" stroke="#4299e1" stroke-width="2"/>
+<text x="450.0" y="122.0" font-size="13" fill="#4299e1" text-anchor="middle" font-weight="bold">GatewayClass: traefik</text>
+<text x="450.0" y="144.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">which implementation</text>
+<line x1="450" y1="177" x2="450" y2="222" stroke="#4299e1" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="290" y="225" width="320" height="95" rx="10" fill="#1a202c" stroke="#9f7aea" stroke-width="2"/>
+<text x="450.0" y="247.0" font-size="13" fill="#9f7aea" text-anchor="middle" font-weight="bold">Gateway: web-gateway</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="269.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">listeners: ports, hostnames, TLS</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="287.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">allowedRoutes: from: Selector</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="305.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">gateway-access: "granted"</text>
+<rect x="50" y="375" width="240" height="125" rx="10" fill="#1a202c" fill-opacity="0.6" stroke="#48bb78" stroke-dasharray=""/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="170.0" y="395.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal">ns: team-shop</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="170.0" y="413.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal">gateway-access: "granted"</text>
+<rect x="80" y="425" width="180" height="30" rx="6" fill="#205435" stroke="#48bb78"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="170.0" y="445.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">HTTPRoute: shop</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="170.0" y="485.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">→ Service: shop-svc</text>
+<line x1="170" y1="373" x2="352.0" y2="324" stroke="#48bb78" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="330" y="375" width="240" height="125" rx="10" fill="#1a202c" fill-opacity="0.6" stroke="#48bb78" stroke-dasharray=""/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="395.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="normal">ns: team-api</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="413.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal">gateway-access: "granted"</text>
+<rect x="360" y="425" width="180" height="30" rx="6" fill="#205435" stroke="#48bb78"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="445.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">HTTPRoute: api</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="485.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">→ Service: api-svc</text>
+<line x1="450" y1="373" x2="450.0" y2="324" stroke="#48bb78" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="610" y="375" width="240" height="125" rx="10" fill="#1a202c" fill-opacity="0.6" stroke="#fc8181" stroke-dasharray="6 5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="395.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="normal">ns: team-sandbox</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="413.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal">(no label)</text>
+<rect x="640" y="425" width="180" height="30" rx="6" fill="#713a3a" stroke="#fc8181"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="445.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">HTTPRoute: test</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="485.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">→ Service: test-svc</text>
+<line x1="730" y1="373" x2="660" y2="345" stroke="#fc8181" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M648,334 l22,22 M670,334 l-22,22" stroke="#fc8181" stroke-width="3"/>
+<text x="742.0" y="363.0" font-size="11" fill="#fc8181" text-anchor="start" font-weight="normal" font-style="italic">not allowed: never attaches</text>
+<text x="300.0" y="358.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="normal" font-style="italic">parentRef</text>
+<text x="56.0" y="524.0" font-size="12" fill="#48bb78" text-anchor="start" font-weight="bold">App teams · their own namespaces</text>
+</svg>
