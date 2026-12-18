@@ -1,26 +1,25 @@
 ---
 date: "2026-02-15 14:43"
 title: "Essential Helm Commands: Managing Releases"
-description: "Master daily Helm commands: list, status, get values, upgrade, rollback. Covers when to use Helm vs kubectl, plus a real-world incident rollback walkthrough."
+description: "The everyday Helm commands for inspecting, upgrading, previewing and rolling back releases, and how to tell a Helm problem from a job for kubectl."
 ---
 # Essential Helm Commands
 
 !!! tip "Part of Day One: Getting Started"
     This is the fourth article in the Helm path of [Day One: Getting Started](../overview.md). If you haven't deployed anything yet, complete [Your First Helm Deployment](first_deploy.md) first.
 
-You ran `helm install`. Your application appeared on the cluster. That felt powerful.
+Most of the work with a release happens after it's installed: a new image to roll out, a bad upgrade to undo, a question about what configuration is actually running in a shared environment. Each of those has a `helm` command, and about a dozen cover all of them. Half of the dozen only read, and are safe to run any time.
 
-Now it's next week. Your CI/CD pipeline built a new image and you need to push a bug fix. Next month: a deployment breaks QA and you need to be back to the previous version in the next five minutes. Two months from now: someone asks "what configuration is actually running in staging?"
-
-**These are the moments Helm was built for.** The install is table stakes — lifecycle management is the real skill. The good news: you only need about a dozen commands to manage releases from "just deployed" to "rolling back a production incident."
+The examples use the `my-web` release of the `podinfo` chart from [Your First Helm Deployment](first_deploy.md), with its committed values file `my-web-values.yaml`.
 
 !!! info "What You'll Learn"
     By the end of this article, you'll know:
 
-    - The daily commands for **investigating** releases (safe to run anytime)
-    - The **management commands** for upgrades, rollbacks, and cleanup
-    - How to use Helm's **troubleshooting tools** to inspect what was applied
-    - **When to use Helm** and when to **switch to `kubectl`** — the most important judgment call you'll make
+    - The read-only commands for **inspecting** a release, and which of them can print credentials
+    - The commands that **change** a release: upgrade, rollback and uninstall
+    - How to **preview** an upgrade against the cluster before running it
+    - How to see **what Helm generated** and how it changed between revisions
+    - **When to use Helm and when to switch to `kubectl`**
 
 ---
 
@@ -33,7 +32,7 @@ Now it's next week. Your CI/CD pipeline built a new image and you need to push a
 
 ## The Daily Toolbox (Read-Only)
 
-These commands read information only. They cannot change anything in the cluster. Run them freely, any time, without thinking twice.
+These three commands only read. They change nothing in the cluster and can be run any time.
 
 <div class="grid cards" markdown>
 
@@ -41,65 +40,62 @@ These commands read information only. They cannot change anything in the cluster
 
     ---
 
-    **Why it matters:** The first question every day should be "what's actually running?" `helm list` gives you a quick inventory — release name, namespace, revision number, status, and chart version.
+    **Why it matters:** it's the inventory of what's installed in your namespace: each release's name, revision, status, chart version and application version.
 
     ```bash title="List releases in your current namespace"
     helm list
-    # NAME     NAMESPACE  REVISION  STATUS    CHART          APP VERSION
-    # my-app   default    2         deployed  my-app-0.1.0   1.0.1
+    # NAME    NAMESPACE      REVISION  UPDATED                                  STATUS    CHART          APP VERSION
+    # my-web  dev-yourteam   2         2026-02-10 11:00:00.123456 -0400 AST     deployed  podinfo-7.0.0  7.0.0
     ```
 
-    **The revision number matters:** Every upgrade or rollback increments it. Revision 2 means this release has been modified once since it was first installed.
+    **The revision number** goes up by one with every upgrade and every rollback. Revision 2 means the release has changed once since it was installed.
 
-    **Tip:** Use `-A` to see releases across **all** namespaces you have access to — useful when you're not sure which namespace a release lives in:
+    **Other namespaces:** `-n <namespace>` lists one other namespace; `-A` lists every namespace, but only if your account may read Secrets across the cluster, which developer accounts usually can't.
 
-    ```bash title="See all releases across all namespaces"
-    helm list -A
-    ```
-
-    ✅ **Safe — read-only**
+    ✅ **Safe (Read-Only)**
 
 -   :material-stethoscope: **helm status**
 
     ---
 
-    **Why it matters:** `helm list` tells you a release is `deployed`. `helm status` tells you what that means in practice — it shows the chart author's NOTES, which often include access instructions, service URLs, and next steps specific to that chart.
+    **Why it matters:** it shows the result of the last operation on the release, plus the chart author's **NOTES**: instructions specific to that chart, such as how to reach the application.
 
     ```bash title="Check release status and notes"
-    helm status my-app
-    # NAME: my-app
-    # LAST DEPLOYED: Mon Feb 10 10:00:00 2026
-    # NAMESPACE: default
+    helm status my-web
+    # NAME: my-web
+    # LAST DEPLOYED: Mon Feb 10 11:00:00 2026
+    # NAMESPACE: dev-yourteam
     # STATUS: deployed
     # REVISION: 2
+    # DESCRIPTION: Upgrade complete
+    # TEST SUITE: None
     # NOTES:
     # 1. Get the application URL by running these commands:
-    #    export POD_NAME=$(kubectl get pods ...
+    #   echo "Visit http://127.0.0.1:8080 to use your application"
+    #   kubectl -n dev-yourteam port-forward deploy/my-web-podinfo 8080:9898
     ```
 
-    ✅ **Safe — read-only**
+    `DESCRIPTION` says what the last operation was: `Install complete`, `Upgrade complete`, `Rollback to 1`, or the error if it failed.
+
+    ✅ **Safe (Read-Only)**
 
 -   :material-cog-outline: **helm get values**
 
     ---
 
-    **Why it matters:** Answers "what configuration is *actually* running?" — not what you think you applied, but what Helm recorded as applied. The most useful debugging command when a release behaves unexpectedly.
+    **Why it matters:** it answers "what configuration is *actually* running?" from Helm's own record, not from the file you think you used.
 
-    ```bash title="See your applied overrides for a release"
-    helm get values my-app
+    ```bash title="See the values supplied for a release"
+    helm get values my-web
     # USER-SUPPLIED VALUES:
     # replicaCount: 3
-    # image:
-    #   tag: "v1.0.2"
+    # ui:
+    #   message: Deployed with Helm
     ```
 
-    **Tip:** Add `--all` to see the *complete* merged configuration — your overrides layered over all chart defaults:
+    `--all` adds every chart default underneath your values: the complete configuration the templates were rendered with. `--revision 1` shows what an earlier revision used.
 
-    ```bash title="See the full merged configuration including defaults"
-    helm get values my-app --all
-    ```
-
-    ✅ **Safe — read-only**
+    ✅ **Read-only, but may show credentials:** a chart that takes a password or token as a value stores it in the release, and `helm get values` prints it in plain text. Don't run it on a shared screen, and don't paste its output into a ticket without checking.
 
 </div>
 
@@ -107,7 +103,7 @@ These commands read information only. They cannot change anything in the cluster
 
 ## Deployment & Management
 
-These commands modify the cluster. Before running any of them, verify you're in the right context and namespace:
+These commands change the cluster. Before any of them, confirm which cluster and namespace you're pointed at:
 
 ```bash title="Verify your target before any write operation"
 kubectl config current-context
@@ -118,45 +114,49 @@ kubectl config view --minify | grep namespace
 
     ### Upgrade (Apply Changes)
 
-    **Why it matters:** This is the command you'll run every time your values change or a new chart version is available. Every change — image tag update, replica count adjustment, environment variable change — goes through `helm upgrade`.
+    **Why it matters:** every change to a release (a new image tag, a different replica count, a new chart version) goes through `helm upgrade`.
 
-    The workflow: edit `values.yaml` → commit the file → run `helm upgrade`.
+    The loop is always the same: edit the values file, commit it, upgrade with the full file:
 
     ⚠️ **Caution (Modifies Resources):**
 
     ```bash title="Upgrade with your committed values file"
-    # Scenario 1: Your app's chart (values.yaml lives inside the chart directory)
-    helm upgrade my-app ./my-chart
+    # Your team's chart
+    helm upgrade my-app ./my-chart -f values-dev.yaml --wait --timeout 5m
 
-    # Scenario 2: Vendor chart (values file committed separately)
-    helm upgrade my-app bitnami/nginx -f my-values.yaml
+    # A third-party chart, pinned to a version
+    helm upgrade my-web oci://ghcr.io/stefanprodan/charts/podinfo \
+      --version 7.0.0 -f my-web-values.yaml --wait --timeout 5m
     ```
 
-    **`--install` flag:** The standard CI/CD pattern. It installs if the release doesn't exist yet, upgrades if it does — one command handles both cases:
+    **`--install`** makes one command work whether or not the release exists yet: it installs the first time and upgrades after that. Pipelines use it so the same step runs on every deploy:
 
-    ```bash title="The CI/CD standard: install-or-upgrade in one command"
-    helm upgrade --install my-app ./my-chart -f my-values.yaml
+    ```bash title="Install or upgrade in one command"
+    helm upgrade --install my-app ./my-chart -f values-dev.yaml --wait --timeout 5m
     ```
+
+    **`--rollback-on-failure`** goes one step further: if the upgrade doesn't become ready within the timeout, Helm rolls the release back to its last good revision. (Older guides call this `--atomic`; Helm 4 still accepts that name but warns that it's deprecated.)
 
     !!! warning "Never use --set"
-        `--set` flags exist only in the command that ran them — there's no file, no commit, no record. If the release needs to be rebuilt, rolled back by a teammate, or audited, the configuration is gone. Always commit changes to `values.yaml` before running `helm upgrade`.
+        `--set` puts configuration on the command line, where it's recorded nowhere but your shell history. If the release has to be rebuilt, upgraded by a teammate, or audited, the setting is lost. Commit every change to the values file before running `helm upgrade`.
 
-    !!! tip "GitOps environments"
-        In many production clusters you won't run `helm upgrade` yourself. A GitOps controller like FluxCD watches your committed values and runs the upgrade for you through a [`HelmRelease`](https://gitops.bradpenney.io/day_one/flux_resources/) resource — you change `values.yaml`, open a pull request, and the merge drives the deploy. See [What Is GitOps?](https://gitops.bradpenney.io/day_one/what_is_gitops/) for the paradigm behind it.
+    In many clusters you won't run `helm upgrade` by hand at all. A GitOps controller such as Flux watches a Git repository and runs the upgrade for you through a [`HelmRelease`](https://gitops.bradpenney.io/day_one/flux_resources/) resource: you change the values in a pull request, and merging it is the deploy. [What Is GitOps?](https://gitops.bradpenney.io/day_one/what_is_gitops/) explains the model.
 
 === "helm rollback"
 
     ### Rollback (Undo a Bad Deploy)
 
-    **Why it matters:** Helm stores your full release history. If an upgrade breaks something, you can return to any previous revision in seconds — no rebuilding, no re-deploying from scratch.
+    **Why it matters:** Helm keeps the previous revisions of each release (the last 10, by default), so a bad upgrade can be undone without rebuilding anything.
 
-    First, check your history to confirm the revision you want:
+    Check the history first, to pick the revision to return to:
 
-    ```bash title="View release history (safe — read-only)"
-    helm history my-app
-    # REVISION    UPDATED                     STATUS      CHART            APP VERSION    DESCRIPTION
-    # 1           Mon Feb 10 10:00:00 2026    superseded  my-app-0.1.0     1.25.3         Install complete
-    # 2           Mon Feb 10 11:00:00 2026    deployed    my-app-0.1.0     1.25.3         Upgrade complete
+    ✅ **Safe (Read-Only):**
+
+    ```bash title="View release history"
+    helm history my-web
+    # REVISION  UPDATED                   STATUS      CHART          APP VERSION  DESCRIPTION
+    # 1         Mon Feb 10 10:05:00 2026  superseded  podinfo-7.0.0  7.0.0        Install complete
+    # 2         Mon Feb 10 11:00:00 2026  deployed    podinfo-7.0.0  7.0.0        Upgrade complete
     ```
 
     Then roll back:
@@ -164,171 +164,207 @@ kubectl config view --minify | grep namespace
     ⚠️ **Caution (Modifies Resources):**
 
     ```bash title="Roll back to a specific revision"
-    helm rollback my-app 1
-    # Rollback was a success! Happy Helming.
+    helm rollback my-web 1 --wait --timeout 5m
+    # Rollback was a success! Happy Helming!
     ```
 
-    **What actually happens:** Helm retrieves the stored configuration from Revision 1 and sends it to the Kubernetes API. Kubernetes performs a rolling update — new pods using the old configuration gradually replace the broken ones. Your application returns to a working state without downtime.
+    **What actually happens:** Helm takes the stored manifests of revision 1 and applies them as a new revision, 3. Kubernetes then applies the difference as it would any other change. Where the Pods themselves change, it replaces them gradually, and whether users notice depends on the application having readiness probes ([Health Checks and Probes](../../essentials/probes.md)).
+
+    After a rollback, your committed values file still describes the bad revision. Fix the file to match before the next upgrade, or that upgrade will reapply the problem.
 
 === "helm uninstall"
 
     ### Uninstall (Clean Up Everything)
 
-    **Why it matters:** One command removes the entire release — every Kubernetes resource the chart created (Pods, Services, ConfigMaps, all of it). Use this to decomission a release or clean up after testing.
+    **Why it matters:** one command removes the release and every resource it created: Deployments, Services, ConfigMaps and the rest. Use it to decommission a release or to clean up after a test.
 
-    🚨 **DANGER (Destructive — removes all release resources):**
+    🚨 **DANGER (Destructive: removes all release resources):**
 
     ```bash title="Remove a release and every resource it created"
-    helm uninstall my-app
-    # release "my-app" uninstalled
+    helm uninstall my-web
+    # release "my-web" uninstalled
     ```
 
     !!! warning "No undo for uninstall"
-        `helm uninstall` is permanent. Every resource created by this release is gone. If you need them back, you'll re-deploy from scratch. Double-check the release name and namespace before running this.
+        The release's history is deleted with it, so `helm rollback` can't bring it back. The way back is to install again from your committed values file. Check the release name and namespace before you press Enter.
 
 ---
 
 ## Troubleshooting & Investigation
 
-When something is wrong and you need to understand what Helm actually applied, these are your tools.
+When something's wrong, the first question is what Helm actually did. Three commands answer it, and none of them change anything.
 
 ### View Release History
 
-Every `install`, `upgrade`, and `rollback` creates a new revision. The history shows you the full audit trail.
+Every install, upgrade and rollback adds a revision, and `helm history` lists them, newest last:
 
-```bash title="See the complete revision history for a release"
-helm history my-app
-# REVISION    UPDATED                     STATUS        CHART            DESCRIPTION
-# 1           Mon Feb 10 10:00:00 2026    superseded    my-app-0.1.0     Install complete
-# 2           Mon Feb 10 11:00:00 2026    deployed      my-app-0.1.0     Upgrade complete
+```bash title="See the revision history for a release"
+helm history my-web
+# REVISION  UPDATED                   STATUS      CHART          APP VERSION  DESCRIPTION
+# 1         Mon Feb 10 10:05:00 2026  superseded  podinfo-7.0.0  7.0.0        Install complete
+# 2         Mon Feb 10 11:00:00 2026  superseded  podinfo-7.0.0  7.0.0        Upgrade complete
+# 3         Mon Feb 10 11:20:00 2026  deployed    podinfo-7.0.0  7.0.0        Rollback to 1
 ```
 
-Use this before a rollback to confirm which revision is the last known-good state.
+A failed upgrade shows as `failed`, with the error in `DESCRIPTION`. The last `deployed` or `superseded` revision before it is usually the one to return to.
 
 ### View Generated YAML
 
-**Why it matters:** This is the X-ray vision command. It shows the actual Kubernetes YAML that Helm generated and applied — the result of processing all your `values.yaml` through the chart's templates. When something is misconfigured, the generated manifest is ground truth.
+**Why it matters:** a chart's templates turn your values into Kubernetes YAML, and `helm get manifest` shows that YAML exactly as it was sent to the cluster. When something is misconfigured, this is the ground truth.
 
-```bash title="See the raw Kubernetes YAML Helm applied to the cluster"
-helm get manifest my-app
+✅ **Read-only, but may show credentials:** the manifest includes any Secrets the chart created, and their contents are only base64-encoded, not encrypted.
+
+```bash title="See the Kubernetes YAML Helm applied"
+helm get manifest my-web
 # ---
-# # Source: my-app/templates/deployment.yaml
+# # Source: podinfo/templates/service.yaml
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: my-web-podinfo
+# ...
+# ---
+# # Source: podinfo/templates/deployment.yaml
 # apiVersion: apps/v1
 # kind: Deployment
 # metadata:
-#   name: my-app
+#   name: my-web-podinfo
+# ...
 # spec:
 #   replicas: 3
 # ...
 ```
 
-Combine with standard text tools to find specific resources quickly:
+Each document starts with a `# Source:` line naming the template it came from, which tells you where to look in the chart.
 
-```bash title="Find just the Service definition in the manifest"
-helm get manifest my-app | grep -A 20 "kind: Service"
+Two common follow-ups: find one resource, and compare two revisions.
+
+```bash title="Find the replica count, then compare revisions"
+helm get manifest my-web | grep "replicas:"
+#   replicas: 3
+
+helm get manifest my-web --revision 1 > rev1.yaml
+helm get manifest my-web --revision 2 > rev2.yaml
+diff rev1.yaml rev2.yaml
+# 42c42
+# <   replicas: 2
+# ---
+# >   replicas: 3
 ```
 
 !!! tip "New to pipes and grep?"
-    That `|` character sends the output of `helm get manifest` directly into `grep` for filtering. If piping commands is unfamiliar, [Pipes and Redirection](https://linux.bradpenney.io/essentials/pipes_and_redirection/) on the Linux site explains the pattern in depth — it's the same concept used constantly in Kubernetes troubleshooting.
+    The `|` sends the output of `helm get manifest` into `grep`, which keeps only the lines that match. `diff` compares two files line by line: `<` marks a line from the first file, `>` the same line in the second. [Pipes and Redirection](https://linux.bradpenney.io/essentials/pipes_and_redirection/) on the Linux site covers the pattern, and you'll use it constantly in Kubernetes troubleshooting.
 
 ---
 
 ## The Golden Rule: Helm vs. kubectl
 
-This is the most important judgment call in a Helm-based workflow. The confusion about "should I use Helm or kubectl for this?" comes up constantly.
+Helm and `kubectl` both talk to the same cluster, so for any task there's a question of which to reach for. The split is consistent:
 
-**The answer is always:**
-
-- **Helm manages what should exist** — the desired state of your releases
-- **kubectl investigates what does exist** — the current state of running resources
+- **Helm changes what should exist:** the release, its values and its chart version
+- **`kubectl` investigates what does exist:** the running Pods, their logs and their events
 
 | If you want to... | Use this | Command |
 |---|---|---|
-| **Change configuration** (replicas, image tag, env vars) | **Helm** | `helm upgrade my-app ./chart -f values.yaml` |
-| **Undo a broken deploy** | **Helm** | `helm rollback my-app 1` |
-| **Read application logs** | **kubectl** | `kubectl logs <pod-name>` |
-| **Debug a crashing pod** | **kubectl** | `kubectl describe pod <pod-name>` |
-| **Test connectivity locally** | **kubectl** | `kubectl port-forward <pod-name> 8080:8080` |
-| **Check what resources are running** | **kubectl** | `kubectl get all` |
+| **Change configuration** (replicas, image tag, env vars) | **Helm** | `helm upgrade my-web <chart> -f my-web-values.yaml` |
+| **Undo a broken deploy** | **Helm** | `helm rollback my-web <revision>` |
+| **Read application logs** | **kubectl** | `kubectl logs deployment/my-web-podinfo` |
+| **Debug a crashing Pod** | **kubectl** | `kubectl describe pod <pod-name>` |
+| **Test the application from your machine** | **kubectl** | `kubectl port-forward deploy/my-web-podinfo 8080:9898` |
+| **Check what's running** | **kubectl** | `kubectl get pods` |
+
+The one thing not to do with `kubectl` is change a release's resources directly (`kubectl edit`, `kubectl scale`). Helm's record doesn't include the change, so the next `helm upgrade` either puts its own value back or stops with a conflict error, depending on how the release was installed. Either way, the change belongs in the values file.
 
 !!! info "kubectl logs and the Helm workflow"
-    `kubectl logs` works identically regardless of whether you deployed via Helm, `kubectl apply`, or anything else. Once a pod exists, investigating it is always a `kubectl` operation — Helm has no concept of "app logs." If you're new to reading logs, the mental model is the same as [Reading Logs](https://linux.bradpenney.io/day_one/reading_logs/) on the Linux site: find the process, look at its output, identify the error.
+    `kubectl logs` works the same however the Pod was deployed: Helm has no command for application logs. If reading logs is new, the approach on [Reading Logs](https://linux.bradpenney.io/day_one/reading_logs/) on the Linux site carries straight over: find the process, read its output, find the first error.
 
 ---
 
 ## Practice Exercises
 
 ??? question "Exercise 1: Audit a Running Release"
-    Using only read-only commands, answer these questions about any release in your namespace:
+    Using only read-only commands, answer three questions about a release in your namespace:
 
-    1. What revision is currently deployed?
+    1. Which revision is currently deployed, and what was the last operation?
     2. What `replicaCount` is actually applied right now?
-    3. What Kubernetes resources did Helm create?
+    3. Which Kubernetes resources did the release create?
 
     ??? tip "Solution"
         ```bash title="Investigate a release"
-        # 1. Check current revision and status
-        helm list
+        # 1. Revision and last operation
+        helm status my-web
+        # REVISION: 2
+        # DESCRIPTION: Upgrade complete
 
-        # 2. Check the applied configuration
-        helm get values <release-name>
+        # 2. The applied configuration, including the chart's default if you didn't set it
+        helm get values my-web --all | grep replicaCount
+        # replicaCount: 3
 
-        # 3. See all Kubernetes resources this release created
-        helm get manifest <release-name>
-        # Or see the running state with kubectl:
-        kubectl get all
+        # 3. Everything the release created, by kind
+        helm get manifest my-web | grep "^kind:"
+        # kind: Service
+        # kind: Deployment
         ```
+
+        `--all` matters for question 2: without it, a value you never set wouldn't appear at all.
 
 ??? question "Exercise 2: Preview Before You Deploy"
-    Before running an upgrade on a production-bound release, you want to see exactly what Helm will generate — without touching the cluster. Find the flags that enable this "dry run" mode.
+    Before upgrading a release, you want the cluster to check the change without applying it. Find the option that does this, and use it to preview raising `replicaCount` to 4.
 
     ??? tip "Solution"
-        ```bash title="Preview without applying anything to the cluster"
-        helm upgrade my-app bitnami/nginx -f my-values.yaml --dry-run --debug
+        Set `replicaCount: 4` in `my-web-values.yaml`, then:
+
+        ```bash title="Preview an upgrade on the server"
+        helm upgrade my-web oci://ghcr.io/stefanprodan/charts/podinfo \
+          --version 7.0.0 -f my-web-values.yaml --dry-run=server --hide-secret
         ```
 
-        - **`--dry-run`:** Renders templates and validates against the API, but does not apply anything.
-        - **`--debug`:** Prints the full rendered YAML output to your terminal.
+        - **`--dry-run=server`** sends the rendered YAML to the API server marked as a dry run: the server validates it, as it would a real change, but persists nothing.
+        - **`--dry-run=client`** only renders the templates on your machine. It catches template errors but not values the cluster would reject.
+        - **`--hide-secret`** leaves Secrets out of the printed YAML.
 
-        This is valuable before any high-stakes upgrade — especially on vendor charts where the generated YAML can be complex.
+        The output ends with the full rendered manifest. Older guides use a bare `--dry-run`; Helm 4 treats that as `--dry-run=client` and warns that it's deprecated.
+
+        Change the file back afterwards if you don't mean to make the change.
 
 ??? question "Exercise 3: Simulate and Recover from an Incident"
-    This exercise simulates a bad deploy and full rollback recovery — the real-world sequence you'd follow if an upgrade breaks an application.
+    Simulate a bad deploy and recover from it, in the order you'd follow for real:
 
-    1. Deploy a release: `helm install practice-app bitnami/nginx -f values.yaml` (with `replicaCount: 3`)
-    2. Simulate a "bad" upgrade by setting `replicaCount: 0` in your values file and upgrading
-    3. Verify the problem with `kubectl get pods`
-    4. Check history to find the last working revision
-    5. Roll back and verify recovery
+    1. Install a release named `practice-app` from the `podinfo` chart with `replicaCount: 3`
+    2. "Break" it: set `replicaCount: 0`, commit, and upgrade
+    3. Confirm the problem with `kubectl get pods`
+    4. Find the last good revision
+    5. Roll back, confirm the recovery, and fix the values file
 
     ??? tip "Solution"
         ```bash title="Deploy, break, and roll back"
-        # Step 1: Deploy initial release (replicaCount: 3 in values.yaml)
-        helm install practice-app bitnami/nginx -f values.yaml
+        # 1. Install (replicaCount: 3 in practice-values.yaml)
+        helm install practice-app oci://ghcr.io/stefanprodan/charts/podinfo \
+          --version 7.0.0 -f practice-values.yaml --wait --timeout 5m
 
-        # Step 2: "Bad" upgrade (set replicaCount: 0 in values.yaml first, then:)
-        helm upgrade practice-app bitnami/nginx -f values.yaml
+        # 2. "Bad" upgrade (replicaCount: 0 in practice-values.yaml)
+        helm upgrade practice-app oci://ghcr.io/stefanprodan/charts/podinfo \
+          --version 7.0.0 -f practice-values.yaml --wait --timeout 5m
 
-        # Step 3: Verify the problem
+        # 3. The "incident"
         kubectl get pods
-        # No pods — the "incident"
+        # No resources found in dev-yourteam namespace.
 
-        # Step 4: Find the last working revision
+        # 4. Revision 1 was good, revision 2 is the problem
         helm history practice-app
-        # REVISION 1 = good, REVISION 2 = broken
 
-        # Step 5: Roll back to revision 1
-        helm rollback practice-app 1
-
-        # Verify recovery
+        # 5. Roll back, then check
+        helm rollback practice-app 1 --wait --timeout 5m
         kubectl get pods
-        # 3 pods running again
+        # three practice-app-podinfo-... Pods, Running
 
         # Clean up
         helm uninstall practice-app
         ```
 
-        This is the exact sequence you'd follow during a real production rollback. The speed of `helm rollback` — no rebuild, no re-deploy — is one of Helm's most valuable production properties.
+        `kubectl get pods` only shows `practice-app`'s Pods here if nothing else runs in the namespace; with other releases present, look for names starting `practice-app-podinfo-`.
+
+        After step 5 in real life, set `replicaCount` back to 3 in the values file and commit it, so the file matches what's running again.
 
 ---
 
@@ -336,22 +372,22 @@ This is the most important judgment call in a Helm-based workflow. The confusion
 
 | Command | What It Does | Safe? |
 |---------|-------------|-------|
-| `helm list` | See all releases in current namespace | ✅ Read-only |
-| `helm list -A` | See releases across all namespaces | ✅ Read-only |
-| `helm status <name>` | View release health and chart notes | ✅ Read-only |
-| `helm get values <name>` | See applied configuration | ✅ Read-only |
-| `helm history <name>` | View full revision history | ✅ Read-only |
-| `helm get manifest <name>` | See raw generated Kubernetes YAML | ✅ Read-only |
-| `helm upgrade <name> <chart>` | Apply configuration changes | ⚠️ Modifies cluster |
-| `helm upgrade --install` | Install-or-upgrade (CI/CD pattern) | ⚠️ Modifies cluster |
-| `helm rollback <name> <rev>` | Revert to a previous revision | ⚠️ Modifies cluster |
-| `helm uninstall <name>` | Remove release and all its resources | 🚨 Destructive |
+| `helm list` | See releases in the current namespace | ✅ Read-only |
+| `helm status <name>` | Last operation, status, and chart notes | ✅ Read-only |
+| `helm get values <name>` | Values the release was installed with | ✅ Read-only, may show credentials |
+| `helm history <name>` | Every revision and what happened in it | ✅ Read-only |
+| `helm get manifest <name>` | The Kubernetes YAML Helm applied | ✅ Read-only, may show credentials |
+| `helm upgrade ... --dry-run=server` | Preview an upgrade, validated by the cluster | ✅ Changes nothing |
+| `helm upgrade <name> <chart> -f <file>` | Apply a change | ⚠️ Modifies cluster |
+| `helm upgrade --install` | Install or upgrade in one command | ⚠️ Modifies cluster |
+| `helm rollback <name> <revision>` | Return to an earlier revision | ⚠️ Modifies cluster |
+| `helm uninstall <name>` | Remove the release and its resources | 🚨 Destructive |
 
 ## What's Next?
 
-You know the commands. Now let's understand **what** they're actually managing.
+The commands are covered. The last Helm article looks at what they act on: how a chart becomes Kubernetes objects, where Helm keeps its record of a release, and which layer to check when something breaks.
 
-**Next:** [Understanding What Helm Created](understanding.md) — see how Helm translates your `values.yaml` into Pods and Services, how it tracks releases, and exactly where to look when things break.
+**Next:** [Understanding What Helm Created](understanding.md) - The rendering step, the release record, and troubleshooting layer by layer.
 
 ---
 
@@ -365,8 +401,8 @@ You know the commands. Now let's understand **what** they're actually managing.
 
 ### Deep Dives
 
-- [Using Helm: Upgrade and Rollback](https://helm.sh/docs/intro/using_helm/#helm-upgrade-and-helm-rollback-upgrading-a-release-and-recovering-on-failure) - Official guide to upgrade and rollback workflows
-- [How Helm Stores Release History](https://helm.sh/docs/faq/changes_since_helm2/#secrets-as-the-default-storage-driver) - Why Helm uses Kubernetes Secrets for release tracking
+- [Using Helm: Upgrade and Rollback](https://helm.sh/docs/intro/using_helm/#helm-upgrade-and-helm-rollback-upgrading-a-release-and-recovering-on-failure) - The official guide to upgrade and rollback workflows
+- [Storage backends](https://helm.sh/docs/topics/advanced/#storage-backends) - Where Helm keeps release history (Secrets by default) and the alternatives
 
 ### Related Articles
 
@@ -374,4 +410,3 @@ You know the commands. Now let's understand **what** they're actually managing.
 - [Understanding What Helm Created](understanding.md) - What these commands are managing under the hood
 - [Pipes and Redirection](https://linux.bradpenney.io/essentials/pipes_and_redirection/) - The Linux tools (`grep`, `|`) used throughout Helm troubleshooting
 - [Reading Logs](https://linux.bradpenney.io/day_one/reading_logs/) - The `kubectl logs` mental model applies directly
-

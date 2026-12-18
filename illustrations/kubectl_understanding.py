@@ -2,8 +2,8 @@
 """Figures for docs/day_one/kubectl/understanding.md.
 
 hierarchy.svg: the article's "Pods are the centre, two flows connect to them".
-From above, deployment.yaml creates a Deployment, which creates a ReplicaSet,
-which creates 3 Pods (app: nginx). From below, service.yaml creates a Service
+From above, nginx-deployment.yaml creates a Deployment, which creates a ReplicaSet,
+which creates 3 Pods (app: nginx). From below, nginx-service.yaml creates a Service
 (selector app=nginx) that takes traffic and routes it to those Pods by label.
 
 Usage:
@@ -43,14 +43,14 @@ def down(x, y1, y2, color, dash=""):
 def hierarchy():
     w, h = 900, 660
     parts = [common_defs(), panel(15, 15, w - 30, h - 30)]
-    parts.append(text(w / 2, 50, "Pods are the centre: one file manages them, another routes traffic to them",
+    parts.append(text(w / 2, 50, "Pods are the center: one file manages them, another routes traffic to them",
                       16, AMBER_LIGHT, weight="bold"))
     cx = 420
 
     # From above: management flow (blue)
     parts.append(text(80, 98, "from above", 13, BLUE, "start", weight="bold"))
     parts.append(text(80, 116, "manages the Pods", 11, MUTED, "start", italic=True))
-    parts += chip(cx, 100, "kubectl apply -f deployment.yaml", BLUE)
+    parts += chip(cx, 100, "kubectl apply -f nginx-deployment.yaml", BLUE)
     parts.append(down(cx, 118, 150, BLUE))
     parts += box3d(cx - 95, 200, 190, 44, 34, shade(BLUE, -0.45))
     parts.append(text(cx + 14, 185, "Deployment", 14, TEXT, weight="bold"))
@@ -80,22 +80,22 @@ def hierarchy():
     parts.append(text(cx + 14, 550, "Service", 14, TEXT, weight="bold"))
     parts.append(code(cx + 14, 585, "selector: app=nginx", PURPLE, 11))
     parts.append(text(cx + 260, 545, "a stable address while Pods come and go", 12, MUTED, italic=True))
-    parts += chip(cx, 625, "kubectl apply -f service.yaml", PURPLE)
+    parts += chip(cx, 625, "kubectl apply -f nginx-service.yaml", PURPLE)
     parts.append(text(80, 600, "from below", 13, PURPLE, "start", weight="bold"))
     parts.append(text(80, 618, "routes traffic to them", 11, MUTED, "start", italic=True))
 
     # traffic into the Service
     parts.append(f'<line x1="820" y1="580" x2="{cx + 125}" y2="580" stroke="{AMBER}" stroke-width="3" '
                  f'marker-end="url(#arrow)"/>')
-    parts.append(text(760, 604, "other apps, services,", 11, AMBER, weight="bold"))
-    parts.append(text(760, 620, "external traffic", 11, AMBER, weight="bold"))
+    parts.append(text(760, 604, "other apps in the cluster;", 11, AMBER, weight="bold"))
+    parts.append(text(760, 620, "outside traffic via Ingress", 11, AMBER, weight="bold"))
 
     return svg(w, h, "\n".join(parts),
-               "Three Pods labelled app: nginx sit in the centre. From above, kubectl apply of deployment.yaml "
+               "Three Pods labeled app: nginx sit in the center. From above, kubectl apply of nginx-deployment.yaml "
                "creates a Deployment, which manages desired state and creates a ReplicaSet, which keeps the Pod "
-               "count at 3 and creates the Pods. From below, kubectl apply of service.yaml creates a Service with "
-               "selector app=nginx: a stable address that takes traffic from other apps, services and external "
-               "clients and routes it to the Pods by label.")
+               "count at 3 and creates the Pods. From below, kubectl apply of nginx-service.yaml creates a Service with "
+               "selector app=nginx: a stable address that takes traffic from other apps in the cluster, and from "
+               "outside through an Ingress, and routes it to the Pods by label.")
 
 
 FIGURES = {"hierarchy.svg": hierarchy}

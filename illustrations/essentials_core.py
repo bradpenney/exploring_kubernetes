@@ -10,8 +10,8 @@ Every claim is taken from the article the figure sits in:
   the cluster. Containers in one Pod share its network identity (one IP).
 - services.md: hardcoded Pod IPs break when Pods are replaced; a Service gives
   a stable name. The EndpointSlice controller keeps the live list of ready Pod
-  IP:port pairs; kube-proxy on every node programs iptables or IPVS from it; a
-  Pod failing readiness is pulled from the list.
+  IP:port pairs; kube-proxy on every node programs iptables or nftables rules from it; a
+  Pod failing readiness stays listed, marked not ready.
 - config_and_secrets.md: ConfigMaps and Secrets reach a container as env vars
   (read once at process start, so a change needs a restart) or mounted files
   (the kubelet updates them in place, eventually).
@@ -126,14 +126,14 @@ def cluster():
     parts.append(text(640, 450, "your Pods", 12, TEXT, weight="bold"))
     parts += comp(800, 150, 100, "kube-proxy", "Service routing", TEAL)
     parts.append(arrow(820, 205, 745, 390, TEAL, "6 5"))
-    parts.append(text(675, 492, "every node runs the same three components", 11, MUTED, italic=True))
+    parts.append(text(675, 492, "every node runs these (some network plugins replace kube-proxy)", 11, MUTED, italic=True))
     return svg(w, h, "\n".join(parts),
                "Two regions. The control plane decides: the scheduler picks a node for each Pod, controllers "
                "reconcile desired against actual state, and etcd is the cluster's only database. All three connect "
                "to the API server, the front door, and only the API server talks to etcd. On each node, the kubelet "
                "watches the API server for work and reports status, calls the container runtime (containerd or "
                "CRI-O) through the CRI to run your Pods, and kube-proxy programs Service routing to those Pods. "
-               "Every node runs the same three components.")
+               "Every node runs these components, though some network plugins replace kube-proxy with their own.")
 
 
 # pods.md ----------------------------------------------------------------------------------------------------------
@@ -244,27 +244,27 @@ def endpoints():
     ex, ey = 650, 95
     parts.append(f'<rect x="{ex}" y="{ey}" width="210" height="125" rx="10" fill="#1a202c" stroke="{TEAL}" stroke-width="2"/>')
     parts.append(text(ex + 105, ey + 22, "EndpointSlice", 13, TEAL, weight="bold"))
-    parts.append(text(ex + 105, ey + 38, "the live list of ready Pods", 10, MUTED, italic=True))
+    parts.append(text(ex + 105, ey + 38, "every matching Pod, ready or not", 10, MUTED, italic=True))
     for i, s in enumerate(("10.42.0.5:8080", "10.42.0.12:8080")):
         parts.append(code(ex + 105, ey + 62 + i * 20, s, TEXT, 12))
-    parts.append(code(ex + 105, ey + 104, "10.42.0.9  (pulled)", "#d69e2e", 11))
+    parts.append(code(ex + 105, ey + 104, "10.42.0.9:8080  not ready", "#d69e2e", 11))
     parts.append(arrow(480, 120, 640, 135, TEAL))
     parts.append(text(560, 92, "kept current by the", 10, TEAL))
     parts.append(text(560, 104, "EndpointSlice controller", 10, TEAL))
     # kube-proxy
     parts.append(f'<rect x="60" y="420" width="780" height="50" rx="10" fill="{TEAL}" fill-opacity="0.12" '
                  f'stroke="{TEAL}" stroke-width="2"/>')
-    parts.append(text(w / 2, 441, "kube-proxy on every node reads the list and programs iptables or IPVS rules",
+    parts.append(text(w / 2, 441, "kube-proxy on every node reads the list and programs iptables or nftables rules for the ready Pods",
                       12, TEXT, weight="bold"))
     parts.append(text(w / 2, 459, "a packet to the Service's ClusterIP is rewritten to one ready Pod IP", 11, MUTED, italic=True))
     parts.append(f'<path d="M860,220 C890,300 880,400 842,432" fill="none" stroke="{TEAL}" stroke-width="2.5" '
                  f'marker-end="url(#arrow)"/>')
     return svg(w, h, "\n".join(parts),
-               "A Service with selector app=backend matches three Pods labelled app=backend and ignores a Pod "
-               "labelled app=frontend. The EndpointSlice controller keeps the live list of ready Pods in an "
-               "EndpointSlice: 10.42.0.5 and 10.42.0.12 on port 8080. The Pod at 10.42.0.9 matches the selector but "
-               "is failing its readiness probe, so it is pulled from the list. kube-proxy on every node reads the "
-               "list and programs iptables or IPVS rules, so a packet sent to the Service's ClusterIP is rewritten "
+               "A Service with selector app=backend matches three Pods labeled app=backend and ignores a Pod "
+               "labeled app=frontend. The EndpointSlice controller lists every matching Pod in an EndpointSlice: "
+               "10.42.0.5 and 10.42.0.12 on port 8080 are ready. The Pod at 10.42.0.9 matches the selector but "
+               "is failing its readiness probe, so it stays listed, marked not ready. kube-proxy on every node reads the "
+               "list and programs iptables or nftables rules for the ready Pods only, so a packet sent to the Service's ClusterIP is rewritten "
                "to one ready Pod IP.")
 
 
@@ -370,8 +370,8 @@ def three_readers():
     return svg(w, h, "\n".join(parts),
                "Three readers of the same labels. A Service with selector app=backend sends traffic to the matching "
                "Pods. A ReplicaSet with selector app=backend counts them toward its replicas. kubectl get pods -l "
-               "app=backend filters what you see. All three find the same two Pods labelled app=backend; no "
-               "selector matches the Pod labelled app=frontend.")
+               "app=backend filters what you see. All three find the same two Pods labeled app=backend; no "
+               "selector matches the Pod labeled app=frontend.")
 
 
 FIGURES = {

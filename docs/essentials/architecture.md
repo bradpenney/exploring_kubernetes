@@ -1,7 +1,7 @@
 ---
 date: "2026-07-14 09:00"
 title: "Kubernetes Architecture: Control Plane and Nodes"
-description: "A working mental model of a Kubernetes cluster — the control plane that decides, the nodes that run your Pods, and the reconcile loop that ties them together."
+description: "A working model of a Kubernetes cluster: the control plane that decides, the nodes that run your Pods, and the reconcile loop that connects them."
 ---
 # How a Kubernetes Cluster Is Built
 
@@ -33,23 +33,21 @@ description: "A working mental model of a Kubernetes cluster — the control pla
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-This is the foundation the rest of Essentials leans on. Before you dig into [Pods](pods.md) and [Services](services.md), it helps to know *what* you're actually talking to when you run `kubectl apply` — what decides where your Pod runs, and what runs it.
-
-"Kubernetes does X" and "the cluster reconciles your manifest" get thrown around constantly, describing machinery that rarely gets named. This article puts names to it: just enough to make the rest of Essentials precise. The full depth (etcd internals, highly-available control planes, cluster networking) lives in the Mastery tier; here we want a working mental model, not an operator's manual.
+The rest of Essentials refers to the cluster's machinery constantly: "the scheduler places the Pod", "the kubelet restarts the container", "a controller reconciles it". This article names those parts and what each one does, so that [Pods](pods.md), [Services](services.md) and the articles after them can be precise. It covers what each component is responsible for, not how to run one: etcd internals, highly available control planes and cluster networking are separate subjects.
 
 !!! info "What You'll Learn"
     By the end of this article, you'll understand:
 
-    - **The two halves of a cluster** — the control plane that decides, the nodes that run
-    - **What each control plane component does** — API server, scheduler, controllers, `etcd`
-    - **What each node component does** — `kubelet`, `kube-proxy`, and the container runtime
-    - **Why the runtime is swappable** — the one-sentence version of the CRI, with the full story a link away
-    - **The reconcile loop** — the idea that makes `kubectl apply` idempotent and self-healing
+    - **The two halves of a cluster**: the control plane that decides, and the nodes that run your Pods
+    - **What each control plane component does**: API server, scheduler, controllers, `etcd`, and the cloud controller manager
+    - **What a request passes through** inside the API server before anything is stored
+    - **What each node component does**: `kubelet`, `kube-proxy`, and the container runtime
+    - **The reconcile loop**: the idea that makes `kubectl apply` repeatable and self-healing
 
 ---
 
 <figure markdown>
-![Two regions. The control plane decides: the scheduler picks a node for each Pod, controllers reconcile desired against actual state, and etcd is the cluster's only database. All three connect to the API server, the front door, and only the API server talks to etcd. On each node, the kubelet watches the API server for work and reports status, calls the container runtime (containerd or CRI-O) through the CRI to run your Pods, and kube-proxy programs Service routing to those Pods. Every node runs the same three components.](../images/essentials_architecture/cluster.svg){ width="900" }
+![Two regions. The control plane decides: the scheduler picks a node for each Pod, controllers reconcile desired against actual state, and etcd is the cluster's only database. All three connect to the API server, the front door, and only the API server talks to etcd. On each node, the kubelet watches the API server for work and reports status, calls the container runtime (containerd or CRI-O) through the CRI to run your Pods, and kube-proxy programs Service routing to those Pods. Every node runs these components, though some network plugins replace kube-proxy with their own.](../images/essentials_architecture/cluster.svg){ width="900" }
 <figcaption>The control plane decides and the nodes do the work. They never talk to each other directly: everything goes through the API server.</figcaption>
 </figure>
 
@@ -59,77 +57,109 @@ This is the foundation the rest of Essentials leans on. Before you dig into [Pod
 
 A cluster is two kinds of machine working together:
 
-- **The control plane** — the brain. It makes the decisions: what should run, where, and whether reality matches what you asked for. You talk to it; you don't run your own workloads on it.
-- **The nodes** — the muscle. These are the machines that actually run your Pods.
+- **The control plane** decides: what should run, where, and whether reality matches what was asked for. Every `kubectl` command talks to it. In managed services (EKS, AKS, GKE) the provider runs it and you never see its machines; in clusters you build yourself, it runs on servers you manage, usually kept separate from your workloads.
+- **The nodes** do the work. These are the machines your Pods actually run on.
 
-Everything below is that split, named component by component.
+The rest of this article goes through that split one component at a time.
 
 ## The Control Plane: What Decides
 
-**API server (`kube-apiserver`)** is the only door in. Every `kubectl` command, every controller, every `kubelet` on every node — all of them talk to the cluster exclusively through the API server. It validates requests and is the single source that reads and writes cluster state.
+The control plane is four components, plus a fifth in clouds.
 
-**Scheduler (`kube-scheduler`)** watches for Pods that exist but haven't been assigned a node, and picks one, weighing available CPU/memory, node taints, and affinity rules. Once it decides, its job is done; it doesn't run anything itself.
+**API server (`kube-apiserver`)** is the only way in. Every `kubectl` command, every controller and every `kubelet` on every node talks to the cluster through it, and nothing else reads or writes the stored state. Each request passes through the same checks, in order:
 
-**Controllers (`kube-controller-manager`)** are the reconcile loops: a Deployment controller keeping the right number of Pods alive, a Node controller noticing when a node stops responding, and dozens more, each watching one slice of state and nudging it toward what you asked for.
+1. **Authentication:** who is this? (a certificate, a token, an identity provider)
+2. **Authorization:** may they do this? Usually decided by RBAC (role-based access control) rules
+3. **Admission:** should this exact object be allowed? Mutating admission controllers can change it first (adding defaults, for example); the object is then checked against its schema; validating admission controllers then enforce policy, such as refusing Pods that run as root or requests that exceed the namespace's quota
+4. **Storage:** the accepted object is written to `etcd`
 
-**`etcd`** is where the desired state actually lives: a consistent key-value store that only the API server talks to directly. If `etcd` is gone, the cluster has no memory of what it's supposed to be running.
+A request that fails a step goes no further, so a rejected `kubectl` command changed nothing.
 
-None of these four run your Pods. That happens one layer down.
+**Scheduler (`kube-scheduler`)** watches for Pods that exist but haven't been assigned to a node, and picks one for each. It compares the Pod's resource *requests* with what each node has left unrequested, and applies placement rules such as taints and affinity. Once it has written its choice into the Pod, its job is done; it runs nothing itself.
+
+**Controllers (`kube-controller-manager`)** are reconcile loops, each watching one kind of object and acting to make reality match it. The Deployment controller creates and scales ReplicaSets; the ReplicaSet controller creates and deletes Pods to keep the count right; the Node controller notices when a node stops responding. There are dozens, compiled into one process.
+
+**`etcd`** is where the cluster's state lives: a consistent key-value store that only the API server talks to. If `etcd` is lost and there's no backup, the cluster has no record of anything it's meant to be running. (Some lightweight distributions, k0s and k3s among them, can store this in a SQL database behind an `etcd`-compatible layer instead.)
+
+**Cloud controller manager (`cloud-controller-manager`)** is optional, and present only where Kubernetes runs on a cloud provider. It holds the controllers that talk to the provider's API: registering cloud machines as nodes, and creating a cloud load balancer when a Service asks for one. On your own hardware there's no provider to call, which is why a Service of type `LoadBalancer` needs something else to fulfil it there; [LoadBalancer Services](loadbalancer_services.md) covers that.
+
+None of these run your Pods. That happens on the nodes.
 
 ## The Nodes: What Runs Your Pods
 
-**`kubelet`** is the agent running on every node. It watches the API server for Pods assigned to its node, and its entire job is making reality match that assignment: start the containers that should be running, kill the ones that shouldn't, and report status back up.
+Every node runs the same small set of components, and the control plane reaches them only through the API server.
 
-**`kube-proxy`** programs the node's networking so that traffic sent to a Service's virtual IP actually reaches a Pod. You've already seen the mechanics of this in [Services](services.md) — `kube-proxy` is the "actually doing the work" layer described there, so we won't repeat it here.
+**`kubelet`** is the agent on every node. It watches the API server for Pods assigned to its node and makes reality match: it starts the containers that should be running, restarts any that exit, stops the ones that shouldn't exist, and reports their status back.
 
-**Container runtime** is the piece that actually starts and stops [containers](https://containers.bradpenney.io/day_one/what_is_a_container/) on the node. `kubelet` doesn't do this itself; it hands off the work.
+**`kube-proxy`** programs the node's networking so that traffic sent to a Service's virtual IP address reaches one of that Service's Pods. It watches the API server for the list of ready Pod addresses behind each Service and turns that into packet-forwarding rules: `iptables` rules by default, or `nftables`, the mode intended to become the default. Some network plugins, such as Cilium, do this job themselves, and then the node runs no `kube-proxy` at all. [Services](services.md) shows the result from the Service's side.
+
+**Container runtime** is what actually starts and stops [containers](https://containers.bradpenney.io/day_one/what_is_a_container/) on the node, usually `containerd` or `CRI-O`. The `kubelet` asks; the runtime does it.
 
 !!! info "Why the runtime is a separate, swappable piece"
-    `kubelet` doesn't talk to Docker or `containerd` by calling their APIs directly. It talks through a standard interface called the **CRI** (Container Runtime Interface) — which is *why* a cluster can run `containerd` on one distribution and `CRI-O` on another, with `kubelet` none the wiser about which one it's talking to. That interface, the history behind it, and how a Pod's start request actually flows from `kubelet` down to a running process is its own topic — covered in [Efficiency: The CRI](../efficiency/container_runtime.md) once you're ready to go a level deeper.
+    The `kubelet` doesn't call `containerd` or `CRI-O` directly. It talks to both through one standard interface, the **CRI** (Container Runtime Interface), which is why one cluster can run `containerd` and another `CRI-O` with no change to the `kubelet`. The interface, the history behind it, and how a request to start a Pod travels from the `kubelet` to a running process are covered in [The CRI: How kubelet Talks to Container Runtimes](../efficiency/container_runtime.md).
 
 ## The Reconcile Loop: Desired vs. Actual
 
-This is the single idea that makes the rest of Kubernetes predictable: **you declare desired state, and controllers continuously compare it to actual state and act to close the gap.**
+One idea makes the rest of Kubernetes predictable: **you declare the state you want, and controllers continuously compare it with the actual state and act to close the gap.**
 
-You already met the practical side of this in [Pods](pods.md#creating-pods): you write a manifest describing what you want, hand it to the cluster with `kubectl apply`, and Kubernetes takes it from there. The reconcile loop is *why* that works:
+The objects you create are records of desired state. Applying a manifest with `kubectl apply` stores that record through the API server, and the controllers and `kubelets` do the rest. Three consequences follow:
 
-- Apply the same manifest a hundred times and nothing changes: the desired state was already met, so there's nothing to reconcile.
-- Delete a Pod that a Deployment manages and a replacement appears within seconds: the controller noticed actual state (2 Pods) didn't match desired state (3 Pods) and closed the gap.
-- A node dies and its Pods reappear elsewhere — same loop, different trigger.
+- **Applying the same manifest again changes nothing.** The desired state is already met, so there's no gap to close.
+- **Deleting a Pod that a ReplicaSet manages brings a replacement within seconds.** The ReplicaSet controller sees two Pods where three are wanted, and creates one.
+- **When a node fails, its Pods are recreated elsewhere.** Same loop, different trigger: the Node controller marks the node unreachable, its Pods are evicted after a grace period (five minutes by default), and the ReplicaSet controller replaces them.
 
-Nothing in Kubernetes is a one-off action. Every change you make is a new desired state, and the reconcile loop is what makes it durable.
+A change is never a one-off command that runs and is forgotten: it's a new desired state, and the loop keeps enforcing it. That's also why a change made by hand to an object a controller manages tends not to last.
 
 ---
 
 ## Practice Exercises
 
 ??? question "Exercise 1: Where Does the Decision Happen?"
-    You run `kubectl scale deployment web --replicas=5`. Which component decides *which nodes* the two new Pods land on?
+    You change `replicas: 3` to `replicas: 5` in a Deployment's manifest and run `kubectl apply`. Which components act, in order, before the two new containers are running, and which one decides *which nodes* the new Pods land on?
 
     ??? tip "Solution"
-        The **scheduler**. The API server records that 5 replicas are now desired, a controller notices 2 Pods are missing and creates them (unassigned), and the scheduler is the component that picks a node for each. `kubelet` on that node then starts the containers.
+        1. The **API server** authenticates and authorizes you, runs admission, and stores the new desired count
+        2. The **Deployment controller** sets the current ReplicaSet to 5
+        3. The **ReplicaSet controller** sees 3 Pods where 5 are wanted, and creates 2 new Pods with no node assigned
+        4. The **scheduler** picks a node for each: this is where the placement decision is made
+        5. The **`kubelet`** on each chosen node sees the assignment and asks the **container runtime** to start the containers
 
 ??? question "Exercise 2: Swap the Runtime"
-    A cluster admin migrates a node from `containerd` to `CRI-O`. Does `kubelet`'s code need to change?
+    A cluster admin migrates a node from `containerd` to `CRI-O`. Does the `kubelet`'s code need to change?
 
     ??? tip "Solution"
-        **No.** `kubelet` talks to whatever runtime is configured through the CRI, the same standard interface either way. This is the entire point of the interface existing: the orchestration layer and the runtime layer can evolve independently.
+        **No.** The `kubelet` talks to whichever runtime is configured through the CRI, the same interface either way. That's the reason the interface exists: Kubernetes and the runtimes can change independently.
+
+??? question "Exercise 3: Where Did It Stop?"
+    Two `kubectl apply` commands fail, both with `Error from server (Forbidden)`. The rest of the messages read:
+
+    1. `... is forbidden: User "jane" cannot create resource "deployments" in API group "apps" in the namespace "dev-yourteam"`
+    2. `... is forbidden: violates PodSecurity "restricted:latest": ...`
+
+    Has anything in the cluster changed, and which step of the API server's checks refused each one?
+
+    ??? tip "Solution"
+        Nothing changed in either case: a rejected request is never stored.
+
+        1. **Authorization.** The API server knew who you were (authentication passed), but your identity isn't allowed to create Deployments there. That's a permissions question for whoever manages access.
+        2. **Admission.** You were allowed to create the object, but a policy refused this particular one: here, Pod Security admission, because the Pod asks for more privilege than the namespace allows. The fix is in the manifest, not in your permissions.
 
 ## Quick Recap
 
 | Component | Lives On | Job |
 |---|---|---|
-| **API server** | Control plane | The only door in; validates and stores every request |
-| **Scheduler** | Control plane | Picks which node a new Pod runs on |
+| **API server** | Control plane | The only way in; authenticates, authorizes, admits, validates and stores every request |
+| **Scheduler** | Control plane | Picks a node for each new Pod, by requests and placement rules |
 | **Controllers** | Control plane | Reconcile loops that keep actual state matching desired state |
-| **`etcd`** | Control plane | Stores the cluster's desired state |
-| **`kubelet`** | Node | Starts/stops containers to match its node's assigned Pods |
-| **`kube-proxy`** | Node | Programs Service routing on the node |
-| **Container runtime** | Node | Actually runs the containers, via the CRI |
+| **`etcd`** | Control plane | Stores the cluster's state |
+| **Cloud controller manager** | Control plane (clouds only) | Talks to the cloud provider: nodes, load balancers |
+| **`kubelet`** | Node | Starts, restarts and stops containers to match its node's Pods |
+| **`kube-proxy`** | Node (unless the network plugin replaces it) | Programs Service routing on the node |
+| **Container runtime** | Node | Runs the containers, via the CRI |
 
 ## What's Next?
 
-You now have names for the machinery behind "Kubernetes does X." Where you go next depends on which thread you're pulling:
+The machinery now has names. Where to go next depends on which thread you're pulling:
 
 <div class="grid cards two-col" markdown>
 
@@ -137,13 +167,13 @@ You now have names for the machinery behind "Kubernetes does X." Where you go ne
 
     ---
 
-    Time to put the machinery to use: what a Pod actually is, why Kubernetes schedules Pods instead of containers, and the lifecycle you'll be debugging daily.
+    The object all of this exists to run: what a Pod is, why Kubernetes schedules Pods instead of containers, and the lifecycle you'll be debugging.
 
 -   :material-cog-transfer-outline: **[The CRI: How kubelet Talks to Container Runtimes](../efficiency/container_runtime.md)**
 
     ---
 
-    Go one layer deeper on the runtime callout above: picks up exactly where it left off.
+    One layer deeper on the runtime: the interface between the `kubelet` and `containerd` or `CRI-O`, and the path from a Pod spec to a running process.
 
 </div>
 
@@ -154,7 +184,10 @@ You now have names for the machinery behind "Kubernetes does X." Where you go ne
 ### Official Documentation
 
 - [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/) - The official component reference
+- [Controlling Access to the Kubernetes API](https://kubernetes.io/docs/concepts/security/controlling-access/) - Authentication, authorization and admission, in order
+- [Cloud Controller Manager](https://kubernetes.io/docs/concepts/architecture/cloud-controller/) - What runs only on cloud providers, and why it's separate
 - [kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/) - How scheduling decisions are made
+- [Virtual IPs and Service Proxies](https://kubernetes.io/docs/reference/networking/virtual-ips/) - `kube-proxy`'s modes in detail
 
 ### Related Learning
 
@@ -162,6 +195,6 @@ You now have names for the machinery behind "Kubernetes does X." Where you go ne
 
 ### Related Articles
 
-- [Efficiency: The CRI — How kubelet Talks to Container Runtimes](../efficiency/container_runtime.md) - The full story of the interface between kubelet and the runtime
+- [The CRI: How kubelet Talks to Container Runtimes](../efficiency/container_runtime.md) - The full story of the interface between the kubelet and the runtime
 - [Pods Deep Dive](pods.md) - The object the control plane and nodes exist to run
 - [Services: Stable Networking for Pods](services.md) - What `kube-proxy` is actually programming

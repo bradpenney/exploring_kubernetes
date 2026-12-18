@@ -1,7 +1,7 @@
 ---
 date: "2026-02-08 15:51"
 title: "ConfigMaps and Secrets: Decoupling Config in Kubernetes"
-description: "How Kubernetes ConfigMaps and Secrets keep config out of images — env vars vs files, update propagation, and why a Secret is not encryption."
+description: "How ConfigMaps and Secrets keep configuration out of container images: env vars vs files, how updates reach Pods, and what a Secret protects."
 ---
 # ConfigMaps and Secrets: Configuration as a First-Class Object
 
@@ -27,19 +27,19 @@ description: "How Kubernetes ConfigMaps and Secrets keep config out of images �
 
 A container image should be **environment-agnostic**. The same `myapp:v1.4.2` artifact that runs in dev should run in staging and production unchanged: same bytes, same SHA. The only thing that differs is configuration: the database URL, the log level, the feature flags, the API credentials.
 
-Bake any of that into the image and you've broken the contract. Now "promote to prod" means "rebuild," every environment is a different artifact, and a credential is sitting in an image layer that anyone with pull access can `docker history` out of.
+Configuration baked into the image breaks that. Promoting to production then means rebuilding, every environment runs a different artifact, and any credential in the image sits in a layer that anyone allowed to pull the image can extract.
 
-**ConfigMaps and Secrets are how Kubernetes keeps configuration out of the image:** as cluster objects you mount or inject at runtime. ConfigMaps for non-sensitive data, Secrets for sensitive data. Understanding the difference between them, and the real (and limited) security boundary a Secret provides, is the point of this article.
+**ConfigMaps and Secrets keep configuration out of the image.** They're objects in the cluster whose contents are injected into a container when it starts: ConfigMaps for non-sensitive settings, Secrets for credentials. This article covers how each is created and consumed, how changes reach running Pods, and what a Secret does and doesn't protect.
 
 !!! info "What You'll Learn"
     By the end of this article, you'll understand:
 
     - **Why configuration is externalized** from the image, and what that buys you operationally
-    - **ConfigMaps** — defining them declaratively, and the imperative shortcut
-    - **Two ways to consume config** — environment variables vs mounted files — and the tradeoffs
-    - **Secrets** — what they actually are (and the hard truth that base64 is not encryption)
-    - **Update propagation** — why an env-var change needs a restart but a mounted file doesn't
-    - **The production security model** — controlling who can read secrets, encryption at rest, and sourcing secrets from a real secret manager
+    - **ConfigMaps**: defining them declaratively, in Git
+    - **Two ways to consume config**, environment variables or mounted files, and what each costs
+    - **Secrets**: what they are, and why base64 isn't encryption
+    - **Update propagation**: why an env-var change needs a restart and a mounted file usually doesn't
+    - **The security model**: who can read a Secret, encryption at rest, and keeping credentials in a secret manager instead of Git
 
 ---
 
@@ -52,28 +52,28 @@ Bake any of that into the image and you've broken the contract. Now "promote to 
 
 ## Why Externalize Configuration?
 
-The principle predates Kubernetes: it's [config factor III of the Twelve-Factor App](https://12factor.net/config), keep config in the environment, not the code. Kubernetes just gives you typed objects to do it with.
+The principle predates Kubernetes: it's factor III of the [Twelve-Factor App](https://12factor.net/config), keep configuration in the environment rather than the code. Kubernetes provides objects to hold it.
 
 The payoff is concrete:
 
 | Benefit | What it gives you |
 | :--- | :--- |
-| **One artifact, every environment** | Promote the exact image you tested, differences live in the ConfigMap/Secret, not a rebuild. |
-| **Config changes without a code redeploy** | Update the object and restart the workload, no CI pipeline run. |
-| **Separation of duties** | The config repo and the secret manager can be owned by different people than the application code. On a GitOps-managed cluster this matters a lot: app config is one concern, credentials are another. |
+| **One artifact, every environment** | The image you tested is the image you promote; the differences live in ConfigMaps and Secrets. |
+| **Config changes without a rebuild** | Changing a setting means changing an object and rolling the workload, not building a new image. |
+| **Separation of duties** | Configuration, credentials and application code can be owned by different people. On a GitOps-managed cluster, settings live in the config repository and credentials in a secret manager. |
 | **Auditability** | Configuration is a versioned object, not a value buried in an image layer. |
 
-ConfigMaps and Secrets are nearly identical mechanically. The split exists so that the *sensitive* values can be treated differently: restricted by access controls (who's allowed to read them), encrypted at rest, kept out of Git, sourced from a real secret manager. Use the right one for the data; don't put a password in a ConfigMap because it was convenient.
+ConfigMaps and Secrets are nearly identical mechanically. The split exists so that sensitive values can be handled differently: readable by fewer people, encrypted where the cluster stores them, kept out of Git. That only works if the data goes in the right one; a password in a ConfigMap gets none of it.
 
 ---
 
 ## ConfigMaps: Non-Sensitive Configuration
 
-A ConfigMap is a map of string key/values that lives in your namespace. Think of it as the cluster-native replacement for a `.env` file or a `config.yaml` you'd otherwise bake into the image.
+A ConfigMap is a set of string keys and values that lives in a namespace, up to 1 MiB in total. It takes the place of the `.env` file or `config.yaml` that would otherwise be baked into the image.
 
 ### Define It Declaratively (the default)
 
-Config that isn't sensitive belongs in version control next to your other manifests, so the YAML form is the one you'll actually live with:
+Non-sensitive configuration belongs in version control next to the other manifests, so a ConfigMap is written as YAML:
 
 ``` yaml title="app-config.yaml" linenums="1"
 apiVersion: v1
@@ -89,25 +89,26 @@ data:  # (1)!
     server.timeout=30s
 ```
 
-1. Each value is stored as a string — note `"true"` and `"8080"` are quoted; ConfigMap values are always strings, never typed.
-2. Feature flags are the textbook ConfigMap use case — flip behaviour without a rebuild.
-3. A value can be a whole file. The `|` block scalar preserves newlines, so `app.properties` mounts as a real multi-line file.
+1. Every value is a string. `"true"` is quoted because YAML would otherwise read it as a boolean, which the API rejects in `data`.
+2. Feature flags are a typical use: change behavior without a rebuild.
+3. A value can be a whole file. The `|` block scalar keeps the newlines, so `app.properties` mounts as a real multi-line file.
 
 Unlike Deployments or Services, a ConfigMap has no `spec`: `data` sits directly on the object. That's visible in the real struct: [`ConfigMap`, core/v1/types.go](https://github.com/kubernetes/api/blob/v0.36.2/core/v1/types.go#L8077-L8109) in the Kubernetes API source.
 
-``` bash title="Apply it (⚠️ creates/updates a resource)"
+⚠️ **Caution (Modifies Resources):**
+
+``` bash title="Apply the ConfigMap"
 kubectl apply -f app-config.yaml
 # configmap/app-config created
 ```
 
-!!! tip "The imperative shortcut — for scratch work only"
-    `kubectl create configmap app-config --from-literal=LOG_LEVEL=info --from-file=app.properties` builds a ConfigMap without writing YAML. It's handy at a prompt, but it produces an object with no manifest in Git — invisible to the next person and impossible to diff. Use it to experiment; commit a manifest for anything that outlives the afternoon.
+`kubectl create configmap app-config --from-literal=LOG_LEVEL=info` builds the same kind of object from the command line. It leaves nothing in Git for anyone to review or reapply, so it's for scratch experiments only.
 
 ---
 
 ## Consuming Config in a Pod
 
-There are two ways to get a ConfigMap's data into a container, and the choice has real consequences, especially for updates (covered below).
+A ConfigMap's data reaches a container in one of two ways, and the choice decides what happens when the data changes (covered [below](#update-propagation-the-gotcha-that-bites-everyone)).
 
 === "As environment variables"
 
@@ -131,10 +132,10 @@ There are two ways to get a ConfigMap's data into a container, and the choice ha
             name: app-config
     ```
 
-    1. Map one specific key to one env var — use this when the var name differs from the key.
-    2. Inject **every** key in the ConfigMap as an env var at once. Convenient, but it pulls in keys like `app.properties` too (which becomes an awkward multi-line env var).
+    1. Map one key to one environment variable, which can have a different name from the key.
+    2. Turn **every** key into an environment variable at once. Convenient, but it includes keys like `app.properties`, which becomes an awkward multi-line variable.
 
-    **Tradeoff:** simplest for apps that already read config from the environment. But env vars are **read once at process start**: a ConfigMap change does nothing until the Pod restarts.
+    **Tradeoff:** the simplest option for apps that already read their settings from the environment. But environment variables are **set once, when the container starts**: a ConfigMap change does nothing until the Pod is replaced.
 
 === "As mounted files"
 
@@ -157,37 +158,49 @@ There are two ways to get a ConfigMap's data into a container, and the choice ha
           name: app-config  # (2)!
     ```
 
-    1. Each key becomes a file under `/etc/config/` — `/etc/config/LOG_LEVEL`, `/etc/config/app.properties`, etc.
-    2. The whole ConfigMap is projected as a read-only volume.
+    1. Each key becomes a file: `/etc/config/LOG_LEVEL`, `/etc/config/app.properties`, and so on.
+    2. The whole ConfigMap appears as a read-only directory.
 
-    **Tradeoff:** the kubelet **updates the files in place** when the ConfigMap changes (eventually — see below). Apps that re-read their config file, or watch it for changes, pick up new values with no restart.
+    **Tradeoff:** the `kubelet` **updates the files in place** when the ConfigMap changes, after a delay. An app that re-reads its configuration file, or watches it, picks up new values without a restart. One exception: a file mounted with `subPath`, to place a single key inside an existing directory, is never updated.
 
 ---
 
 ## Secrets: Same Mechanics, Different Trust
 
-A Secret looks almost exactly like a ConfigMap and is consumed the same two ways (env vars or mounted files). What's different is how the cluster *treats* it: Secrets can be restricted with their own access-control rules (who may read them), encrypted at rest, and are kept out of normal `get -o yaml` habits. They're also the only sane place for passwords, tokens, and TLS keys.
+A Secret looks almost exactly like a ConfigMap and is consumed the same two ways. The difference is in how the cluster can treat it: access to Secrets can be granted separately from access to everything else, the API server can encrypt them where they're stored, and the `kubelet` keeps mounted Secrets in memory rather than writing them to the node's disk. Passwords, tokens and TLS keys belong in Secrets.
+
+Those protections are only as good as the access rules around them. Anyone who can `get` a Secret can read it, and so can anyone who can `list` or `watch` Secrets, since a list returns full contents. Less obviously, anyone who can **create a Pod** in a namespace can read every Secret there: they mount it in a Pod and print it. On a shared cluster, the people allowed to deploy into a namespace are the people who can read its Secrets.
 
 !!! danger "base64 is encoding, not encryption"
-    This is the single most misunderstood thing about Secrets. The values are **base64-encoded**, which is trivially reversible — `base64 -d` and it's plaintext. A Secret is not "encrypted" just because it's a Secret. Anyone who can read the Secret object (via the API or etcd) can read its contents. The real protections are *external* to the object: access controls limiting who can read it, and encryption-at-rest in the cluster's datastore. Internalize this now and you won't make the career-limiting mistake of treating a base64 string as safe.
+    A Secret's values are **base64-encoded**, so they survive being stored as text. Encoding hides nothing: `base64 -d` turns them back into plaintext. Anyone who can read the Secret through the API can read its contents, and so can anyone with access to the cluster's datastore, `etcd`, or its backups, unless encryption at rest is turned on. On a cluster you run yourself, it's off until an administrator configures it; managed services differ, so check your provider's documentation rather than assume. The protection is in the access rules and that encryption, never in the encoding.
 
 ### Creating Secrets
 
-Secrets invert the declarative-first rule for one reason: **you must not commit plaintext or base64 Secret values to Git.** Base64 isn't encryption, so a committed Secret manifest is a leaked credential the moment the repo is cloned.
+Everything else in a GitOps repository is committed as a manifest; a Secret's values can't be. **Plaintext or base64 Secret values must never reach Git**: a committed Secret is a leaked credential for everyone who can clone the repository, and it stays in the history after it's deleted. The production patterns keep the declarative workflow and move the values somewhere else.
 
-=== "Imperative (dev/test)"
+=== "Production: External Secrets"
 
-    ``` bash title="Create a Secret without writing it to a file (⚠️ creates a resource)"
+    In production, nobody writes Secret YAML by hand. A controller such as the [External Secrets Operator](https://external-secrets.io/) reads values from a secret manager (HashiCorp Vault, AWS Secrets Manager, Google Secret Manager, Azure Key Vault) and creates the Kubernetes Secret from them. Git holds only an `ExternalSecret` object, which names *where* the value is, not the value. The secret manager stays the source of truth: it can rotate the value, and it records who read it.
+
+    The other common pattern encrypts the values before they're committed: SOPS (Secrets OPerationS) encrypts the values in the manifest, Flux holds the key that decrypts them, and it decrypts them as it applies the manifest. Either way, Git holds nothing an attacker could use.
+
+=== "Scratch work: imperative"
+
+    ⚠️ **Caution (Modifies Resources):**
+
+    ``` bash title="Create a Secret from files, on a scratch cluster"
     kubectl create secret generic db-credentials \
-      --from-literal=username=appuser \
-      --from-literal=password='s3cr3t-do-not-commit'
+      --from-file=username=./username.txt \
+      --from-file=password=./password.txt
     ```
 
-    Nothing sensitive lands on disk or in Git. This is the right move for a dev cluster.
+    For experiments on a scratch cluster only: nothing is committed, so nothing can be reviewed or recreated. Reading the values from files keeps them out of your shell history, which `--from-literal=password=...` would not; delete the files afterwards.
 
-=== "Declarative with stringData"
+=== "The object itself"
 
-    ``` yaml title="secret.yaml — DO NOT commit with real values" linenums="1"
+    This is what the object looks like, whichever tool creates it:
+
+    ``` yaml title="secret.yaml (shape only, never commit real values)" linenums="1"
     apiVersion: v1
     kind: Secret
     metadata:
@@ -198,18 +211,14 @@ Secrets invert the declarative-first rule for one reason: **you must not commit 
       password: s3cr3t-do-not-commit
     ```
 
-    1. `Opaque` is the generic type — arbitrary key/values. Specialized types exist (see the table below).
-    2. `stringData` takes plaintext and Kubernetes base64-encodes it for you — far less error-prone than hand-encoding into a `data:` block. Useful for templating tools, but the rendered file still holds the secret, so it must never be committed.
+    1. `Opaque` is the generic type, for any keys and values. Specialized types are listed [below](#secret-types).
+    2. `stringData` takes plaintext, and the API server base64-encodes it into `data` when it stores the object. It saves hand-encoding, but the file still holds the credential in plain text.
 
-    Same shape as ConfigMap — `type`, `data`, and `stringData` all sit directly on the object, no `spec`: [`Secret`, core/v1/types.go](https://github.com/kubernetes/api/blob/v0.36.2/core/v1/types.go#L7933-L7968) in the Kubernetes API source. The doc comment right above it is a genuinely useful read: it's what states the byte-size limit on `Data` in the first place.
-
-=== "Production (External Secrets)"
-
-    In production you don't manage Secret YAML by hand at all. A controller like the [External Secrets Operator](https://external-secrets.io/) pulls values from a real secret manager (HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager) and *materializes* the Kubernetes Secret for you. The source of truth is the vault; Git holds only a non-sensitive `ExternalSecret` reference. This is the pattern to reach for once you're past a dev cluster. It's covered properly in the Mastery tier.
+    Like a ConfigMap, a Secret has no `spec`: `type`, `data` and `stringData` sit directly on the object, as the real struct shows: [`Secret`, core/v1/types.go](https://github.com/kubernetes/api/blob/v0.36.2/core/v1/types.go#L7933-L7968) in the Kubernetes API source. The comment above it states the size limit: the values must total less than `MaxSecretSize`, which is 1 MiB.
 
 ### Consuming Secrets — prefer files over env vars
 
-Same two mechanisms as a ConfigMap, but the stakes are higher: which one you pick determines whether a credential ends up somewhere it can leak.
+Secrets reach a container the same two ways as ConfigMaps, but here the choice decides where a credential can leak to. A file is the safer one:
 
 ``` yaml title="pod-secret-volume.yaml" linenums="1"
 apiVersion: v1
@@ -217,31 +226,36 @@ kind: Pod
 metadata:
   name: myapp
 spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    fsGroup: 10001  # (1)!
   containers:
   - name: app
     image: myapp:1.4.2
     volumeMounts:
     - name: creds
       mountPath: /etc/secrets
-      readOnly: true  # (1)!
+      readOnly: true  # (2)!
   volumes:
   - name: creds
     secret:
       secretName: db-credentials
-      defaultMode: 0400  # (2)!
+      defaultMode: 0440  # (3)!
 ```
 
-1. Secret mounts should always be read-only.
-2. `0400` = readable only by the container's user. Lock the file down.
+1. Mounted Secret files are owned by `root`. `fsGroup` makes them group-owned by group 10001 as well, which is how a container running as a non-root user gets to read them
+2. The container can't modify the mounted files
+3. Read-only for the owner (`root`) and the group (10001), nothing for anyone else. With `0400` and no `fsGroup`, a non-root container couldn't read its own credentials
 
 !!! warning "Why mounted files beat env vars for secrets"
-    Environment variables leak. `kubectl exec <pod> -- env` dumps them in one command, child processes inherit them, and crash/observability tooling routinely captures the full environment into logs. A mounted Secret file isn't sprayed across the process tree and can be permission-restricted. When you have the choice, mount secrets as files. Reserve secret env vars for apps that genuinely can't read from a path.
+    Environment variables leak. `kubectl exec <pod> -- env` prints them all, every child process inherits them, and crash reporters and debugging tools often capture the whole environment into logs. A mounted file is read only by the code that opens it, and its permissions can be restricted. Mount Secrets as files, and use environment variables only for apps that can't read a credential from a path.
 
 ---
 
 ## Secret Types
 
-`Opaque` covers most cases, but Kubernetes defines typed Secrets that other components know how to consume:
+`Opaque` covers most cases. Typed Secrets exist so that other components know which keys to expect, and the API server checks those keys are present:
 
 | Type | Use Case | Key Fields |
 |------|----------|-----------|
@@ -250,9 +264,11 @@ spec:
 | `kubernetes.io/dockerconfigjson` | Pull from a private registry | `.dockerconfigjson` |
 | `kubernetes.io/basic-auth` | Basic-auth credentials | `username`, `password` |
 | `kubernetes.io/ssh-auth` | SSH private key | `ssh-privatekey` |
-| `kubernetes.io/service-account-token` | Service-account token | managed by the API server |
+| `kubernetes.io/service-account-token` | Long-lived service account token (legacy) | filled in by the cluster |
 
-The registry-pull case comes up constantly: a Pod referencing a private image needs an `imagePullSecrets` entry pointing at a `dockerconfigjson` Secret, or it sits in `ImagePullBackOff`:
+The last type is a leftover: Pods now receive short-lived service account tokens automatically, which expire and rotate, so a long-lived token Secret is only for tools outside the cluster that can't use anything else.
+
+Registry credentials come up most often: a Pod whose image is in a private registry needs an `imagePullSecrets` entry naming a `dockerconfigjson` Secret, or it sits in `ImagePullBackOff`:
 
 ``` yaml title="private-image-pull.yaml" linenums="1"
 spec:
@@ -263,29 +279,31 @@ spec:
     image: registry.example.com/myapp:1.4.2
 ```
 
-1. Create this Secret with `kubectl create secret docker-registry my-registry --docker-server=... --docker-username=... --docker-password=...`.
+1. A `kubernetes.io/dockerconfigjson` Secret in the same namespace, created the same way as any other Secret: by External Secrets in production. Often it's attached to the namespace's service account instead, so every Pod gets it without listing it
 
 ---
 
 ## Update Propagation: the Gotcha That Bites Everyone
 
-Change a ConfigMap or Secret and the behaviour depends entirely on *how it's consumed* — this is the detail that turns into a 2 a.m. "but I updated the config" incident:
+What happens when a ConfigMap or Secret changes depends entirely on *how it's consumed*, and mixing the two up is a common source of "I changed the config and nothing happened":
 
 | Consumed as | What happens on update |
 |-------------|------------------------|
-| **Environment variable** | **Nothing.** Env vars are set at process start. The running Pod keeps the old value until it's recreated. |
-| **Mounted file** | The kubelet refreshes the file automatically, typically within a minute (it's eventually consistent, not instant). The app sees the new value *if it re-reads the file*. |
+| **Environment variable** | **Nothing.** Variables are set when the container starts; the running Pod keeps the old value until it's replaced. |
+| **Mounted file** | The `kubelet` updates the file, usually within a minute or two: its sync period plus a short cache delay. The app sees the new value *if it re-reads the file*. Files mounted with `subPath` never update. |
 
-Because env-var config can't be hot-reloaded, the standard way to roll out a config change to running Pods is to trigger a fresh rollout, which the workload controller does declaratively:
+So a configuration change usually needs new Pods. The quick way to get them is a restart:
 
-``` bash title="Roll the workload to pick up new config (⚠️ restarts Pods)"
+⚠️ **Caution (Modifies Resources):**
+
+``` bash title="Replace a Deployment's Pods"
 kubectl rollout restart deployment/myapp
 ```
 
-This recreates the Pods (respecting the Deployment's rollout strategy, so it's zero-downtime), and the new Pods read the current ConfigMap/Secret. It does **not** mutate any resource by hand — it just asks the controller to reconcile a new generation.
+This isn't a separate kind of operation: it **edits the Deployment**, setting a `kubectl.kubernetes.io/restartedAt` annotation on its Pod template. The template changed, so the Deployment rolls out new Pods using its normal rollout strategy, and the new Pods read the current ConfigMap and Secret. Whether users notice depends on that strategy and on the Pods' readiness probes ([Health Checks and Probes](probes.md)). On a cluster that Flux manages, it's also a change that exists only in the cluster, not in Git.
 
-!!! tip "Make config changes trigger rollouts automatically"
-    A common production pattern is to hash the ConfigMap/Secret contents into a Pod-template annotation (Helm and Kustomize both have built-ins for this). When the config changes, the hash changes, the Pod template changes, and the Deployment rolls automatically — no one has to remember to run `rollout restart`. Worth knowing exists; you'll meet it again in Efficiency/Mastery.
+!!! tip "Let the configuration change trigger the rollout"
+    The declarative fix is to make the Pod template change whenever the configuration does. Kustomize's `configMapGenerator` and `secretGenerator` add a hash of the contents to the object's name (`app-config-7h2fk9bc6t`) and update every reference to it, so a new configuration is a new name, a changed Pod template, and a normal rollout, recorded in Git. It also means the old Pods keep the old ConfigMap until they're replaced, which makes a rollback clean. Generated objects pair well with `immutable: true`, which stops anyone editing a ConfigMap or Secret in place and saves the `kubelet` from watching it for changes.
 
 ---
 
@@ -293,8 +311,8 @@ This recreates the Pods (respecting the Deployment's rollout strategy, so it's z
 
 The three symptoms that trace straight back to something covered above:
 
-??? warning "ConfigMap or Secret not found — Pod stuck in `CreateContainerConfigError`"
-    The Pod references a ConfigMap/Secret that doesn't exist in **its namespace**. These objects are namespace-scoped (see [Namespaces](namespaces.md)) and there is no cross-namespace reference — a Pod in `dev` cannot mount a Secret from `staging`.
+??? warning "ConfigMap or Secret not found: Pod stuck in `CreateContainerConfigError`"
+    The Pod references a ConfigMap or Secret that doesn't exist in **its own namespace**. Both are namespaced objects (see [Namespaces](namespaces.md)), and a Pod can only use the ones in its namespace: a Pod in `dev` can't mount a Secret from `staging`. Check the name for typos too, and the key, if the Pod references one.
 
     ```bash title="Diagnose"
     kubectl describe pod <pod-name>
@@ -302,17 +320,17 @@ The three symptoms that trace straight back to something covered above:
     ```
 
 ??? warning "Updated the ConfigMap, app still uses the old value"
-    You're consuming it as an **environment variable**. Env vars don't hot-reload. Either switch to a mounted file (if the app re-reads it) or `kubectl rollout restart` the workload.
+    It's consumed as an **environment variable**, or as a file mounted with `subPath`; neither updates. Let a content-hashed name trigger a rollout, or switch to a whole-directory mount if the app re-reads its file. `kubectl rollout restart` works as a one-off.
 
 ??? warning "Treated a Secret as if it were encrypted"
-    It isn't. If a base64 value ended up somewhere it shouldn't (a committed manifest, a Slack paste, a log line), treat it as **compromised and rotate it**. Decoding it back is one command.
+    It isn't. If a base64 value ended up somewhere it shouldn't (a committed manifest, a chat message, a log line), treat the credential as **compromised and rotate it**: issue a new one and revoke the old. Deleting the message or rewriting the Git history doesn't undo a copy someone already has.
 
 ---
 
 ## Practice Exercises
 
 ??? question "Exercise 1: One config, two consumption styles"
-    Create a ConfigMap `app-config` with `LOG_LEVEL=debug` and `app.properties` containing `server.port=8080`. Mount it into a Pod **as files**, then verify the app would see them.
+    Create a ConfigMap `app-config` with `LOG_LEVEL=debug` and `app.properties` containing `server.port=8080`. Mount it into a Pod **as files** and confirm the container sees them. Then change `LOG_LEVEL` to `info`, apply the ConfigMap again, and find out how long the file takes to change.
 
     ??? tip "Solution"
         ``` yaml title="app-config.yaml"
@@ -334,7 +352,7 @@ The three symptoms that trace straight back to something covered above:
         spec:
           containers:
           - name: app
-            image: busybox:1.35
+            image: busybox:1.37
             command: ['sh', '-c', 'cat /etc/config/LOG_LEVEL; cat /etc/config/app.properties; sleep 3600']
             volumeMounts:
             - name: config
@@ -354,7 +372,15 @@ The three symptoms that trace straight back to something covered above:
         # server.port=8080
         ```
 
-        **Why files here:** mounting as a volume means a later `kubectl apply` of an edited ConfigMap propagates to the file automatically — no Pod restart needed if the app re-reads it.
+        Now edit `LOG_LEVEL: "info"` in `app-config.yaml`, apply it, and read the file until it changes:
+
+        ``` bash
+        kubectl apply -f app-config.yaml
+        kubectl exec cfg-demo -- cat /etc/config/LOG_LEVEL
+        # debug   (repeat; within a minute or two it reads: info)
+        ```
+
+        The file changed with no Pod restart. The container's own output didn't: `kubectl logs cfg-demo` still shows `debug`, because the container read the file once, at startup. That's the difference between the file updating and the app noticing.
 
 ??? question "Exercise 2: Prove that base64 isn't security"
     Create a Secret with `kubectl create secret generic demo --from-literal=token=hunter2`, then recover the plaintext using only `kubectl`.
@@ -367,7 +393,7 @@ The three symptoms that trace straight back to something covered above:
         # hunter2
         ```
 
-        Anyone with `get secret` permission in the namespace can do this. The protection isn't the encoding — it's the access-control rule that decides who can run that `get`. That's the whole point of keeping secrets in `Secret` objects (restrictable, encryptable at rest) rather than ConfigMaps.
+        Anyone allowed to `get`, `list` or `watch` Secrets in the namespace can do this, and so can anyone allowed to create Pods there. The protection is the set of access rules deciding who can do those things, not the encoding. (On a shared cluster you may not be allowed to read Secrets at all; the `Forbidden` error is the access rules working.) Clean up with `kubectl delete secret demo` (🚨 deletes the Secret).
 
 ---
 
@@ -375,19 +401,19 @@ The three symptoms that trace straight back to something covered above:
 
 | Concept | What to Know |
 |---------|-------------|
-| **ConfigMap** | Non-sensitive string key/values; manage declaratively in Git |
-| **Secret** | Sensitive data; **base64-encoded, not encrypted**; keep out of Git |
-| **env vars** | Simple; set once at startup; **no hot-reload**; leak easily |
-| **Mounted files** | Auto-refresh (eventually); permission-controllable; preferred for secrets |
-| **Update propagation** | env = restart required; file = automatic within ~1 min |
-| **`rollout restart`** | Declarative way to push config to running Pods |
-| **Real secret security** | Access controls + encryption at rest + a real secret manager — not the object itself |
+| **ConfigMap** | Non-sensitive string keys and values; committed to Git as YAML |
+| **Secret** | Credentials; **base64-encoded, not encrypted**; values never in Git |
+| **Environment variables** | Simple; set once at container start; never update; leak easily |
+| **Mounted files** | Updated in place after a minute or two (not with `subPath`); permissions can be restricted; preferred for Secrets |
+| **Rolling out a change** | A content-hashed name (Kustomize generators) changes the Pod template; `rollout restart` is the manual way |
+| **Who can read a Secret** | Anyone with `get`, `list` or `watch` on Secrets, and anyone who can create Pods in the namespace |
+| **Real protection** | Access rules, encryption at rest, and a secret manager as the source of truth |
 
 ## What's Next?
 
-You can keep configuration out of your images and reason honestly about what a Secret does and doesn't protect. Next: the boundary that scopes all of these objects, and the multi-tenancy controls built on it.
+ConfigMaps and Secrets, like most of what's been covered so far, live inside a namespace, and the namespace is where access rules and resource limits apply.
 
-**Next:** [Namespaces](namespaces.md) — isolation boundaries, resource quotas, and the soft-vs-hard reality of separating teams on one cluster.
+**Next:** [Namespaces](namespaces.md): what a namespace separates, what it doesn't, and the quotas and limits that make several teams on one cluster workable.
 
 ---
 
@@ -403,7 +429,9 @@ You can keep configuration out of your images and reason honestly about what a S
 ### Deep Dives
 
 - [The Twelve-Factor App: Config](https://12factor.net/config) - The principle this all implements
-- [External Secrets Operator](https://external-secrets.io/) - Sourcing Secrets from Vault / cloud secret managers
+- [External Secrets Operator](https://external-secrets.io/) - Creating Secrets from Vault and cloud secret managers
+- [Manage Kubernetes Secrets with SOPS](https://fluxcd.io/flux/guides/mozilla-sops/) - Flux's guide to committing encrypted Secret values
+- [Kustomize: configMapGenerator](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/configmapgenerator/) - Generated ConfigMaps with content-hashed names
 
 ### Related Articles
 

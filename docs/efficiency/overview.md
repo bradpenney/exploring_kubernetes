@@ -1,20 +1,20 @@
 ---
 date: "2026-07-30 10:00"
 title: "Kubernetes Efficiency: Runtime, Networking & Scheduling"
-description: "Beyond single Pods: how the CRI actually runs your containers, how the scheduler picks a Node, and how to put a cluster app on the real internet."
+description: "Beyond the objects: how the container runtime interface runs containers, how the scheduler picks a Node, and how a cluster app reaches the internet."
 ---
 # Efficiency
 
 !!! tip "Building on Essentials"
-    Essentials gave you the primitives and the objects you already touch as an app dev. Efficiency is where the platform underneath them stops being a black box — the runtime that actually runs your containers, the scheduler that places them, and the networking that gets real traffic to them.
+    [Essentials](../essentials/overview.md) covers the objects an application's manifests are made of. Efficiency covers the machinery underneath them: the runtime that runs the containers, the scheduler that places them, and the networking that brings real traffic to them.
 
-Essentials treated `kubectl apply` as something that just works once you understand the objects. Efficiency asks the next question: what makes it work? kubelet doesn't run your container directly — it hands the job to a runtime through a well-defined interface. The scheduler doesn't place Pods randomly — it filters and scores every Node before picking one. And exposing a Service to the internet is a chain of independent, composable pieces, not a single Ingress rule.
+Essentials treats `kubectl apply` as something that works once the objects are understood. Efficiency asks what makes it work. The `kubelet` doesn't run a container itself; it hands the job to a container runtime through a defined interface. The scheduler filters and scores every Node before picking one, weighing capacity and placement rules. And putting a Service on the internet takes a chain of independent pieces, each reconciled by its own controller: a front door, a certificate, a DNS record.
 
-This tier treats you as the platform engineer now responsible for these systems, not just a consumer of them.
+These are the systems a platform team runs for everyone else, so each article covers how to operate and debug them, not only how to use them.
 
 ## Start Here: Architecture & Scheduling
 
-The mechanics underneath every Pod you've already deployed.
+The mechanics underneath every Pod: what starts its containers, and what decides where it runs.
 
 <div class="grid cards two-col" markdown>
 
@@ -22,7 +22,7 @@ The mechanics underneath every Pod you've already deployed.
 
     ---
 
-    How kubelet actually talks to containerd and CRI-O — and the dockershim history behind why this interface exists at all.
+    The Container Runtime Interface (CRI): how the `kubelet` talks to containerd and CRI-O, and the dockershim history behind why the interface exists.
 
 -   :material-timer-sand: **[The Scheduler](scheduler.md)**
 
@@ -42,25 +42,19 @@ The chain of pieces between a running Pod and a real domain name.
 
     ---
 
-    The standard front door — Traefik as the Gateway API implementation, replacing the aging Ingress model.
+    The standard front door, with Traefik as the implementation: the successor to Ingress, with separate resources for the platform team and the application teams.
 
 -   :material-certificate: **[cert-manager](networking/cert_manager.md)**
 
     ---
 
-    Certificates as cluster resources — automated issuance and renewal, no more manually copied `.pem` files.
+    Certificates as cluster resources: issued and renewed automatically, with no manually copied `.pem` files.
 
 -   :material-web: **[external-dns](networking/external_dns.md)**
 
     ---
 
-    Pointing your domain at the cluster automatically, kept in sync as Services and Ingresses change.
-
--   :material-layers-triple: **Advanced Workloads** *(coming soon)*
-
-    ---
-
-    StatefulSets for stable identity, DaemonSets for node-level agents, and the rollout controls that keep them healthy.
+    DNS records that follow the cluster: names published from Gateway routes and Services, and kept in sync as they change.
 
 </div>
 
@@ -68,16 +62,14 @@ The chain of pieces between a running Pod and a real domain name.
 
 ## What You'll Take Away
 
-By the end of Efficiency you'll be able to:
+These articles build three skills:
 
-- Trace a container from `kubectl apply` through kubelet, the CRI, and the runtime to a running process
-- Explain why a Pod landed on the Node it did — and predict where the next one will go
-- Stand up a real front door for a cluster app: routing, TLS, and DNS, all reconciled automatically
+- Tracing a container from `kubectl apply` through the `kubelet`, the CRI and the runtime to a running process
+- Explaining why a Pod landed on the Node it did, and predicting where the next one will go
+- Standing up a real front door for a cluster app: routing, TLS (Transport Layer Security) and DNS, each reconciled automatically
 
 ---
 
 ## What's Next?
 
-Start with **[The CRI](container_runtime.md)** — the layer between the object you applied and the process actually running.
-
-After Efficiency, the Mastery tier takes you into production operations: storage, scheduling depth, security, and observability for clusters you're responsible for.
+Start with **[The CRI](container_runtime.md)**: the layer between the object you applied and the process running on a Node.

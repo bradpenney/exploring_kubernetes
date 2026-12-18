@@ -1,27 +1,25 @@
 ---
 date: "2026-02-15 14:43"
 title: Your First Helm Deployment - Deploying Kubernetes Charts
-description: Deploy your first Helm chart to Kubernetes. Covers CI/CD pipeline charts and vendor charts with values.yaml customization, upgrades, rollbacks, and cleanup.
+description: Install your first Helm chart from your team's CI pipeline or a third-party OCI registry, with a committed values file, then upgrade, roll back and remove it.
 ---
 # Your First Helm Deployment
 
 !!! tip "Part of Day One: Getting Started"
     This is the third article in the Helm Path for [Day One: Getting Started](../overview.md). Make sure you've completed [Getting Helm Access](access.md) first.
 
-You have `helm` installed. You have cluster access. Now comes the moment of truth: putting your first application onto the cluster.
+Helm doesn't deploy files one at a time; it installs a chart as a **release**. A release is one named installation of a chart in one namespace, with its own settings and its own history. The same chart can be installed several times side by side, as `web-a` and `web-b` for example, and each is upgraded, rolled back and removed separately. This article installs a release, changes it, undoes the change, and removes it.
 
-In the `Helm` world, we don't just "deploy" files; we manage **Releases**. A release is a specific instance of a chart running in your cluster. You can have three different "releases" of the same `nginx` chart running in the same namespace, each with its own name and configuration.
-
-This article covers the two ways you'll most likely encounter `Helm` in your daily work.
+Charts reach you from two places: your own team's build pipeline, or a third party that publishes one. The steps before `helm install` differ between the two; everything after it is the same.
 
 !!! info "What You'll Learn"
     By the end of this article, you'll be able to:
 
-    - **Choose between the two common scenarios**: CI/CD charts vs. Vendor charts
-    - **Customize a deployment** using a `values.yaml` file
-    - **Install your first release** and verify it's running
-    - **Update a running application** with new configuration
-    - **Clean up resources** when you're finished
+    - **Install a chart** from your team's pipeline or from a third-party OCI registry, pinned to an exact version
+    - **Configure it** with a small, committed values file that holds only what you change
+    - **Confirm it's running** with `helm` and `kubectl`, and wait for readiness at install time
+    - **Upgrade and roll back** a release, and keep your values file in step with what's running
+    - **Remove the release** and know what goes with it
 
 ---
 
@@ -32,248 +30,313 @@ This article covers the two ways you'll most likely encounter `Helm` in your dai
 
 ## Which Scenario Are You In?
 
-Before we start, identify which situation matches your task today:
+Pick the tab that matches where your chart comes from. Both install into your current namespace, so check that first.
 
 !!! warning "Check Your Namespace First"
-    `helm install` deploys into your **current namespace**. Before running any install command, confirm you're in the right place:
+    `helm install` deploys into your **current namespace** unless you pass `-n`. Before running any install command, confirm you're in the right place:
 
     ```bash title="Check current namespace"
     kubectl config view --minify | grep namespace
-    # namespace: dev-user
+    #     namespace: dev-yourteam
     ```
 
-    If you need a refresher on namespaces and contexts, see [Verifying Your Connection](access.md#verifying-your-connection).
+    If nothing prints, you're in the namespace called `default`. For a refresher, see [Verifying Your Connection](access.md#verifying-your-connection).
 
 === ":material-rocket-launch: Scenario 1: The CI/CD Chart"
 
-    **Your situation:** Your company's CI/CD pipeline (Jenkins, GitLab, GitHub Actions) has built your code and packaged it into a `Helm` chart. You need to deploy *your* app to a dev environment.
+    **Your situation:** your team's CI/CD (continuous integration and delivery) pipeline, in Jenkins, GitLab or GitHub Actions, builds your application's container image and packages a Helm chart for it. You need to deploy that application to a development namespace.
 
-    **What you have:** A directory containing a `Chart.yaml` and a `values.yaml` file, or a `.tgz` package.
+    **What you have:** a chart directory containing `Chart.yaml`, `values.yaml` and a `templates/` folder (or the same thing packaged as a `.tgz` file), and usually a values file per environment beside it.
 
     ### Examine values.yaml
 
-    In `Helm`, you **never** edit the templates (the complex Kubernetes YAML). Instead, you edit `values.yaml`. This file is the "settings menu" for your application. Make your changes here — image tag, replica count, environment variables — then **commit the file before deploying**.
+    A chart's templates turn settings into Kubernetes YAML; its `values.yaml` holds the default for every setting. To deploy, you change **values**, never templates. Keep the chart's defaults as they are, and put what differs in development in its own file, committed to version control next to the chart:
 
-    ```yaml title="values.yaml (example)" linenums="1"
+    ```yaml title="values-dev.yaml" linenums="1"
     replicaCount: 1  # (1)!
 
     image:
-      repository: my-company/my-app
-      tag: "v1.0.1"  # (2)!
+      repository: registry.example.com/my-team/my-app  # (2)!
+      tag: "1.0.1"  # (3)!
 
-    service:
-      type: ClusterIP
-      port: 80
+    resources:
+      requests:
+        cpu: 50m  # (4)!
+        memory: 64Mi
+      limits:
+        memory: 128Mi
     ```
 
-    1. How many copies of the app to run.
-    2. The specific version of your code built by the CI pipeline.
+    1. How many copies of the application to run
+    2. Where the pipeline pushed the image
+    3. The exact version the pipeline built; never `latest`, so every install of this file runs the same code
+    4. What the container reserves on a node. [Resource Requests and Limits](../../essentials/resource_requests_limits.md) explains how to choose these numbers
+
+    Which keys exist (`replicaCount`, `image.tag`, `resources`) depends on the chart: they're whatever its templates read. The chart's own `values.yaml` lists them all.
 
     !!! warning "Edit the File, Then Commit"
-        Change `values.yaml` directly and commit it to version control before running `helm install`. Every deployment must be reproducible from your repo — never rely on flags or files that exist only on your machine.
+        Commit `values-dev.yaml` before running `helm install`. Every deployment should be reproducible from your repository, by a teammate or a pipeline, with no settings that live only on your machine.
 
     ### Install the Release
 
-    Navigate to the directory containing your chart and run:
+    From the directory that contains the chart:
 
     ⚠️ **Caution (Modifies Resources):**
 
-    ```bash title="Install from local directory"
-    # Usage: helm install <release-name> <path-to-chart>
-    helm install my-app ./my-chart
+    ```bash title="Install from a local chart directory"
+    # Usage: helm install <release-name> <chart> -f <values-file>
+    helm install my-app ./my-chart -f values-dev.yaml --wait --timeout 5m
     # NAME: my-app
     # LAST DEPLOYED: Mon Feb 10 10:00:00 2026
-    # NAMESPACE: default
+    # NAMESPACE: dev-yourteam
     # STATUS: deployed
     # REVISION: 1
+    # DESCRIPTION: Install complete
     ```
+
+    `--wait` makes Helm wait until the new resources are ready (Pods running and passing their readiness checks) before reporting success, up to the `--timeout`. Without it, `STATUS: deployed` only means the cluster accepted the YAML.
 
 === ":material-store: Scenario 2: The Vendor Chart"
 
-    **Your situation:** You need to install a standard piece of infrastructure—like a web server (`nginx`), a cache (`Redis`), or a monitoring tool (`Prometheus`)—using a chart provided by a vendor or the community.
+    **Your situation:** you need to run software someone else packages: a web application, a cache such as Redis, a monitoring tool such as Prometheus. The project or vendor publishes a chart for it.
 
-    **What you have:** A chart name like `bitnami/nginx` or `prometheus-community/prometheus`.
+    **What you have:** a chart address from the project's installation instructions. This article uses `podinfo`, a small demonstration web application whose chart is published at `oci://ghcr.io/stefanprodan/charts/podinfo` (an OCI registry address, as covered in [Getting Helm Access](access.md#adding-chart-repositories)).
 
     ### Find the Available Settings
 
-    Every vendor chart has different options. Start by exporting the defaults so you can see what's configurable:
+    Every chart has different settings. Export the chart's defaults to a file so you can read them, pinning the chart version you mean to install:
 
     ✅ **Safe (Read-Only):**
 
-    ```bash title="Export default values"
-    helm show values bitnami/nginx > nginx-values.yaml
+    ```bash title="Export the chart's default values"
+    helm show values oci://ghcr.io/stefanprodan/charts/podinfo --version 7.0.0 > podinfo-defaults.yaml
+    # Pulled: ghcr.io/stefanprodan/charts/podinfo:7.0.0
+    # Digest: sha256:775196d6177d75492492af6146b3c34c6d34de730f26365391047ee29294a6bd
     ```
+
+    `podinfo-defaults.yaml` is over 400 lines, most of them comments describing each setting. It's reference material: you don't install from it.
+
+    `--version` matters. Without it, Helm installs whichever chart version is newest at that moment, so the same command can install different software next week.
 
     ### Customize, Commit, and Deploy
 
-    Open `nginx-values.yaml`, change the settings you need, then **commit the file to version control**. This file is now your source of truth for this deployment.
+    Write a new file containing only the settings you're changing, copied from the defaults with your values in place, and commit it to version control. A short file makes it obvious, in every later review, what you changed from the chart's defaults:
+
+    ```yaml title="my-web-values.yaml" linenums="1"
+    replicaCount: 2  # (1)!
+
+    ui:
+      message: "Deployed with Helm"  # (2)!
+    ```
+
+    1. The chart's default is 1
+    2. Text the `podinfo` web page displays; it makes each change easy to see
 
     !!! warning "Never Use --set"
-        The `--set` flag writes configuration into thin air — it exists nowhere but the command that ran it. If the release needs to be rebuilt, rolled back by a teammate, or audited, there is no record. Always make changes in a committed `values.yaml` file.
+        `helm install --set key=value` puts configuration on the command line, so it exists nowhere but your shell history. If the release has to be rebuilt, upgraded by a teammate, or audited, there's no record of it. Put every setting in a committed values file.
 
     ⚠️ **Caution (Modifies Resources):**
 
-    ```bash title="Install using your committed values file"
-    helm install my-web-server bitnami/nginx -f nginx-values.yaml
-    # NAME: my-web-server
+    ```bash title="Install with your committed values file"
+    helm install my-web oci://ghcr.io/stefanprodan/charts/podinfo \
+      --version 7.0.0 -f my-web-values.yaml --wait --timeout 5m
+    # NAME: my-web
     # LAST DEPLOYED: Mon Feb 10 10:05:00 2026
-    # NAMESPACE: default
+    # NAMESPACE: dev-yourteam
     # STATUS: deployed
     # REVISION: 1
+    # DESCRIPTION: Install complete
+    # NOTES:
+    # 1. Get the application URL by running these commands:
+    #   echo "Visit http://127.0.0.1:8080 to use your application"
+    #   kubectl -n dev-yourteam port-forward deploy/my-web-podinfo 8080:9898
     ```
 
-    Every setting is documented in your committed file. Anyone can reproduce or debug this deployment.
+    The chart version, the values, and the install command are all written down, so anyone can repeat this install exactly.
+
+    The `NOTES` come from the chart's author. Run the `port-forward` line they suggest and open `http://127.0.0.1:8080`: the page shows "Deployed with Helm". Press `Ctrl+C` to stop forwarding.
 
 ---
 
 ## Verifying the Deployment
 
-Regardless of how you installed it, you need to make sure it worked.
+Check the release from both sides: Helm's record of what it installed, and Kubernetes' view of what's running.
 
 ### Check Helm Status
 
-`Helm` will tell you if the *Release* was successful.
-
-```bash title="Check Helm release"
-helm list
-# NAME       NAMESPACE REVISION STATUS   CHART         APP VERSION
-# my-app     default   1        deployed my-app-0.1.0  1.0.1
-```
-
-### Use kubectl to Investigate
-
-`Helm` creates Kubernetes resources. Use your `kubectl` skills to see them. If you're new to `kubectl`, [Essential kubectl Commands](../kubectl/commands.md) covers everything you'll need for day-to-day investigation.
+`helm list` shows each release's revision and status:
 
 ✅ **Safe (Read-Only):**
 
-```bash title="See resources created by Helm"
-kubectl get all
-# NAME                          READY   STATUS    RESTARTS   AGE
-# pod/my-app-7c5ddbdf54-x8f9p   1/1     Running   0          2m
-#
-# NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
-# service/my-app-svc   ClusterIP   10.96.0.1    <none>        80/TCP    2m
-#
-# NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
-# deployment.apps/my-app   1/1     1            1           2m
+```bash title="Check Helm releases"
+helm list
+# NAME    NAMESPACE      REVISION  UPDATED                                  STATUS    CHART          APP VERSION
+# my-web  dev-yourteam   1         2026-02-10 10:05:00.123456 -0400 AST     deployed  podinfo-7.0.0  7.0.0
 ```
+
+`deployed` means the last operation on the release succeeded. With `--wait`, that includes the resources becoming ready; without it, it only means Kubernetes accepted them.
+
+### Use kubectl to Investigate
+
+The chart created ordinary Kubernetes objects, and `kubectl` shows them the same way it shows anything else. [Essential kubectl Commands](../kubectl/commands.md) covers the commands in depth.
+
+✅ **Safe (Read-Only):**
+
+```bash title="See the resources the chart created"
+kubectl get all
+# NAME                                  READY   STATUS    RESTARTS   AGE
+# pod/my-web-podinfo-6d9f7c8b5d-4kq2x   1/1     Running   0          2m
+# pod/my-web-podinfo-6d9f7c8b5d-r8wzn   1/1     Running   0          2m
+#
+# NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE
+# service/my-web-podinfo   ClusterIP   10.96.41.207   <none>        9898/TCP,9999/TCP   2m
+#
+# NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+# deployment.apps/my-web-podinfo   2/2     2            2           2m
+#
+# NAME                                        DESIRED   CURRENT   READY   AGE
+# replicaset.apps/my-web-podinfo-6d9f7c8b5d   2         2         2       2m
+```
+
+The names start with the release name, `my-web`, which is how most charts keep two releases of the same chart from colliding. `kubectl get all` doesn't actually list every kind of object (ConfigMaps, Secrets and Ingresses are left out), so `helm get manifest my-web`, covered in [Essential Helm Commands](commands.md), is the complete list of what the release created.
 
 ---
 
 ## Updating and Rolling Back
 
-One of `Helm`'s superpowers is the ability to change things safely.
+Every change to a release goes through the same loop: edit the values file, commit it, then upgrade.
 
 ### Upgrading
 
-Edit your `values.yaml`, commit the change, then run:
+Change `replicaCount` to `3` in `my-web-values.yaml`, commit it, then run the same command as the install, with `upgrade` in place of `install`:
 
 ⚠️ **Caution (Modifies Resources):**
 
 ```bash title="Upgrade a release"
-# Scenario 1 (local chart - values.yaml is inside the chart directory)
-helm upgrade my-app ./my-chart
+# Scenario 1: your team's chart
+helm upgrade my-app ./my-chart -f values-dev.yaml --wait --timeout 5m
 
-# Scenario 2 (vendor chart - values file committed separately)
-helm upgrade my-web-server bitnami/nginx -f nginx-values.yaml
+# Scenario 2: the third-party chart
+helm upgrade my-web oci://ghcr.io/stefanprodan/charts/podinfo \
+  --version 7.0.0 -f my-web-values.yaml --wait --timeout 5m
+# Release "my-web" has been upgraded. Happy Helming!
+# NAME: my-web
+# ...
 # STATUS: deployed
 # REVISION: 2
+# DESCRIPTION: Upgrade complete
 ```
+
+Pass the full values file every time. Helm builds each upgrade from the chart's defaults plus the values you supply *on that command*; what you passed last time isn't merged in. (Only an upgrade with no values at all reuses the previous ones.) An upgrade with a file containing only `replicaCount: 3` would quietly drop your `ui.message`.
 
 ### Rolling Back
 
-If the upgrade breaks something, you can go back to the previous version instantly. First, check your release history to identify the revision you want:
+If an upgrade breaks something, Helm can return the release to any earlier revision. Start with the history to find the revision you want:
 
 ✅ **Safe (Read-Only):**
 
 ```bash title="View release history"
-helm history my-app
-# REVISION    UPDATED                     STATUS      CHART           APP VERSION    DESCRIPTION
-# 1           Mon Feb 10 10:00:00 2026    superseded  my-app-0.1.0    1.0.1          Install complete
-# 2           Mon Feb 10 11:00:00 2026    deployed    my-app-0.1.0    1.0.2          Upgrade complete
+helm history my-web
+# REVISION  UPDATED                   STATUS      CHART          APP VERSION  DESCRIPTION
+# 1         Mon Feb 10 10:05:00 2026  superseded  podinfo-7.0.0  7.0.0        Install complete
+# 2         Mon Feb 10 11:00:00 2026  deployed    podinfo-7.0.0  7.0.0        Upgrade complete
 ```
 
-Then roll back to the revision you want:
+Then roll back to it:
 
 ⚠️ **Caution (Modifies Resources):**
 
-```bash title="Rollback to revision 1"
-helm rollback my-app 1
-# Rollback was a success! Happy Helming.
+```bash title="Roll back to revision 1"
+helm rollback my-web 1 --wait --timeout 5m
+# Rollback was a success! Happy Helming!
 ```
+
+A rollback doesn't erase revision 2. It creates revision 3, a copy of revision 1, and Kubernetes applies the difference like any other change: here it scales back to two Pods; a change to the Pods themselves, such as a new image, would roll out as a rolling update. Your values file still says `replicaCount: 3`, though: change it back and commit it before the next upgrade, or that upgrade will reapply the change you just undid.
 
 ---
 
 ## Cleaning Up
 
-When you're done with your test, you can remove everything `Helm` created with one command.
+`helm uninstall` removes a release and the resources it created, in one command.
 
 🚨 **DANGER (Destructive):**
 
 ```bash title="Uninstall a release"
-helm uninstall my-app
-# release "my-app" uninstalled
+helm uninstall my-web
+# release "my-web" uninstalled
 ```
+
+There's no undo. The release's history goes too, so `helm rollback` can't bring it back; reinstalling from your committed values file can. A chart can also mark individual resources to survive an uninstall ([the `keep` resource policy](https://helm.sh/docs/howto/charts_tips_and_tricks/#tell-helm-not-to-uninstall-a-resource)), so check with `kubectl get all` afterwards if a chart may have done that.
 
 ---
 
 ## Common Pitfalls
 
+Four problems account for most first-week Helm surprises.
+
 ??? warning "Release Already Exists"
-    Running `helm install` twice with the same release name fails:
+    Running `helm install` with a release name that's already in use in the namespace fails:
 
-    ```
-    Error: INSTALLATION FAILED: cannot re-use a name that is still in use
+    ```text
+    Error: INSTALLATION FAILED: cannot reuse a name that is still in use
     ```
 
-    **Fix:** Use `helm upgrade` instead, or `helm uninstall` first if you want a clean slate.
+    **Fix:** to change the existing release, use `helm upgrade`. To start again, `helm uninstall` it first.
 
 ??? warning "Deployed But Pods Aren't Running"
-    `helm list` shows `STATUS: deployed`, but your application isn't responding. `Helm` only tracks whether the chart was applied—it doesn't wait for Pods to become healthy.
+    `helm list` shows `deployed`, but the application isn't responding. Without `--wait`, Helm reports success as soon as Kubernetes accepts the YAML, before any Pod has started.
 
-    **Fix:** Always follow `helm list` with `kubectl get pods`. If Pods show `CrashLoopBackOff` or `Error`, use `kubectl logs <pod-name>` to investigate.
+    **Fix:** install and upgrade with `--wait --timeout 5m`, so a failure to become ready fails the command. For a release that's already in this state, check `kubectl get pods`; for a Pod in `CrashLoopBackOff` or `Error`, `kubectl logs <pod-name>` usually says why.
 
 ??? warning "Values Change Not Taking Effect"
-    You edited `values.yaml` and ran `helm upgrade`, but nothing changed. Most likely cause: you forgot to save the file, or `Helm` is reading a cached version.
+    You edited the values file and ran `helm upgrade`, but nothing changed. The usual causes:
 
-    **Fix:** Verify what `Helm` actually applied with `helm get values <release-name>`.
+    - The upgrade command didn't include `-f` with your file
+    - The key is misspelt. A chart only reads the keys its templates use, and anything else is ignored. Some charts ship a schema that rejects unknown keys: `podinfo`'s rejects `ui.mesage`, but not a misspelt top-level key such as `replicaCont`
+    - The setting is right but belongs to something that only changes on restart, such as a ConfigMap the application reads at startup
+
+    **Fix:** `helm get values my-web` shows the values Helm actually applied. Compare it with your file.
 
 ??? warning "Release Not in helm list"
-    `helm list` shows nothing, but you know the release exists. `Helm`'s `list` command only shows releases in your **current namespace**.
+    `helm list` shows nothing, but you know the release exists. `helm list` only shows releases in your **current namespace**.
 
-    **Fix:** Search other namespaces with `helm list -n <namespace>` or `helm list -A` to list all namespaces.
+    **Fix:** `helm list -n <namespace>` checks another namespace; `helm list -A` checks every namespace your account can see.
 
 ---
 
 ## Practice Exercise
 
-??? question "Exercise: Deploy and Scale Nginx"
+The exercise repeats the whole lifecycle with a fresh release, so it doesn't disturb `my-web`.
 
-    1. Add the Bitnami repo (if you haven't already: `helm repo add bitnami https://charts.bitnami.com/bitnami`).
-    2. Export the default `nginx` values to a file: `helm show values bitnami/nginx > practice-values.yaml`.
-    3. Open `practice-values.yaml` and set `replicaCount` to `3`. Save the file.
-    4. Install a release named `practice-web` using your values file.
-    5. Verify 3 pods are running with `kubectl get pods`.
-    6. Uninstall the release.
+??? question "Exercise: Deploy and Scale a Web App"
+
+    1. Write `practice-values.yaml` that sets `replicaCount` to `3` and `ui.message` to `"Practice"`, using the `podinfo` chart's keys.
+    2. Install a release named `practice-web` from `oci://ghcr.io/stefanprodan/charts/podinfo`, version `7.0.0`, with your values file, waiting for readiness.
+    3. Confirm three Pods are running.
+    4. Uninstall the release.
 
     ??? tip "Solution"
-        ```bash title="Deploy with custom values"
-        # Export and edit values (set replicaCount: 3 in the file)
-        helm show values bitnami/nginx > practice-values.yaml
-
-        # Install using the committed values file
-        helm install practice-web bitnami/nginx -f practice-values.yaml
-
-        # Verify
-        kubectl get pods
-        # NAME                                  READY   STATUS    RESTARTS   AGE
-        # practice-web-nginx-7c5ddbdf54-2xkqn   1/1     Running   0          20s
-        # practice-web-nginx-7c5ddbdf54-8mz4p   1/1     Running   0          20s
-        # practice-web-nginx-7c5ddbdf54-kx9qw   1/1     Running   0          20s
-
-        # Cleanup
-        helm uninstall practice-web
+        ```yaml title="practice-values.yaml"
+        replicaCount: 3
+        ui:
+          message: "Practice"
         ```
+
+        ```bash title="Install, check, and remove"
+        helm install practice-web oci://ghcr.io/stefanprodan/charts/podinfo \
+          --version 7.0.0 -f practice-values.yaml --wait --timeout 5m
+
+        kubectl get pods
+        # NAME                                       READY   STATUS    RESTARTS   AGE
+        # practice-web-podinfo-5b7c9d8f6c-2xkqn      1/1     Running   0          20s
+        # practice-web-podinfo-5b7c9d8f6c-8mz4p      1/1     Running   0          20s
+        # practice-web-podinfo-5b7c9d8f6c-kx9qw      1/1     Running   0          20s
+
+        helm uninstall practice-web
+        # release "practice-web" uninstalled
+        ```
+
+        Because the install waited, the three Pods were already ready when `helm install` returned.
 
 ---
 
@@ -281,20 +344,20 @@ helm uninstall my-app
 
 | Action | Command | Why It Matters |
 |--------|---------|----------------|
-| **Deploy** | `helm install <name> <chart>` | Creates a new Release |
-| **Customize** | Edit and commit `values.yaml` | Declarative, reproducible config |
-| **Verify** | `helm list` | Confirms the release status |
-| **Update** | `helm upgrade <name> <chart>` | Applies changes to a release |
-| **Rollback** | `helm rollback <name> <rev>` | Reverts to a known good state |
-| **Delete** | `helm uninstall <name>` | Removes all created resources |
+| **Deploy** | `helm install <name> <chart> --version <v> -f <file> --wait` | Creates a release from a pinned chart, and waits until it's ready |
+| **Customize** | Edit and commit your values file | Declarative, reproducible configuration |
+| **Verify** | `helm list`, then `kubectl get pods` | Helm's record, then what's actually running |
+| **Update** | `helm upgrade <name> <chart> --version <v> -f <file> --wait` | Applies changes; always pass the full file |
+| **Rollback** | `helm rollback <name> <revision>` | Returns to an earlier revision as a new one |
+| **Delete** | `helm uninstall <name>` | Removes the release, its resources and its history |
 
 ## What's Next?
 
-You've deployed your first application using `Helm`! You've seen how `values.yaml` controls the deployment and how `Helm` manages the lifecycle.
+The release is installed, changed, rolled back and removed. The next article covers the rest of the commands for looking after releases day to day.
 
-**Next:** **[Essential Helm Commands](commands.md)** - Master the lifecycle management commands for investigating, updating, and fixing your releases.
+**Next:** **[Essential Helm Commands](commands.md)** - Inspect a release's values, history and generated YAML, preview an upgrade before running it, and decide when a problem is a job for `kubectl` instead.
 
-**Also worth exploring:** If you haven't worked through the `kubectl` path, [Essential kubectl Commands](../kubectl/commands.md) is useful reading—`Helm` creates the same Kubernetes resources, and you'll use `kubectl` daily for debugging regardless of how you deploy.
+**Also worth exploring:** [Essential kubectl Commands](../kubectl/commands.md). Helm creates the same Kubernetes resources as any other method, and you'll use `kubectl` to debug them whichever way they were deployed.
 
 ---
 
@@ -304,14 +367,14 @@ You've deployed your first application using `Helm`! You've seen how `values.yam
 
 - [helm install Reference](https://helm.sh/docs/helm/helm_install/) - Full options for the `helm install` command and chart sources
 - [helm upgrade Reference](https://helm.sh/docs/helm/helm_upgrade/) - Complete options for upgrading and customizing releases
-- [Using Helm](https://helm.sh/docs/intro/using_helm/) - Core `Helm` workflows: searching, installing, and managing releases
+- [Using Helm](https://helm.sh/docs/intro/using_helm/) - Core `helm` workflows: searching, installing, and managing releases
 
 ### Deep Dives
 
-- [Helm Chart Structure](https://helm.sh/docs/topics/charts/) - Understanding the directory layout and files in a chart
-- [The `values.yaml` Hierarchy](https://helm.sh/docs/chart_best_practices/values/) - How values are merged and overridden in `Helm`
+- [Helm Chart Structure](https://helm.sh/docs/topics/charts/) - The directory layout and files in a chart, including the values schema
+- [Values Best Practices](https://helm.sh/docs/chart_best_practices/values/) - How chart authors are expected to structure and document values
+- [podinfo](https://github.com/stefanprodan/podinfo) - The example application and chart used in this article
 
 ### Related Articles
 
-- [Getting Helm Access](access.md) - Prerequisites for this article: install, connect, and add repositories
-
+- [Getting Helm Access](access.md) - Prerequisites for this article: install, connect, and find charts

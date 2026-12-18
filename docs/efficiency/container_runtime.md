@@ -34,19 +34,17 @@ description: "How kubelet talks to containerd or CRI-O through the CRI: the inte
 <!-- PATHWAY_ROADMAP:END -->
 
 !!! tip "Prerequisites"
-    This builds directly on [Essentials: Architecture](../essentials/architecture.md); read that first if "control plane," "node," and "kubelet" aren't already solid ground. This article picks up exactly where that one's runtime callout left off.
+    This builds on [Essentials: Architecture](../essentials/architecture.md); read that first if "control plane," "node," and "`kubelet`" aren't solid ground yet. It picks up where that article's runtime callout left off.
 
-If you've ever read a cluster upgrade changelog, seen "Docker support removed," and felt a small jolt of *wait, Kubernetes runs on Docker, doesn't it?*, you've bumped into the exact confusion this article clears up. Plenty of clusters run on `containerd`. Some run on `CRI-O`. A few run something more exotic for sandboxing. `kubelet` doesn't know or care which — and that's not an accident, it's a deliberate interface.
+When Kubernetes 1.24 removed "Docker support" in 2022, many teams braced for broken clusters, and almost nothing broke. Most clusters run on `containerd`, some on `CRI-O`, a few on sandboxed runtimes, and the `kubelet` doesn't need to know which: it talks to all of them through one interface. That interface, and what sits below it, is the subject here.
 
 !!! info "What You'll Learn"
-    By the end of this article, you'll understand:
-
-    - **What the CRI actually specifies** — the two gRPC services `kubelet` calls, not a vague "runtime API"
-    - **Why it exists** — the Docker-was-hardcoded history, and what forced the abstraction
-    - **The dockershim story** — how Kubernetes ran on Docker for years anyway, and why that shim was removed
-    - **The full path from `kubectl apply` to a running process** — `kubelet` → CRI → runtime → OCI runtime → containers
-    - **The runtimes you'll actually meet** — `containerd`, `CRI-O`, and sandboxed runtimes like gVisor/Kata
-    - **How to inspect the runtime layer directly** with `crictl`, when `kubectl` isn't enough
+    - **What the CRI specifies:** the two services the `kubelet` calls, not a vague "runtime API"
+    - **Why it exists:** the history of Docker built into the `kubelet`, and what forced the boundary
+    - **The dockershim story:** how Kubernetes kept running on Docker for years, and why that shim was removed
+    - **The full path from `kubectl apply` to a running process:** `kubelet` → CRI → runtime → OCI runtime → kernel
+    - **The runtimes you'll meet:** `containerd`, `CRI-O`, and sandboxed runtimes like gVisor and Kata
+    - **How to inspect the runtime layer directly** with `crictl`, and why its access is root on the node
 
 ---
 
@@ -59,117 +57,104 @@ If you've ever read a cluster upgrade changelog, seen "Docker support removed," 
 
 ## The Interface, Not the Implementation
 
-The **CRI (Container Runtime Interface)** is a gRPC API with two services:
+The **Container Runtime Interface (CRI)** is an API defined in gRPC (a remote procedure call framework: typed requests and responses over HTTP/2), served on a Unix socket on each node. It has two services:
 
-- **`RuntimeService`** — the Pod and container lifecycle: create a Pod sandbox, start/stop/remove containers, exec into one, stream logs.
-- **`ImageService`** — pulling, listing, and removing container images on the node.
+- **`RuntimeService`:** the Pod and container lifecycle: create a Pod sandbox, create, start, stop and remove containers, run `exec` sessions, report status.
+- **`ImageService`:** pulling, listing and removing container images on the node.
 
-That's the entire contract. `kubelet` is written against these two services and nothing else. Whatever process implements them (`containerd`, `CRI-O`, or something else entirely) is a valid Kubernetes container runtime. `kubelet` never links against a runtime's SDK or shells out to its CLI; it makes gRPC calls and gets structured responses back.
+That's the whole contract. The `kubelet` is written against these two services and nothing else, so whatever process implements them (`containerd`, `CRI-O`, or something else) is a valid Kubernetes container runtime. The `kubelet` never links a runtime's libraries or shells out to its command line; it makes gRPC calls and gets structured answers back.
 
-This is the same pattern as `kube-proxy` implementing whatever a Service needs regardless of the underlying network, or a `StorageClass` abstracting away which cloud disk actually backs a volume: Kubernetes draws a hard interface boundary and lets multiple implementations compete behind it.
+Kubernetes uses the same pattern elsewhere: the Container Network Interface (CNI) for Pod networking, and the Container Storage Interface (CSI) for volumes. Each is a hard boundary, with competing implementations behind it.
 
 ## Why This Existed: The Docker Problem
 
-It wasn't always this clean. Early Kubernetes had Docker's control logic **built directly into `kubelet`** — no interface, just direct calls to the Docker daemon. That worked fine when Docker was the only serious container runtime anyone used.
+It wasn't always this clean. Early Kubernetes had Docker's control logic **built directly into the `kubelet`**: no interface, just calls to the Docker daemon. That worked while Docker was the only serious container runtime.
 
-Then **`rkt`** (CoreOS's container runtime) showed up wanting first-class support, and the Kubernetes project faced a choice: keep hardcoding one runtime after another into `kubelet` forever, or draw a boundary. They drew the boundary. The **CRI shipped in Kubernetes 1.5** (2016), and every runtime — Docker included — was expected to sit behind it going forward.
+Then **`rkt`** (CoreOS's container runtime) arrived wanting first-class support, and was wired into the `kubelet` as a second special case. Rather than add one runtime after another, the project drew a boundary: the **CRI arrived in Kubernetes 1.5** (December 2016), and every runtime, Docker included, was expected to sit behind it from then on.
 
-Docker itself didn't speak CRI natively, so Kubernetes shipped **`dockershim`**: a translation layer built into `kubelet` that spoke CRI on one side and the Docker API on the other. It let existing Docker-based clusters keep working while the ecosystem caught up. That shim lived far longer than anyone planned: it wasn't removed until **Kubernetes 1.24** (2022), six years after the CRI existed, because ripping out a compatibility layer that half the world's clusters silently depended on is not something you rush.
+Docker didn't speak the CRI itself, so Kubernetes shipped **`dockershim`**: a translation layer built into the `kubelet` that spoke the CRI on one side and the Docker API on the other, so existing Docker-based clusters kept working. The shim outlived every plan for it: it was deprecated in 1.20 and not removed until **Kubernetes 1.24** (May 2022), more than five years after the CRI arrived, because a compatibility layer most of the world's clusters depended on isn't something to rip out in a hurry.
 
 !!! warning "What the dockershim removal actually broke"
-    Nothing that used the CRI properly. What broke were tools and workflows that reached *past* Kubernetes and talked to the Docker daemon directly on a node: some CI pipelines, some monitoring agents, the odd `docker ps` habit from a platform engineer debugging a node. The lesson generalizes: if you're operating at the node level, know which layer you're actually touching.
+    Nothing that used the CRI. What broke were tools that reached *past* Kubernetes to the Docker daemon on a node: continuous integration (CI) pipelines that built images by mounting the Docker socket, some monitoring agents, and `docker ps` habits when debugging a node. Images built with Docker kept working, since they're standard OCI images. The lesson generalizes: at the node level, know which layer you're touching.
 
 ## The Full Path From `kubectl apply` to a Running Process
 
-Stitching this to what you already know from [Architecture](../essentials/architecture.md) and [Pods](../essentials/pods.md):
+Joined to the control-plane picture from [Architecture](../essentials/architecture.md) and [Pods](../essentials/pods.md), the whole chain is:
 
-1. `kubectl apply` sends your manifest to the **API server**, which stores it in `etcd` as desired state.
+1. `kubectl apply` sends the manifest to the **API server**, which stores it in `etcd` as desired state.
 2. The **scheduler** assigns the Pod to a node.
-3. **`kubelet`** on that node notices a new Pod assignment and calls `RunPodSandbox` over the CRI.
-4. The **runtime** (`containerd` or `CRI-O`) creates the sandbox. This is the same "pause container holding the network namespace open" mechanic from the [Pods article](../essentials/pods.md#what-containers-share-inside-a-pod), just one layer further down than you saw it there.
-5. `kubelet` calls `CreateContainer` / `StartContainer` for each container in the Pod spec.
-6. The runtime hands off to an **OCI runtime** (almost always `runc`, sometimes `crun`), which does the actual low-level work: creating [Linux namespaces and cgroups](https://linux.bradpenney.io/efficiency/namespaces_cgroups/), setting up the filesystem, and executing your container's entrypoint.
-7. Status flows back up the same chain, and `kubelet` reports it to the API server, which is what `kubectl get pods` is reading.
+3. The **`kubelet`** on that node, watching the API server for Pods assigned to it, calls `RunPodSandbox` over the CRI.
+4. The **runtime** (`containerd` or `CRI-O`) creates the sandbox: the Pod's shared network namespace, usually held open by the small "pause" container from the [Pods article](../essentials/pods.md#what-containers-share-inside-a-pod).
+5. For each container, the `kubelet` makes sure the image is present (`PullImage` on the `ImageService`), then calls `CreateContainer` and `StartContainer`.
+6. The runtime hands off to an **OCI runtime** (usually `runc`, sometimes `crun`), which does the low-level work: creating [Linux namespaces and cgroups](https://linux.bradpenney.io/efficiency/namespaces_cgroups/), setting up the root filesystem, and starting the container's entrypoint.
+7. Status flows back up the chain; the `kubelet` reports it to the API server, which is what `kubectl get pods` reads.
 
-Every "container runtime" you'll hear named (`containerd`, `CRI-O`) is really doing step 4 through 6: implementing the CRI on one side, and driving an OCI-compliant low-level runtime on the other. The CRI and the OCI runtime spec are two different, deliberately separate standards solving two different problems: one is "how does an orchestrator talk to a runtime," the other is "how does a runtime actually construct a container."
+Every "container runtime" you'll hear named (`containerd`, `CRI-O`) does steps 4 to 6: implementing the CRI above, and driving an OCI runtime below. OCI is the Open Container Initiative, whose runtime specification is a separate standard from the CRI, for a separate problem. The CRI answers "how does an orchestrator talk to a runtime?"; the OCI runtime specification answers "how does a runtime build a container?"
 
 ## Runtimes You'll Actually See
 
 === "containerd"
 
-    The **default runtime** on most managed Kubernetes (GKE, EKS, AKS) and most on-prem distributions. A CNCF graduated project, originally extracted from Docker itself. If you don't have a strong reason to pick something else, this is the safe default.
+    The **default runtime** on the major managed services (Google's GKE, Amazon's EKS, Microsoft's AKS) and on most on-prem distributions, including k0s and k3s. A graduated Cloud Native Computing Foundation (CNCF) project, originally extracted from Docker itself. Without a specific reason to choose something else, it's the default to choose.
 
 === "CRI-O"
 
-    Built specifically to implement the CRI and nothing more: no image-building, no CLI meant for humans, just the minimum surface Kubernetes needs. The default on OpenShift. Smaller attack surface by design, at the cost of being useless as a general-purpose container tool outside Kubernetes.
+    Built to implement the CRI and nothing more: no image building, no command line meant for people, just the surface Kubernetes needs. The default on OpenShift. Its scope is deliberately small, which means a smaller attack surface, and means it isn't a general-purpose container tool outside Kubernetes (that's what Podman, from the same ecosystem, is for).
 
 === "Sandboxed runtimes (gVisor, Kata)"
 
-    For workloads that need stronger isolation than a shared kernel gives you (untrusted multi-tenant code, for instance). gVisor intercepts syscalls in userspace instead of letting containers hit the host kernel directly; Kata runs each Pod in a lightweight VM. Both still implement the CRI, so `kubelet` drives them exactly like `containerd`. You select one per Pod with the `RuntimeClass` API object rather than reconfiguring the whole node.
+    For workloads that need stronger isolation than a shared kernel gives, such as untrusted code from many tenants. gVisor answers the container's system calls with its own kernel written in Go, running in user space, so the host kernel sees far fewer of them; Kata runs each Pod inside a lightweight virtual machine with its own kernel. Both plug in below `containerd` or `CRI-O`, so the `kubelet` drives them through the same CRI. A Pod selects one with `runtimeClassName`, naming a `RuntimeClass` object, without reconfiguring the node.
 
 ## Debugging at the Runtime Layer
 
-`kubectl` answers "what does the cluster think is happening." Sometimes you need "what does the node's runtime actually have running"; a Pod stuck in `ContainerCreating` with vague events is the classic trigger. That's what `crictl` is for: a CLI that speaks the CRI directly, bypassing `kubelet` entirely.
+`kubectl` answers "what does the cluster think is happening?" Sometimes the question is "what does this node's runtime actually have?", and a Pod stuck in `ContainerCreating` with vague events is the classic case. `crictl` is a command-line client that speaks the CRI directly, the same calls the `kubelet` makes, run on the node itself (usually with `sudo`, since the socket belongs to root):
 
-✅ **Safe (Read-Only):**
+⚠️ **Caution (Read-Only, but Root on the Node):** these commands change nothing, but the access they need is full control of the node; see the danger box below.
 
 ```bash title="Inspect containers directly through the runtime"
-crictl ps               # containers the runtime knows about -- may differ from kubectl get pods!
-crictl images            # images actually present on this node
-crictl logs <container-id>
-crictl inspect <container-id>   # low-level state: mounts, namespaces, OCI config
+sudo crictl pods                     # Pod sandboxes on this node
+sudo crictl ps -a                    # containers, including exited ones
+sudo crictl images                   # images present on this node
+sudo crictl logs <container-id>
+sudo crictl inspect <container-id>   # low-level state: mounts, namespaces, OCI config
 ```
 
-!!! info "Blast radius: node-scoped, not namespace-scoped"
-    `crictl` requires access to the node itself (SSH or a debug container with the CRI socket mounted) — it's outside `kubectl`'s namespace-scoped RBAC entirely. Anything you see or touch here affects every Pod on that node, not just yours. This is squarely platform-engineer territory, not something application teams reach for.
+What it shows can disagree with `kubectl get pods`, and the disagreement is the clue: a sandbox the API server never heard of, or a container that exited with an error the events summarized away.
+
+!!! danger "The CRI socket is root on the node"
+    Nothing guards the CRI socket except file permissions. Anyone who can reach it can start a privileged container with the host's filesystem mounted, which is full control of the node and every Pod on it, with no Kubernetes role-based access control (RBAC) or admission policy in the way. Treat node access, and any Pod that mounts the runtime socket through a `hostPath` volume, as granting root. `kubectl debug node/<name>` opens a shell on a node for exactly this kind of work, and its permission belongs only to the platform team.
 
 ## Practice Exercises
 
 ??? question "Exercise 1: Which Layer Broke?"
-    A Pod is stuck in `ContainerCreating`. `kubectl describe pod` shows a generic "failed to create containerd task" event. Which layer does that error come from: the API server, the scheduler, `kubelet`, or the container runtime?
+    A Pod is stuck in `ContainerCreating`. `kubectl describe pod` shows an event beginning "failed to create containerd task". Which layer does that error come from: the API server, the scheduler, the `kubelet`, or the container runtime?
 
     ??? tip "Solution"
-        **The container runtime** (`containerd`, specifically). `kubelet` successfully received the Pod assignment and made the CRI call; the failure happened one layer down, inside the runtime trying to actually construct the container. This is exactly the kind of failure where `crictl inspect` on the node gives you more than `kubectl describe` ever will.
+        **The container runtime**, and often the layer below it. The scheduler placed the Pod and the `kubelet` made its CRI call; the failure is inside `containerd` as it builds the container. The full message usually continues with "OCI runtime create failed" and `runc`'s own error (a missing entrypoint binary, a bad mount), which places it one step further down. `crictl ps -a` and `crictl inspect` on the node show the detail that the event cuts short.
 
 ??? question "Exercise 2: Two Standards, Not One"
     A colleague says "containerd implements the OCI spec so Kubernetes can talk to it." What's imprecise about that sentence?
 
     ??? tip "Solution"
-        It conflates two separate standards. `containerd` implements the **CRI** so *`kubelet`* can talk to it: that's the orchestrator-facing interface. `containerd` then *drives* `runc`, which implements the **OCI runtime spec**: a different, lower-level standard for how a container actually gets constructed. `containerd` sits in the middle, speaking one standard up and driving another down.
+        It conflates two separate standards. `containerd` implements the **CRI** so the *`kubelet`* can talk to it: the orchestrator-facing interface. `containerd` then *drives* `runc`, which implements the **OCI runtime specification**, a lower-level standard for how a container is built. `containerd` sits in the middle, speaking one standard upward and using another downward.
 
 ## Quick Recap
 
 | Concept | What to Know |
 |---|---|
-| **CRI** | The gRPC interface (`RuntimeService` + `ImageService`) `kubelet` uses to talk to any runtime |
-| **Why it exists** | Kubernetes 1.5 drew a hard boundary instead of hardcoding runtimes one by one |
+| **CRI** | The gRPC interface (`RuntimeService` and `ImageService`) the `kubelet` uses to talk to any runtime |
+| **Why it exists** | Kubernetes 1.5 drew a boundary instead of building runtimes into the `kubelet` one by one |
 | **`dockershim`** | The Docker-to-CRI translation layer that let Docker clusters keep working; removed in 1.24 |
 | **OCI runtime spec** | A separate standard for how a runtime actually builds a container (namespaces, cgroups) |
 | **`containerd` / `CRI-O`** | Implement the CRI, then drive an OCI runtime like `runc` underneath |
 | **RuntimeClass** | How you select a non-default runtime (e.g., a sandboxed one) per Pod |
-| **`crictl`** | Talks to the runtime directly, bypassing `kubelet` — node-scoped, platform-engineer territory |
+| **`crictl`** | Talks to the runtime directly on a node; access to the CRI socket is root on that node |
 
 ## What's Next?
 
-You now have the full chain from a YAML file to a running Linux process. From here, the natural next step is the workloads that sit on top of Pods and manage them at scale:
+That's the full chain from a manifest to a running Linux process. Step 6 is also where a container's `resources` become kernel settings: [Resource Requests and Limits](../essentials/resource_requests_limits.md) covers what the runtime writes into those cgroups, and what the kernel does with them.
 
-<div class="grid cards two-col" markdown>
-
--   :material-tune: **[Resource Requests and Limits](../essentials/resource_requests_limits.md)**
-
-    ---
-
-    Where the chain actually pays off: the `resources` field in a Pod spec is a direct instruction to the cgroups this runtime just set up.
-
--   :material-sitemap: **[Essentials: Architecture](../essentials/architecture.md)**
-
-    ---
-
-    Skipped ahead to get here? This is the control-plane/node model this article assumes.
-
-</div>
-
-If you're following the [How Modern Software Really Runs on a CPU](https://bradpenney.io/pathways/cpu-to-cluster) pathway on [bradpenney.io](https://bradpenney.io), the next step is **[The Kubernetes Scheduler](scheduler.md)**: now that every Node has a working container runtime, this is what actually decides which Node a given Pod lands on.
+**Next:** [The Kubernetes Scheduler](scheduler.md): step 2 of the chain, and how it decides which node a Pod lands on.
 
 ---
 
@@ -184,6 +169,7 @@ If you're following the [How Modern Software Really Runs on a CPU](https://bradp
 ### Deep Dives
 
 - [containerd](https://containerd.io/) - The CNCF graduated runtime used by most managed Kubernetes
+- [crictl user guide](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/) - Debugging Kubernetes nodes with `crictl`
 - [CRI-O](https://cri-o.io/) - The minimal, Kubernetes-only runtime used by OpenShift
 - [OCI Runtime Specification](https://github.com/opencontainers/runtime-spec) - The standard `runc` and `crun` implement
 

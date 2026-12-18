@@ -1,56 +1,51 @@
 ---
 date: "2026-02-15 14:43"
 title: Understanding Kubernetes Objects - Pods and Deployments
-description: Deep dive into Kubernetes architecture. Learn how Deployments, ReplicaSets, and Pods work together when you deploy applications to K8s clusters.
+description: What kubectl apply really creates, and how Deployments, ReplicaSets, Pods and Services keep an app running, update it and find each other by label.
 ---
 # Understanding What Happened
 
 !!! tip "Part of Day One: Getting Started"
     This is the final article in [Day One: Getting Started](../overview.md). You should have completed [Your First Deployment](first_deploy.md) and learned the [Essential kubectl Commands](commands.md) before reading this.
 
-You ran `kubectl apply -f deployment.yaml` and your app deployed. You checked with `kubectl get pods` and saw your application running. It feels like magic.
-
-**But what actually happened?** When you told Kubernetes "I want this app running," it created multiple resources working together behind the scenes. Understanding these resources transforms you from someone who copies commands to someone who truly understands Kubernetes.
-
-This article reveals what Kubernetes created when you deployed your application—and why each piece matters.
+One `kubectl apply` of a Deployment produces several objects, each with its own job: a Deployment, a ReplicaSet, a set of Pods, and, from a second file, a Service. Knowing what each one does is what turns `kubectl get` output from a list of names into an explanation, and it's what makes failures readable: a Pod stuck in `Pending`, a Service with no endpoints, and a rollout that never finishes are each a different object reporting its own problem.
 
 !!! info "What You'll Learn"
     By the end of this article, you'll understand:
 
-    - **What Kubernetes created** when you ran `kubectl apply` - the full resource hierarchy
-    - **Deployments, ReplicaSets, and Pods** - what each resource does and why all three exist
-    - **How they work together** - the flow from your YAML file to running containers
-    - **Labels and selectors** - how Services find Pods and Deployments manage Pods
-    - **Self-healing behavior** - how Kubernetes automatically replaces crashed Pods
-    - **The cluster architecture** - control plane, worker nodes, and how they interact
+    - **What Kubernetes created** when you ran `kubectl apply`: the full resource hierarchy
+    - **Deployments, ReplicaSets, and Pods**: what each one does and why all three exist
+    - **How they work together**: the path from your YAML file to running containers, through the scheduler and the kubelet
+    - **What happens when** you scale, a container crashes, you update the image, or you delete the Deployment
+    - **Labels and selectors**: how Services find Pods and how Deployments keep track of theirs
+
+The examples use the `my-first-app` Deployment and `my-first-app-svc` Service from [Your First Deployment](first_deploy.md), scaled to three replicas so there's more to see. To follow along, set `replicas: 3` in `nginx-deployment.yaml` and apply it (or apply both files again, if you cleaned them up).
 
 ## The Resource Hierarchy
 
-When you deployed your application in [Your First Deployment](first_deploy.md), Kubernetes didn't just start containers. It created multiple resources working together in a specific hierarchy. Here's what got created and how they relate:
+Two files went into the cluster, and they meet at the Pods:
 
 <figure markdown>
-![Three Pods labelled app: nginx sit in the centre. From above, kubectl apply of deployment.yaml creates a Deployment, which manages desired state and creates a ReplicaSet, which keeps the Pod count at 3 and creates the Pods. From below, kubectl apply of service.yaml creates a Service with selector app=nginx: a stable address that takes traffic from other apps, services and external clients and routes it to the Pods by label.](../../images/kubectl_understanding/hierarchy.svg){ width="900" }
+![Three Pods labeled app: nginx sit in the center. From above, kubectl apply of nginx-deployment.yaml creates a Deployment, which manages desired state and creates a ReplicaSet, which keeps the Pod count at 3 and creates the Pods. From below, kubectl apply of nginx-service.yaml creates a Service with selector app=nginx: a stable address that takes traffic from other apps in the cluster, and from outside through an Ingress, and routes it to the Pods by label.](../../images/kubectl_understanding/hierarchy.svg){ width="900" }
 <figcaption>Two files, two jobs. The Deployment side keeps the right Pods running; the Service side gets traffic to them.</figcaption>
 </figure>
 
-**Pods are the center - two flows connect to them:**
+**Pods are in the middle, with a flow on each side:**
 
-- **From ABOVE (deployment.yaml):** You create a Deployment → It creates a ReplicaSet → ReplicaSet creates Pods
-- **From BELOW (service.yaml):** You create a Service separately → It receives external traffic → Routes traffic UP to Pods by matching labels
+- **From above (`nginx-deployment.yaml`):** you create a Deployment → it creates a ReplicaSet → the ReplicaSet creates the Pods
+- **From below (`nginx-service.yaml`):** you create a Service separately → other applications send it requests → it passes them to Pods whose labels match its selector
 
-**How the Service works:**
+**What the Service adds:**
 
-- **Stable gateway to Pods** - Provides a permanent entry point while Pods come and go
-- **Receives all traffic** - Other applications, services, or external sources send requests to the Service
-- **Routes to ephemeral Pods** - Finds and distributes traffic to Pods by matching labels (`selector: app=nginx`)
-- **Independent of Deployments** - Can route to ANY Pods with matching labels, even from different Deployments
-- **Survives Pod restarts** - Pods die and get recreated constantly; the Service IP and DNS name stay stable
+- **A stable address** - Pods are replaced over time and each new one gets a new IP address; the Service's address and DNS name stay the same
+- **Spreading** - Requests go to any of the matching Pods that are ready
+- **Independence** - The Service selects by label alone, so it would also send traffic to matching Pods from a different Deployment
 
-**Key insight:** Pods don't know about the Service. The Service finds Pods using labels and routes traffic to them. The Deployment creates Pods from above, the Service routes to them from below.
+Pods don't know about the Service, and the Deployment doesn't know about it either. The two halves meet only through the label `app: nginx`.
 
 ## The Kubernetes Resources Explained
 
-**Building on the basics:** Remember the Factory Manager analogy from [Your First Deployment](first_deploy.md#understanding-what-happened)? Now we're diving deep into how that factory actually operates—each resource's role and technical details.
+[Your First Deployment](first_deploy.md#understanding-what-happened) described this as a factory: a Manager (the Deployment), a Supervisor (the ReplicaSet) and the machines on the floor (the Pods). Here is what each one actually is, and what `kubectl get` shows you about it.
 
 <div class="grid cards" markdown>
 
@@ -58,156 +53,156 @@ When you deployed your application in [Your First Deployment](first_deploy.md), 
 
     ---
 
-    **Why it matters:** The Deployment is what you interact with. It maintains your desired state—if you want 3 replicas, the Deployment ensures 3 replicas exist.
+    **Why it matters:** The Deployment is the object you write and change. It records what you want: which Pod template, how many copies, and how to roll out changes.
 
     ```bash title="See Your Deployment"
     kubectl get deployments
-    # NAME               READY   UP-TO-DATE   AVAILABLE   AGE
-    # nginx-deployment   3/3     3            3           5m
+    # NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+    # my-first-app   3/3     3            3           5m
     ```
 
     **What to notice:**
 
-    - `READY`: How many Pods are running vs. desired (3/3 means all good)
-    - `UP-TO-DATE`: Pods running the latest configuration
-    - `AVAILABLE`: Pods ready to serve traffic
+    - `READY`: ready Pods out of the number you asked for (3/3 means all of them)
+    - `UP-TO-DATE`: Pods running the current version of the template
+    - `AVAILABLE`: Pods that have been ready long enough to count as serving
 
-    The Deployment handles updates, rollbacks, and scaling. When you run `kubectl scale` or `kubectl rollout`, you're talking to the Deployment.
+    Updates, rollbacks and scaling all happen through the Deployment. `kubectl rollout` and `kubectl scale` act on it.
 
 -   :material-checkbox-multiple-marked: **ReplicaSet: The Supervisor**
 
     ---
 
-    **Why it matters:** The ReplicaSet is the Deployment's worker. Its job: ensure exactly the right number of Pods exist. If a Pod crashes, the ReplicaSet creates a replacement.
+    **Why it matters:** The ReplicaSet keeps a fixed number of Pods from one template in existence. If one of its Pods disappears, it creates another.
 
     ```bash title="See Your ReplicaSet"
     kubectl get replicasets
-    # NAME                         DESIRED   CURRENT   READY   AGE
-    # nginx-deployment-7c5ddbdf54  3         3         3       5m
+    # NAME                      DESIRED   CURRENT   READY   AGE
+    # my-first-app-7c5ddbdf54   3         3         3       5m
     ```
 
     **What to notice:**
 
-    - The name includes a hash (`7c5ddbdf54`) - this is the Pod template version
-    - `DESIRED`: What the Deployment wants (3)
-    - `CURRENT`: How many Pods exist right now (3)
-    - `READY`: How many Pods passed health checks (3)
+    - The name ends in a hash (`7c5ddbdf54`) computed from the Pod template, so each version of the template gets its own ReplicaSet
+    - `DESIRED`: how many Pods the Deployment asked it for
+    - `CURRENT`: how many Pods exist right now
+    - `READY`: how many of them are ready to receive traffic
 
-    **You rarely interact with ReplicaSets directly.** The Deployment manages them. But understanding they exist helps you troubleshoot—if you see old ReplicaSets with 0 Pods, those are from previous deployments (kept for rollback).
+    You rarely touch a ReplicaSet yourself; the Deployment manages it. Old ReplicaSets with 0 Pods are earlier versions of your template, kept so a rollback has something to return to.
 
 -   :material-cube: **Pods: The Workers**
 
     ---
 
-    **Why it matters:** Pods are where your containers actually run. Everything else exists to manage these. When you check logs, exec into a shell, or debug networking—you're interacting with Pods.
+    **Why it matters:** Pods are where your containers run. Everything else exists to manage them. Logs, `exec` and network problems are all about Pods.
 
     ```bash title="See Your Pods"
     kubectl get pods
-    # NAME                               READY   STATUS    RESTARTS   AGE
-    # nginx-deployment-7c5ddbdf54-8kp2m  1/1     Running   0          5m
-    # nginx-deployment-7c5ddbdf54-j9xvq  1/1     Running   0          5m
-    # nginx-deployment-7c5ddbdf54-wnr4k  1/1     Running   0          5m
+    # NAME                            READY   STATUS    RESTARTS   AGE
+    # my-first-app-7c5ddbdf54-8kp2m   1/1     Running   0          5m
+    # my-first-app-7c5ddbdf54-j9xvq   1/1     Running   0          5m
+    # my-first-app-7c5ddbdf54-wnr4k   1/1     Running   0          5m
     ```
 
     **What to notice:**
 
-    - Each Pod has the ReplicaSet name + a unique suffix
-    - `READY`: How many containers are running in the Pod (1/1 means 1 of 1 is ready)
-    - `STATUS`: `Running` is good; `Pending`, `CrashLoopBackOff`, or `Error` need investigation
-    - `RESTARTS`: How many times the container has restarted (0 is ideal)
+    - Each Pod's name is the ReplicaSet's name plus a random suffix
+    - `READY`: ready containers out of the containers in the Pod (1/1 means 1 of 1)
+    - `STATUS`: `Running` is good; `Pending`, `CrashLoopBackOff` or `Error` need investigating
+    - `RESTARTS`: how many times a container in the Pod has been restarted in place
 
-    **Key insight:** Pods are ephemeral. They can be deleted and recreated at any time. Never rely on a specific Pod existing—that's why you use Deployments and Services.
+    Pods are disposable. Any one of them can be replaced at any time, with a new name and a new IP address, so nothing should depend on a particular Pod existing. That is what the Deployment and the Service are for.
 
 -   :material-network: **Service: The Router (Separate YAML!)**
 
     ---
 
-    **Why it matters:** Pods have changing IP addresses. Services provide a stable endpoint that routes traffic to your Pods, no matter which specific Pods are running.
+    **Why it matters:** A Service gives a changing set of Pods one stable address, so other applications never need to know which Pods exist right now.
 
-    **Critical:** The Service is NOT created by the Deployment. It's a separate YAML file you apply separately. The Service finds Pods using label selectors—if the labels match, the Service routes to them.
+    The Deployment doesn't create the Service. It came from its own file, and it finds Pods purely by label.
 
-    ```bash title="See Your Service (if created)"
+    ```bash title="See Your Service"
     kubectl get services
-    # NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
-    # nginx-service   ClusterIP   10.96.145.22    <none>        80/TCP    5m
+    # NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+    # my-first-app-svc   ClusterIP   10.96.123.45   <none>        80/TCP    5m
     ```
 
     **What to notice:**
 
-    - `TYPE`: How the Service is exposed (ClusterIP = internal only)
-    - `CLUSTER-IP`: The stable internal IP for this Service
-    - `PORT(S)`: What port the Service listens on
+    - `TYPE`: how the Service is reached (`ClusterIP` means from inside the cluster only)
+    - `CLUSTER-IP`: the stable internal address
+    - `PORT(S)`: the port the Service listens on
 
-    **When you need it:** If your app needs to receive network traffic (web server, API, cache), you need a Service. If it just runs a job and exits, you might not.
+    **When you need one:** anything that receives requests (a web server, an API, a cache) needs a Service. A batch job that runs and exits usually doesn't.
 
 </div>
 
 ## Investigating with kubectl
 
-Let's use `kubectl describe` to see the full story. This command shows you everything about a resource, including events (what happened).
+`kubectl describe` shows the full story of one object: its settings, its current state, and the recent events that got it there. Each tab is one object from this deployment.
 
 === "Describe Your Deployment"
 
     ✅ **Safe (Read-Only):**
 
     ```bash title="Get Detailed Deployment Info"
-    kubectl describe deployment nginx-deployment
+    kubectl describe deployment my-first-app
     ```
 
     **What you'll see:**
 
-    - **Selector:** How the Deployment finds its Pods (labels)
-    - **Replicas:** Desired vs. actual count
-    - **Pod Template:** The blueprint for Pods (container image, ports, env vars)
-    - **Events:** Actions Kubernetes took (scaled, created ReplicaSet, etc.)
+    - **Selector:** the labels the Deployment uses to find its Pods
+    - **Replicas:** desired, updated, available and unavailable counts
+    - **Pod Template:** the blueprint for every Pod (image, ports, resources)
+    - **Events:** what the Deployment did, such as `ScalingReplicaSet` when it grew or shrank a ReplicaSet
 
-    **Why it matters:** The events section shows you the deployment timeline. If something failed, you'll see error messages here.
+    **Why it matters:** the events are the Deployment's timeline. A rollout that's stuck shows up here first.
 
 === "Describe a Pod"
 
     ✅ **Safe (Read-Only):**
 
     ```bash title="Get Detailed Pod Info"
-    kubectl describe pod nginx-deployment-7c5ddbdf54-8kp2m
+    kubectl describe pod my-first-app-7c5ddbdf54-8kp2m
     ```
 
     **What you'll see:**
 
-    - **Node:** Which cluster node is running this Pod
-    - **Status:** Current state and why
-    - **IP:** The Pod's internal IP address
-    - **Containers:** What's running inside (image, ports, resource limits)
-    - **Events:** Pod lifecycle (scheduled, pulled image, started container)
+    - **Node:** which server in the cluster is running the Pod
+    - **Status:** the current phase and, if something is wrong, the reason
+    - **IP:** the Pod's own address inside the cluster
+    - **Containers:** image, ports, resource requests and limits, and each container's state and restart count
+    - **Events:** the Pod's lifecycle (scheduled, image pulled, container created and started)
 
-    **Why it matters:** If a Pod won't start, the events section tells you why—image pull failure, insufficient resources, crash loops, etc.
+    **Why it matters:** if a Pod won't start, the events say why: an image that can't be pulled, no node with room for its requests, or a container that keeps crashing.
 
 === "Describe a Service"
 
     ✅ **Safe (Read-Only):**
 
     ```bash title="Get Detailed Service Info"
-    kubectl describe service nginx-service
+    kubectl describe service my-first-app-svc
     ```
 
     **What you'll see:**
 
-    - **Selector:** How the Service finds Pods to route to (labels)
-    - **Type:** ClusterIP, NodePort, or LoadBalancer
-    - **Endpoints:** The actual Pod IPs the Service routes to
-    - **Events:** Any Service configuration changes
+    - **Selector:** the labels the Service looks for
+    - **Type:** `ClusterIP`, `NodePort` or `LoadBalancer`
+    - **Endpoints:** the addresses of the ready Pods it currently sends traffic to
+    - **Events:** any problems the cluster had setting the Service up
 
-    **Why it matters:** The endpoints list shows which Pods are receiving traffic. If it's empty, your Service selector doesn't match your Pod labels.
+    **Why it matters:** an empty endpoints list means no ready Pod matches the selector, which is the first thing to check when a Service doesn't answer.
 
 ## How They Work Together
 
-Here's what happens when you deploy an application:
+Every step below is done by a **controller**: a loop in the cluster's control plane (or, for the last steps, on each server) that compares what you asked for with what exists and acts on the difference. The six steps run in order the first time you apply the file:
 
 ??? info "Step 1: You create a Deployment"
-    ```yaml title="deployment.yaml" linenums="1"
+    ```yaml title="nginx-deployment.yaml (the parts that matter here)" linenums="1"
     apiVersion: apps/v1
     kind: Deployment
     metadata:
-      name: nginx-deployment
+      name: my-first-app
     spec:
       replicas: 3  # (1)!
       selector:
@@ -226,41 +221,39 @@ Here's what happens when you deploy an application:
     ```
 
     1. "I want 3 copies running"
-    2. "Find Pods with this label"
-    3. "Give created Pods this label"
+    2. "My Pods are the ones carrying this label"
+    3. "Give every Pod you create this label"
 
-    **What you're telling Kubernetes:** "I want 3 replicas of nginx running. Label them with `app: nginx` so other resources can find them."
+    `kubectl apply` sends this to the **API server**, the front door of the cluster, which stores it. Nothing has run yet; the cluster has only recorded what you want.
 
 ??? info "Step 2: The Deployment creates a ReplicaSet"
-    The Deployment says: "Create a ReplicaSet with this Pod template and maintain 3 replicas."
+    The Deployment controller sees a Deployment with no ReplicaSet for its current template, and creates one: same template, 3 replicas.
 
-    The ReplicaSet gets a name based on the Deployment name + a hash of the Pod template. If you update the Deployment (change the image, for example), a new ReplicaSet gets created.
-
-    **Why a hash?** The hash represents the Pod template version. Different templates = different hashes = different ReplicaSets. This is how Kubernetes manages rolling updates and rollbacks.
+    The ReplicaSet's name is the Deployment's name plus a hash of the Pod template. Change the template (a new image, for example) and the hash changes, so the Deployment creates a second ReplicaSet for the new version. Two versions side by side is what makes rolling updates and rollbacks possible.
 
 ??? info "Step 3: The ReplicaSet creates Pods"
-    The ReplicaSet says: "I need 3 Pods matching this template. Let me create them."
+    The ReplicaSet controller sees a ReplicaSet that wants 3 Pods and has none, and creates 3 Pod objects from the template.
 
-    It creates 3 Pods, each with a unique name (ReplicaSet name + random suffix). The Pods get the labels defined in the template.
-
-    **What you'll see:** `nginx-deployment-7c5ddbdf54-abc12` (Deployment name + ReplicaSet hash + unique Pod suffix)
+    Each Pod is named after the ReplicaSet plus a random suffix, for example `my-first-app-7c5ddbdf54-8kp2m`, and carries the template's labels. At this point the Pods exist only as records in the API server; none is running anywhere.
 
 ??? info "Step 4: Kubernetes schedules the Pods"
-    The Kubernetes scheduler picks which nodes (servers) should run each Pod. It considers resources available, node selectors, affinity rules, etc.
+    The **scheduler** picks a node (a server in the cluster) for each new Pod. It considers each node's free capacity against the Pod's resource requests, plus any placement rules, and writes its choice into the Pod.
 
-    **Behind the scenes:** The scheduler looks at CPU/memory requests, node capacity, and placement rules to decide "Pod 1 goes to node-a, Pod 2 goes to node-b, Pod 3 goes to node-c."
+    A Pod that no node can take stays `Pending`, and its events say why.
 
 ??? info "Step 5: Container runtime starts the containers"
-    On each node, the container runtime (Docker, containerd, CRI-O) pulls the image and starts the container(s).
+    On each chosen node, the **kubelet**, the agent that runs on every node, sees a Pod assigned to it. It asks the node's **container runtime** (usually containerd or CRI-O) to pull the image and start the container, then reports the Pod's status back to the API server.
 
-    **The actual work:** This is where `docker pull nginx:1.21` happens and your application container actually starts running.
+    Docker isn't involved, even if Docker built the image: Kubernetes removed its Docker integration in version 1.24. Any image built to the OCI standard (Open Container Initiative) runs the same way.
 
 ??? info "Step 6: The Service routes traffic (separate YAML you created)"
-    Remember when you created the Service with `kubectl apply -f nginx-service.yaml`? That Service watches for Pods with matching labels and adds their IPs to its endpoint list. Now traffic to the Service gets distributed across your Pods.
+    The Service from `nginx-service.yaml` is watched by another controller, which keeps a list of the addresses of every **ready** Pod matching its selector (stored in EndpointSlice objects). Traffic sent to the Service's address is spread across that list, and as Pods come and go, the list follows.
 
-    **Key insight:** The Service is NOT created by the Deployment. You created it separately—two YAMLs, two `kubectl apply` commands. The Service and Deployment are independent resources that connect only through labels (`app: nginx`).
+    **Key insight:** the Deployment never told the Service anything. The two are independent objects that meet only through the label `app: nginx`.
 
 ## What Happens When...
+
+The same controllers handle every later change. Four common ones:
 
 <div class="grid cards" markdown>
 
@@ -268,470 +261,369 @@ Here's what happens when you deploy an application:
 
     ---
 
-    **Why it matters:** You can increase or decrease capacity instantly.
+    **Why it matters:** capacity changes by editing one number.
 
     ⚠️ **Caution (Modifies Resources):**
 
-    Edit your `deployment.yaml` to change `replicas: 3` to `replicas: 5`, then apply:
+    Edit `nginx-deployment.yaml` to change `replicas: 3` to `replicas: 5`, then apply:
 
     ```bash title="Scale to 5 Replicas"
-    kubectl apply -f deployment.yaml
-    # deployment.apps/nginx-deployment configured
+    kubectl apply -f nginx-deployment.yaml
+    # deployment.apps/my-first-app configured
     ```
 
     **The flow:**
 
-    1. Deployment updates: `replicas: 5`
-    2. ReplicaSet sees it needs 5 Pods but only has 3
-    3. ReplicaSet creates 2 more Pods
-    4. Scheduler places them on nodes
-    5. Containers start
-    6. Service automatically adds new Pod IPs to endpoints
+    1. The Deployment's desired count becomes 5
+    2. The Deployment sets its current ReplicaSet to 5
+    3. The ReplicaSet sees 3 Pods and creates 2 more
+    4. The scheduler places them; the kubelets start them
+    5. Once each new Pod is ready, it's added to the Service's endpoints
 
-    **Result:** You go from 3 running Pods to 5, seamlessly.
+    **Result:** 5 Pods, with traffic reaching the new ones as soon as they're ready.
 
--   :material-delete: **A Pod crashes**
+-   :material-delete: **A container crashes**
 
     ---
 
     **The flow:**
 
-    1. Pod container exits unexpectedly (bug, out of memory, etc.)
-    2. ReplicaSet sees it now has 2 healthy Pods instead of 3
-    3. ReplicaSet creates a replacement Pod
-    4. Scheduler places it on a node
-    5. Container starts
-    6. Service removes the crashed Pod's IP and adds the new one
+    1. The container exits unexpectedly (a bug, or it ran out of memory)
+    2. The **kubelet** on that node restarts it **inside the same Pod**: same name, same IP, `RESTARTS` goes up by one
+    3. While it's down, the Pod isn't ready, so the Service stops sending it traffic
+    4. If it keeps crashing, the kubelet waits longer between attempts, and the status shows `CrashLoopBackOff`
 
-    **Result:** Your desired 3 replicas are maintained automatically. This is Kubernetes' self-healing.
+    The ReplicaSet doesn't get involved: its Pod still exists. The ReplicaSet replaces a Pod only when the Pod itself is gone, because it was deleted, evicted, or its node failed ([Pod lifecycle: container restarts](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-restarts)).
+
+    **Result:** two layers of self-healing. The kubelet restarts containers; the ReplicaSet replaces missing Pods.
 
 -   :material-update: **You update the image**
 
     ---
 
-    **Why it matters:** This is how you deploy new versions of your code.
+    **Why it matters:** this is how every new version of your code reaches the cluster.
 
     ⚠️ **Caution (Modifies Resources):**
 
-    ```yaml title="deployment.yaml — update image tag, then apply"
-    # Change the image tag in your YAML file:
-    #   image: nginx:1.21  →  image: nginx:1.22
-    # Then apply the change:
-    # kubectl apply -f deployment.yaml
+    Change `image: nginx:1.21` to `image: nginx:1.22` in `nginx-deployment.yaml`, then:
+
+    ```bash title="Apply the new image"
+    kubectl apply -f nginx-deployment.yaml
+    # deployment.apps/my-first-app configured
     ```
 
     **The flow:**
 
-    1. Deployment updates the Pod template (new image)
-    2. Deployment creates a NEW ReplicaSet (with updated template)
-    3. Deployment scales new ReplicaSet up, old ReplicaSet down (rolling update)
-    4. Old Pods terminate, new Pods start with new image
-    5. Service seamlessly routes to both old and new Pods during transition
+    1. The Pod template changed, so its hash changed
+    2. The Deployment creates a **new** ReplicaSet for the new template
+    3. It scales the new ReplicaSet up and the old one down, a few Pods at a time (a **rolling update**)
+    4. The Service sends traffic to whichever Pods are ready, old or new
 
-    **Result:** Zero-downtime update. The old ReplicaSet remains (scaled to 0) for easy rollback.
+    **Result:** some Pods keep serving throughout. Whether users actually see no errors depends on two things this Deployment doesn't have yet: a readiness probe, so a new Pod gets traffic only once it can handle it, and a clean shutdown in the old Pods. [Health Checks and Probes](../../essentials/probes.md) covers both. The old ReplicaSet stays behind at 0 Pods, ready for a rollback.
 
 -   :material-trash-can: **You delete the Deployment**
 
     ---
 
-    **Why it matters:** Clean up resources when they're no longer needed.
+    **Why it matters:** cleanup removes everything the Deployment created, but nothing it didn't.
 
     🚨 **DANGER (Destructive):**
 
-    ```bash title="Delete Everything"
-    kubectl delete deployment nginx-deployment
+    ```bash title="Delete the Deployment"
+    kubectl delete -f nginx-deployment.yaml
     ```
 
     **The flow:**
 
-    1. Deployment gets deleted
-    2. Deployment tells its ReplicaSet(s) to scale to 0
-    3. ReplicaSet deletes all Pods
-    4. ReplicaSet gets deleted
-    5. Service remains (it's independent) but has no endpoints
+    1. The Deployment is deleted
+    2. Its ReplicaSets name it as their owner, so the cluster's garbage collector deletes them next ([cascading deletion](https://kubernetes.io/docs/concepts/architecture/garbage-collection/#cascading-deletion))
+    3. The Pods name the ReplicaSets as their owner, so they go too, after a short grace period to shut down
+    4. The Service remains, with an empty endpoints list
 
-    **Result:** Everything created by the Deployment is cleaned up. Services are separate—you need to delete them explicitly.
+    **Result:** everything the Deployment created is gone. The Service came from its own file, so it's deleted with its own command.
 
 </div>
 
 ## Labels: The Glue
 
-Everything connects through **labels**. Labels are key-value pairs you attach to resources.
+Everything above connects through **labels**: key-value pairs attached to objects. [Your First Deployment](first_deploy.md#understanding-the-yaml) showed where `app: nginx` appears in the two files. Three details complete the picture.
 
-```yaml title="deployment.yaml — Pods get this label" linenums="1"
-spec:
-  template:
-    metadata:
-      labels:
-        app: nginx  # (1)!
+**The selector and the template must agree, and the cluster checks it.** A Deployment whose `selector` doesn't match its template's labels is rejected when you apply it. A Service is never checked against anything: a selector that matches no Pods is valid, and the Service just has no endpoints.
+
+**Kubernetes adds a label of its own.** Every Pod a Deployment creates also carries `pod-template-hash`, the same hash that's in the ReplicaSet's name:
+
+```bash title="See every label on the Pods"
+kubectl get pods --show-labels
+# NAME                            READY   STATUS    RESTARTS   AGE   LABELS
+# my-first-app-7c5ddbdf54-8kp2m   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
 ```
 
-1. Every Pod created by this Deployment gets the label `app: nginx`
+Each ReplicaSet's selector includes its own hash. During a rolling update, the old and new ReplicaSets therefore each count only their own Pods, while the Service, which selects only `app: nginx`, sends traffic to both.
 
-```yaml title="service.yaml — routes to Pods with this label"
-spec:
-  selector:
-    app: nginx  # (1)!
-```
-
-1. The Service routes traffic to any running Pod with `app: nginx`
-
-```yaml title="replicaset.yaml — manages Pods with this label"
-spec:
-  selector:
-    matchLabels:
-      app: nginx  # (1)!
-```
-
-1. The ReplicaSet maintains the exact count of Pods with `app: nginx`
-
-**Without matching labels, nothing connects.** If your Service selector doesn't match your Pod labels, traffic won't route. If your Deployment selector doesn't match your template labels, the ReplicaSet won't manage the Pods.
+**Selection is by label, never by ownership.** Which ReplicaSet owns a Pod is recorded separately, in the Pod's `metadata.ownerReferences`. A Service has no owner relationship at all. That's why it can select Pods from two different Deployments that share a label, which is the basis of canary releases, and also why an unrelated app that happens to use the same label would receive your traffic.
 
 !!! warning "Label Mismatches Are a Common Issue"
-    If your Service has no endpoints, check that the Service selector matches your Pod labels exactly. Use `kubectl describe service <name>` to see the selector and `kubectl get pods --show-labels` to see Pod labels.
-
-## Practice Exercises
-
-??? question "Exercise 1: Trace Your Deployment"
-
-    Deploy an application and trace the full resource hierarchy from Deployment to Pods.
-
-    **Goal:** Understand the relationship between all resources created.
-
-    **Steps:**
-
-    1. Deploy nginx using a Deployment
-    2. List all Deployments, ReplicaSets, and Pods
-    3. Identify which ReplicaSet belongs to your Deployment
-    4. Identify which Pods belong to your ReplicaSet
-
-    ??? tip "Solution"
-
-        Create and apply a Deployment:
-
-        ```yaml title="nginx-deployment.yaml"
-        apiVersion: apps/v1
-        kind: Deployment
-        metadata:
-          name: nginx-deployment
-        spec:
-          replicas: 3
-          selector:
-            matchLabels:
-              app: nginx
-          template:
-            metadata:
-              labels:
-                app: nginx
-            spec:
-              containers:
-              - name: nginx
-                image: nginx:1.21
-                ports:
-                - containerPort: 80
-        ```
-
-        ```bash title="Apply the Deployment"
-        kubectl apply -f nginx-deployment.yaml
-        ```
-
-        Now trace the hierarchy:
-
-        ```bash title="See the Full Chain"
-        # 1. See your Deployment
-        kubectl get deployments
-        # NAME               READY   UP-TO-DATE   AVAILABLE   AGE
-        # nginx-deployment   3/3     3            3           1m
-
-        # 2. See the ReplicaSet it created
-        kubectl get replicasets
-        # NAME                          DESIRED   CURRENT   READY   AGE
-        # nginx-deployment-7c5ddbdf54   3         3         3       1m
-        # Notice the name: deployment-name + hash
-
-        # 3. See the Pods the ReplicaSet created
-        kubectl get pods
-        # NAME                                READY   STATUS    RESTARTS   AGE
-        # nginx-deployment-7c5ddbdf54-abc12   1/1     Running   0          1m
-        # nginx-deployment-7c5ddbdf54-def34   1/1     Running   0          1m
-        # nginx-deployment-7c5ddbdf54-ghi56   1/1     Running   0          1m
-        # Notice: Each Pod name starts with the ReplicaSet name
-        ```
-
-        **What you learned:** The naming convention makes the hierarchy visible. Every resource name includes its parent's name.
-
-??? question "Exercise 2: Watch Self-Healing in Action"
-
-    Delete a Pod and watch Kubernetes automatically replace it.
-
-    **Goal:** See ReplicaSet's self-healing behavior.
-
-    **Hint:** Delete a Pod, then immediately run `kubectl get pods --watch`
-
-    ??? tip "Solution"
-
-        First, get your Pod names:
-
-        ```bash title="List Pods"
-        kubectl get pods
-        # NAME                                READY   STATUS    RESTARTS   AGE
-        # nginx-deployment-7c5ddbdf54-abc12   1/1     Running   0          5m
-        # nginx-deployment-7c5ddbdf54-def34   1/1     Running   0          5m
-        # nginx-deployment-7c5ddbdf54-ghi56   1/1     Running   0          5m
-        ```
-
-        Pick one Pod and delete it:
-
-        ```bash title="Delete One Pod"
-        kubectl delete pod nginx-deployment-7c5ddbdf54-abc12
-        ```
-
-        Watch what happens:
-
-        ```bash title="Watch Replacement Creation"
-        kubectl get pods --watch
-        # NAME                                READY   STATUS    RESTARTS   AGE
-        # nginx-deployment-7c5ddbdf54-abc12   1/1     Terminating   0      5m
-        # nginx-deployment-7c5ddbdf54-xyz99   0/1     Pending       0      0s
-        # nginx-deployment-7c5ddbdf54-xyz99   0/1     ContainerCreating   0   1s
-        # nginx-deployment-7c5ddbdf54-xyz99   1/1     Running             0   3s
-        ```
-
-        **What you see:**
-
-        1. The Pod you deleted enters `Terminating` state
-        2. A new Pod immediately gets created (`Pending`)
-        3. The new Pod starts (`ContainerCreating`)
-        4. The new Pod becomes `Running`
-        5. You still have 3 replicas total
-
-        **What you learned:** The ReplicaSet constantly monitors the desired vs. actual state. When a Pod disappears, it immediately creates a replacement.
-
-??? question "Exercise 3: Understand ReplicaSet Versioning"
-
-    Update your Deployment's image and observe how Kubernetes creates a new ReplicaSet while keeping the old one for rollback.
-
-    **Goal:** See how Deployments manage updates using multiple ReplicaSets.
-
-    **Hint:** Edit `nginx-deployment.yaml` to change the image tag from `nginx:1.21` to `nginx:1.22`, then run `kubectl apply -f nginx-deployment.yaml`.
-
-    ??? tip "Solution"
-
-        Check current ReplicaSets:
-
-        ```bash title="Before Update"
-        kubectl get replicasets
-        # NAME                          DESIRED   CURRENT   READY   AGE
-        # nginx-deployment-7c5ddbdf54   3         3         3       10m
-        ```
-
-        Update the image by editing `nginx-deployment.yaml` — change `nginx:1.21` to `nginx:1.22`, save, then apply:
-
-        ```bash title="Apply the Updated Image Tag"
-        kubectl apply -f nginx-deployment.yaml
-        # deployment.apps/nginx-deployment configured
-        ```
-
-        Watch the rollout:
-
-        ```bash title="Watch the Update"
-        kubectl rollout status deployment/nginx-deployment
-        # Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
-        # Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
-        # deployment "nginx-deployment" successfully rolled out
-        ```
-
-        Now check ReplicaSets again:
-
-        ```bash title="After Update"
-        kubectl get replicasets
-        # NAME                          DESIRED   CURRENT   READY   AGE
-        # nginx-deployment-7c5ddbdf54   0         0         0       15m
-        # nginx-deployment-556d429bd4   3         3         3       2m
-        ```
-
-        **What you see:**
-
-        - **Old ReplicaSet** (`7c5ddbdf54`): Scaled to 0, but still exists
-        - **New ReplicaSet** (`556d429bd4`): Running all 3 Pods with new image
-        - Different hashes = different Pod templates
-
-        **Why it matters:** The old ReplicaSet enables instant rollback. If the new version has a bug, Kubernetes can scale the old ReplicaSet back up and the new one back down.
-
-        Try rolling back:
-
-        ```bash title="Rollback to Previous Version"
-        kubectl rollout undo deployment/nginx-deployment
-        ```
-
-        Check ReplicaSets again—you'll see the old one scaled back up!
-
-        **What you learned:** Deployments manage multiple ReplicaSets (one per version). This is how rolling updates and rollbacks work.
-
-??? question "Exercise 4: Investigate Label Connections"
-
-    Create a Service and verify it finds your Pods using labels.
-
-    **Goal:** Understand how labels connect Services to Pods.
-
-    **Steps:**
-
-    1. Verify your Deployment's Pods have labels
-    2. Create a Service with a matching selector
-    3. Check that the Service found your Pods (endpoints)
-
-    ??? tip "Solution"
-
-        First, check your Pod labels (assuming you still have the nginx-deployment from Exercise 1):
-
-        ```bash title="Show Pod Labels"
-        kubectl get pods --show-labels
-        # NAME                                READY   STATUS    RESTARTS   AGE   LABELS
-        # nginx-deployment-7c5ddbdf54-abc12   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
-        # nginx-deployment-7c5ddbdf54-def34   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
-        # nginx-deployment-7c5ddbdf54-ghi56   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
-        ```
-
-        **Notice:** All Pods have `app=nginx` label.
-
-        Create a Service that selects `app=nginx`:
-
-        ```yaml title="nginx-service.yaml"
-        apiVersion: v1
-        kind: Service
-        metadata:
-          name: nginx-service
-        spec:
-          selector:
-            app: nginx  # This must match Pod labels!
-          ports:
-          - port: 80
-            targetPort: 80
-          type: ClusterIP
-        ```
-
-        ```bash title="Apply the Service"
-        kubectl apply -f nginx-service.yaml
-        ```
-
-        Now check if the Service found your Pods:
-
-        ```bash title="Describe the Service"
-        kubectl describe service nginx-service
-        # Name:              nginx-service
-        # Namespace:         default
-        # Labels:            <none>
-        # Annotations:       <none>
-        # Selector:          app=nginx
-        # Type:              ClusterIP
-        # IP Family Policy:  SingleStack
-        # IP Families:       IPv4
-        # IP:                10.96.145.22
-        # Port:              <unset>  80/TCP
-        # TargetPort:        80/TCP
-        # Endpoints:         10.244.1.5:80,10.244.1.6:80,10.244.1.7:80
-        # Session Affinity:  None
-        # Events:            <none>
-        ```
-
-        **What to notice:**
-
-        - **Selector:** `app=nginx` (matches your Pod labels)
-        - **Endpoints:** List of Pod IPs (should show 3 IPs)
-
-        If endpoints are empty, your selector doesn't match your Pod labels!
-
-        **What you learned:** Services find Pods using label selectors. The Service doesn't "know about" the Deployment—it just looks for any Pod with matching labels.
-
-## Quick Recap
-
-**The Resource Hierarchy:**
-
-| Resource | Job | You Interact With It? |
-|----------|-----|-----------------------|
-| **Deployment** | Maintains desired state (replicas, version) | ✅ Yes - for scaling, updates, rollbacks |
-| **ReplicaSet** | Ensures exact number of Pods exist | ⚠️ Rarely - Deployment manages it |
-| **Pod** | Runs your container(s) | ✅ Yes - for logs, debugging, troubleshooting |
-| **Service** | Routes traffic to Pods | ✅ Yes - for exposing applications |
-
-**Key Insights:**
-
-- When you deploy, Kubernetes creates a chain: Deployment → ReplicaSet → Pods
-- ReplicaSets provide self-healing (replace crashed Pods automatically)
-- Multiple ReplicaSets enable rolling updates and rollbacks
-- Services provide stable networking (Pod IPs change, Service IPs don't)
-- Labels connect everything—Services find Pods, Deployments manage Pods, all through labels
-- Use `kubectl describe` to investigate what actually happened
-
----
+    If your Service has no endpoints, compare its selector with the Pods' labels: `kubectl describe service <name>` shows the selector, and `kubectl get pods --show-labels` shows the labels. They must match exactly, key and value.
 
 ## You've Completed Day One
 
-Remember where you started? You had `kubectl` access to a cluster. Maybe you were intimidated by the command line. Maybe someone said "we're using Kubernetes now" and you weren't sure where to begin.
+Day One covered the path from an empty namespace to a running, reachable application: what Kubernetes is for, connecting with your own credentials, deploying from a file, the commands for inspecting and changing what you deployed, and, here, the objects behind it and how they behave when things change or fail.
 
-**Look at what you've accomplished:**
+That's enough to deploy and look after an application in a development namespace, and to describe a problem to a platform team in terms they'll recognize. A production service needs more than Day One covered, and each of these has its own Essentials article:
 
-You deployed your first application. You watched Kubernetes create Pods, maintain them, and scale them automatically. You exposed your application with a Service and verified traffic could reach it. You learned the essential `kubectl` commands—the ones you'll use every single day. And now you understand what actually happens behind the scenes: how Deployments manage ReplicaSets, how ReplicaSets maintain Pods, how Services route traffic using labels.
+- [Health Checks and Probes](../../essentials/probes.md), so traffic only reaches Pods that can handle it, and updates don't drop requests
+- [Resource Requests and Limits](../../essentials/resource_requests_limits.md), for setting the numbers in `resources:` from real usage
+- [ConfigMaps and Secrets](../../essentials/config_and_secrets.md), for configuration and credentials kept out of the image
+- [Deployments](../../essentials/deployments.md), for controlling rollout speed, and rolling back
 
-**You're not just running commands anymore—you understand the system.**
+## Practice Exercises
 
-You know that when a Pod crashes, the ReplicaSet notices and creates a replacement. You know that when you update an image, Kubernetes creates a new ReplicaSet and gradually shifts traffic. You know that labels are the glue connecting everything. This isn't magic anymore—it's architecture you can reason about.
+The exercises use the three-replica `my-first-app` from the top of this article.
 
-**This foundation is powerful.** With what you've learned in Day One, you can:
+??? question "Exercise 1: Trace Your Deployment"
 
-- Deploy applications to your dev cluster with confidence
-- Understand why Pods crash or Services fail to route traffic
-- Scale applications to handle load
-- Roll back when deployments go wrong
-- Communicate with your platform team using the right terminology
+    Trace the full hierarchy from the Deployment down to its Pods.
 
-The `kubectl` commands aren't scary anymore. The YAML makes sense. The cluster is a tool you can wield, not a black box you're afraid to touch.
+    **Goal:** see the ownership chain in the names.
 
-**Day One is complete. You're ready for production work.**
+    **Steps:**
 
-!!! tip "Note for Experienced Developers"
-    We intentionally skipped one topic: **resource requests and limits** (how much CPU/memory your Pods need). That's a topic for a later tier — for when you're deploying real applications and need to tune performance. Day One focused on getting things running—optimizing resource allocation comes after you understand the basics.
+    1. List the Deployments, ReplicaSets and Pods
+    2. Identify which ReplicaSet belongs to your Deployment
+    3. Identify which Pods belong to that ReplicaSet
+    4. Confirm one Pod's owner from the Pod itself
 
-The deeper dive into Kubernetes continues with the Essentials tier, where you'll master each primitive in detail—but honestly? With what you know right now, you can already ship code to Kubernetes. Many developers work productively for months with just Day One knowledge.
+    ??? tip "Solution"
 
-The difference between you when you started Day One and you right now is confidence. You've deployed. You've investigated. You've understood. That's what Day One was for.
+        ```bash title="See the Full Chain"
+        # 1. Your Deployment
+        kubectl get deployments
+        # NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+        # my-first-app   3/3     3            3           1m
+
+        # 2. The ReplicaSet it created: Deployment name + template hash
+        kubectl get replicasets
+        # NAME                      DESIRED   CURRENT   READY   AGE
+        # my-first-app-7c5ddbdf54   3         3         3       1m
+
+        # 3. The Pods the ReplicaSet created: ReplicaSet name + random suffix
+        kubectl get pods
+        # NAME                            READY   STATUS    RESTARTS   AGE
+        # my-first-app-7c5ddbdf54-8kp2m   1/1     Running   0          1m
+        # my-first-app-7c5ddbdf54-j9xvq   1/1     Running   0          1m
+        # my-first-app-7c5ddbdf54-wnr4k   1/1     Running   0          1m
+        ```
+
+        ```bash title="4. Ask a Pod who owns it"
+        kubectl get pod my-first-app-7c5ddbdf54-8kp2m -o jsonpath='{.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}{"\n"}'
+        # ReplicaSet/my-first-app-7c5ddbdf54
+        ```
+
+        **What you practiced:** the names make the hierarchy visible, but the names are a convention. The `ownerReferences` field is the actual record, and it's what cascading deletion follows.
+
+??? question "Exercise 2: Watch Self-Healing in Action"
+
+    Delete a Pod and watch the ReplicaSet replace it.
+
+    **Goal:** see the ReplicaSet's half of self-healing.
+
+    **Hint:** start `kubectl get pods --watch` in one terminal, then delete a Pod from another.
+
+    ??? tip "Solution"
+
+        In the first terminal:
+
+        ```bash title="Watch Pods"
+        kubectl get pods --watch
+        ```
+
+        In the second, delete one Pod:
+
+        ⚠️ **Caution (Deletes a Pod, which is replaced):**
+
+        ```bash title="Delete One Pod"
+        kubectl delete pod my-first-app-7c5ddbdf54-8kp2m
+        ```
+
+        The first terminal shows:
+
+        ```bash title="What the Watch Prints"
+        # NAME                            READY   STATUS              RESTARTS   AGE
+        # my-first-app-7c5ddbdf54-8kp2m   1/1     Terminating         0          5m
+        # my-first-app-7c5ddbdf54-x7d4q   0/1     Pending             0          0s
+        # my-first-app-7c5ddbdf54-x7d4q   0/1     ContainerCreating   0          1s
+        # my-first-app-7c5ddbdf54-x7d4q   1/1     Running             0          3s
+        ```
+
+        **What you see:**
+
+        1. The deleted Pod enters `Terminating`
+        2. The ReplicaSet immediately creates a replacement with a new name (`Pending`)
+        3. The scheduler places it and the kubelet starts it (`ContainerCreating`)
+        4. It becomes `Running`, and the count is back to 3
+
+        **What you practiced:** the ReplicaSet compares the Pods that exist with the number it wants, and makes up the difference. Deleting the Pod removed it entirely, which is the ReplicaSet's case; a container that crashes inside a Pod that still exists is the kubelet's, and only its restart count changes.
+
+??? question "Exercise 3: Understand ReplicaSet Versioning"
+
+    Update the image and watch the Deployment create a new ReplicaSet while keeping the old one.
+
+    **Goal:** see how one Deployment manages several ReplicaSets.
+
+    **Hint:** change `nginx:1.21` to `nginx:1.22` in `nginx-deployment.yaml`, then apply it.
+
+    ??? tip "Solution"
+
+        Check the ReplicaSets before the change:
+
+        ```bash title="Before Update"
+        kubectl get replicasets
+        # NAME                      DESIRED   CURRENT   READY   AGE
+        # my-first-app-7c5ddbdf54   3         3         3       10m
+        ```
+
+        Change the image in the file, then apply and watch:
+
+        ```bash title="Apply and Watch the Update"
+        kubectl apply -f nginx-deployment.yaml
+        # deployment.apps/my-first-app configured
+
+        kubectl rollout status deployment/my-first-app
+        # Waiting for deployment "my-first-app" rollout to finish: 1 out of 3 new replicas have been updated...
+        # Waiting for deployment "my-first-app" rollout to finish: 2 out of 3 new replicas have been updated...
+        # deployment "my-first-app" successfully rolled out
+        ```
+
+        Check the ReplicaSets again:
+
+        ```bash title="After Update"
+        kubectl get replicasets
+        # NAME                      DESIRED   CURRENT   READY   AGE
+        # my-first-app-7c5ddbdf54   0         0         0       15m
+        # my-first-app-556d429bd4   3         3         3       2m
+        ```
+
+        **What you see:**
+
+        - **Old ReplicaSet** (`7c5ddbdf54`): scaled to 0, but still there
+        - **New ReplicaSet** (`556d429bd4`): running all 3 Pods with the new image
+        - Different template, different hash, different ReplicaSet
+
+        Now roll back:
+
+        ```bash title="Rollback to Previous Version"
+        kubectl rollout undo deployment/my-first-app
+        kubectl get replicasets
+        # my-first-app-7c5ddbdf54 is back to 3; my-first-app-556d429bd4 is at 0
+        ```
+
+        The rollback is another rolling update, this time back to the old template, and the old ReplicaSet is reused for it. Your file still says `nginx:1.22`, so change it back to `nginx:1.21` before the next `apply`, or that `apply` will undo the rollback.
+
+        **What you practiced:** each version of the Pod template has its own ReplicaSet, and moving between versions in either direction means scaling one up and the other down.
+
+??? question "Exercise 4: Investigate Label Connections"
+
+    Confirm that the Service found your Pods, then break and repair the connection.
+
+    **Goal:** see that the label is the only link between a Service and its Pods.
+
+    **Steps:**
+
+    1. Show the Pods' labels
+    2. Check which Pods the Service found
+    3. Change the Service's selector to `app: nginx-typo`, apply it, and check again
+    4. Put the selector back
+
+    ??? tip "Solution"
+
+        ```bash title="1. Show Pod Labels"
+        kubectl get pods --show-labels
+        # NAME                            READY   STATUS    RESTARTS   AGE   LABELS
+        # my-first-app-7c5ddbdf54-8kp2m   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
+        # my-first-app-7c5ddbdf54-j9xvq   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
+        # my-first-app-7c5ddbdf54-wnr4k   1/1     Running   0          10m   app=nginx,pod-template-hash=7c5ddbdf54
+        ```
+
+        ```bash title="2. Check the Service"
+        kubectl describe service my-first-app-svc
+        # Name:              my-first-app-svc
+        # Namespace:         dev-yourteam
+        # Selector:          app=nginx
+        # Type:              ClusterIP
+        # IP:                10.96.123.45
+        # Port:              <unset>  80/TCP
+        # TargetPort:        80/TCP
+        # Endpoints:         10.244.1.5:80,10.244.1.6:80,10.244.2.7:80
+        # ...
+        ```
+
+        ⚠️ **Caution (Modifies the Service):** edit `nginx-service.yaml` so the selector reads `app: nginx-typo`, then:
+
+        ```bash title="3. Break the Selector"
+        kubectl apply -f nginx-service.yaml
+        # service/my-first-app-svc configured
+
+        kubectl describe service my-first-app-svc | grep Endpoints
+        # Endpoints:         <none>
+        ```
+
+        The apply succeeded: nothing checks that a Service's selector matches anything. Change the selector back to `app: nginx`, apply again, and the three endpoints return.
+
+        **What you practiced:** a Service doesn't know about Deployments. It looks for Pods carrying its selector's labels, and a typo there fails silently.
+
+## Quick Recap
+
+The four objects behind one deployment, and how often you'll deal with each directly:
+
+| Resource | Job | You Interact With It? |
+|----------|-----|-----------------------|
+| **Deployment** | Holds the desired state (template, replicas, rollout) | ✅ Yes - for scaling, updates, rollbacks |
+| **ReplicaSet** | Keeps the right number of Pods from one template | ⚠️ Rarely - the Deployment manages it |
+| **Pod** | Runs your container(s) | ✅ Yes - for logs, debugging, troubleshooting |
+| **Service** | Gives the Pods one stable address | ✅ Yes - for reaching your application |
+
+**Key Insights:**
+
+- One `apply` creates a chain: Deployment → ReplicaSet → Pods; the Service comes from its own file
+- Controllers do the work, each comparing what you asked for with what exists
+- Self-healing has two layers: the kubelet restarts crashed containers, and the ReplicaSet replaces missing Pods
+- Each template version gets its own ReplicaSet, which is how rolling updates and rollbacks work
+- Labels connect the pieces; ownership is recorded separately
+- `kubectl describe` shows what happened, in the events
 
 ## What's Next
 
-Congratulations! You've completed the Day One journey. You've gone from "What is Kubernetes?" to understanding the full resource hierarchy of a deployment.
+Essentials goes through each of these objects in depth, starting with the one everything else exists to run:
 
-When you're ready to move beyond the basics and master the individual building blocks of Kubernetes, continue to:
-
-- **[Essentials: Core Primitives](../../essentials/overview.md)** — Deep dive into Pods and Services. Start with **[Pods: The Atomic Unit](../../essentials/pods.md)**
-- **[Essential kubectl Commands](commands.md)** - Review the commands for investigating resources
-- **[Your First Deployment](first_deploy.md)** - Revisit the deployment process with your new understanding
-
-**Practice makes perfect:** Deploy your real application to solidify what you've learned. The best way to master Kubernetes is to use it with actual projects.
+- **[Pods](../../essentials/pods.md)** - What a Pod really is, multi-container Pods, and the Pod lifecycle
+- **[Essentials Overview](../../essentials/overview.md)** - The full Essentials tier and its reading order
+- **[Your First Helm Deployment](../helm/first_deploy.md)** - Day One's other path, for applications that arrive as a Helm chart
 
 ## Further Reading
 
 ### Official Documentation
 
 - [Kubernetes Concepts: Workloads](https://kubernetes.io/docs/concepts/workloads/) - Official overview of Pods, Controllers, and Workloads
-- [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) - Deep dive into Deployment controller
+- [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) - How the Deployment controller rolls out, scales and rolls back
 - [ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/) - Understanding ReplicaSets and when you'd use them directly
 - [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) - The atomic unit of Kubernetes
 - [Services, Load Balancing, and Networking](https://kubernetes.io/docs/concepts/services-networking/) - How networking works in Kubernetes
 
 ### Deep Dives
 
-- [Understanding Kubernetes Objects](https://kubernetes.io/docs/concepts/overview/working-with-objects/kubernetes-objects/) - How Kubernetes represents resources (spec, status, metadata)
+- [Objects In Kubernetes](https://kubernetes.io/docs/concepts/overview/working-with-objects/) - How Kubernetes represents resources (spec, status, metadata)
 - [Labels and Selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) - How resources find each other
+- [Garbage Collection](https://kubernetes.io/docs/concepts/architecture/garbage-collection/) - Owner references and cascading deletion
 - [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/) - Control plane and node components explained
 
 ### Related Learning
 
-- [Finite State Machines](https://cs.bradpenney.io/efficiency/finite_state_machines/) - The formal CS model behind the Kubernetes reconciliation loop — controllers as state machines watching for drift between desired and actual state
-- [What Is GitOps?](https://gitops.bradpenney.io/day_one/what_is_gitops/) - In production you rarely run `kubectl apply` by hand — a controller reconciles the cluster to match Git. The same desired-state model you just learned, automated end-to-end
+- [Finite State Machines](https://cs.bradpenney.io/efficiency/finite_state_machines/) - The formal model behind a controller: a loop that moves the actual state toward the desired one
+- [What Is GitOps?](https://gitops.bradpenney.io/day_one/what_is_gitops/) - The same desired-state idea one level up: a controller makes the cluster match a Git repository
 
 ### Related Articles
 
 - [What Is Kubernetes?](../what_is_kubernetes.md) - Review the fundamentals and the problem Kubernetes solves
 - [Your First Deployment](first_deploy.md) - Revisit the deployment process with your new understanding
 - [Essential kubectl Commands](commands.md) - Commands for investigating resource relationships
-- [Day One Overview](../overview.md) - See your complete Day One journey
+- [Day One Overview](../overview.md) - All Day One articles, kubectl and Helm paths

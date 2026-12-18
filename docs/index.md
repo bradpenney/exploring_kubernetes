@@ -9,13 +9,13 @@ description: A practical journey through Kubernetes for developers and platform 
 
 **From first deployment to production operations.**
 
-Your manager said "we're using Kubernetes now," or you saw it on a job description, or your team adopted it and you're expected to figure it out. This site takes you from "what even is this?" through deploying your first application to running production clusters — at whatever level you need.
+Kubernetes usually reaches a developer as the platform their code is about to be deployed to. This site starts at "what is this?", goes through deploying a first application, and continues into how clusters work and how they're run in production. Each tier builds on the one before, so start at the level that matches what you already know.
 
 ---
 
 ## 🏥 Day One: Getting Started
 
-**Everyone starts here.** Two articles set the foundation, then you choose the deployment path that matches how your team works:
+**Start here if Kubernetes is new to you.** Two articles set the foundation, then you choose the deployment path that matches how your team works:
 
 - [Day One Overview](day_one/overview.md) — your roadmap and what to expect
 - [What Is Kubernetes?](day_one/what_is_kubernetes.md) — the problem it solves and why companies adopt it
@@ -26,7 +26,7 @@ Your manager said "we're using Kubernetes now," or you saw it on a job descripti
 
     ---
 
-    You're learning the fundamentals, or your team deploys with raw YAML. Write Deployment and Service manifests, apply them with `kubectl`, and understand Pods and Services from first principles.
+    You're learning the fundamentals, or your team deploys plain YAML manifests. Write Deployment and Service manifests, apply them with `kubectl`, and understand Pods and Services from first principles.
 
     [:octicons-arrow-right-24: Start the kubectl path](day_one/kubectl/access.md)
 
@@ -34,20 +34,20 @@ Your manager said "we're using Kubernetes now," or you saw it on a job descripti
 
     ---
 
-    Your pipeline generates Helm charts, or you're installing vendor software (Prometheus, Grafana, nginx) from community charts. Deploy and customize with `values.yaml`, and see what Helm creates underneath.
+    Your pipeline deploys with Helm (a package manager whose packages, called charts, bundle Kubernetes manifests), or you're installing vendor software such as Prometheus or Grafana from its published chart. Deploy and customize with `values.yaml`, and see what Helm creates underneath.
 
     [:octicons-arrow-right-24: Start the Helm path](day_one/helm/access.md)
 
 </div>
 
 !!! tip "Both paths converge at Essentials"
-    Whether you start with raw `kubectl` or with Helm, you land in the same place: running Pods, stable Services, and the confidence to deploy and debug.
+    Whether you start with plain `kubectl` or with Helm, you end in the same place: running Pods, stable Services, and the skills to deploy and debug them.
 
 ---
 
 ## How It's Organized
 
-Three tiers past Day One, each with its own overview covering exactly what's inside.
+Three tiers follow Day One. Essentials and Efficiency each have an overview page describing exactly what's inside.
 
 <div class="grid cards two-col" markdown>
 
@@ -55,23 +55,25 @@ Three tiers past Day One, each with its own overview covering exactly what's ins
 
     ---
 
-    What every primitive *is* and why it's built this way — Cluster Architecture, Core Primitives (Pods, Services, ConfigMaps, Namespaces, Labels), Networking, Workloads, and Troubleshooting.
+    What each building block *is* and why it's built this way: Cluster Architecture, Core Primitives (Pods, Services, ConfigMaps, Namespaces, Labels), Networking, Workloads, and Troubleshooting.
 
 -   :material-lightning-bolt: **[Efficiency](efficiency/overview.md)**
 
     ---
 
-    The platform underneath: the CRI and container runtime, the scheduler, and putting a cluster app on the real internet with Gateway API, cert-manager, and external-dns.
+    The platform underneath: the Container Runtime Interface (CRI, how Kubernetes hands containers to the software that runs them), the scheduler, and putting a cluster app on the real internet with Gateway API (routing traffic in), cert-manager (certificates) and external-dns (DNS records).
 
--   :material-target: **Mastery** *(coming soon)*
+-   :material-target: **Mastery** *(in progress)*
 
     ---
 
-    Production Kubernetes — Storage & State, Scheduling & Security, and Production Operations, for platform engineers and SREs running clusters others depend on.
+    Production Kubernetes: Storage & State, Scheduling & Security, and Production Operations, for running clusters that other teams depend on.
 
 </div>
 
 ## Deep Dives
+
+A Deep Dive follows one topic from its first article to its last without leaving this site:
 
 <div class="grid cards" markdown>
 
@@ -79,7 +81,7 @@ Three tiers past Day One, each with its own overview covering exactly what's ins
 
     ---
 
-    Ordered article series that stay inside this site, start to finish — Core Primitives, Networking, Workloads, and Architecture.
+    Ordered reading series for Core Primitives, Networking, Workloads and Architecture. The list lives on bradpenney.io, and every step in these series is an article on this site.
 
 </div>
 
@@ -91,10 +93,10 @@ Three tiers past Day One, each with its own overview covering exactly what's ins
 
 This site is part of a family of progressive technical learning resources:
 
-- [Exploring Containers](https://containers.bradpenney.io) — what a container actually is before Kubernetes schedules it
-- [Exploring GitOps](https://gitops.bradpenney.io) — how production teams actually ship changes to a cluster
-- [Exploring Linux](https://linux.bradpenney.io) — the kernel primitives (namespaces, cgroups) a cluster runs on
-- [Exploring Networking](https://networking.bradpenney.io) — how Services and Ingress actually route traffic on the wire
+- [Exploring Containers](https://containers.bradpenney.io) — what a container is, before Kubernetes schedules it
+- [Exploring GitOps](https://gitops.bradpenney.io) — how changes reach a production cluster from Git
+- [Exploring Linux](https://linux.bradpenney.io) — the kernel features (namespaces, cgroups) every container runs on
+- [Exploring Networking](https://networking.bradpenney.io) — how traffic reaches Services and Ingress on the wire
 
 ## Subscribe by RSS
 

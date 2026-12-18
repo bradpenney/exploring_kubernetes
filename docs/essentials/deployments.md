@@ -1,7 +1,7 @@
 ---
 date: "2026-07-19 09:00"
 title: "Deployments: Scaling, Rolling Updates, and Self-Healing"
-description: "How Kubernetes Deployments manage ReplicaSets to scale, self-heal, and roll out zero-downtime updates — the resource you actually create in production."
+description: "How Kubernetes Deployments manage ReplicaSets to scale, self-heal, roll out updates and roll back, and what a GitOps controller changes about each."
 ---
 # Deployments: Scaling and Self-Healing
 
@@ -25,21 +25,21 @@ description: "How Kubernetes Deployments manage ReplicaSets to scale, self-heal,
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-If Pods are the building blocks of Kubernetes, **Deployments** are the architects. In production, you almost never create a Pod directly — you create a Deployment, and the Deployment creates the Pods for you.
+In production, almost nobody creates Pods directly. They create a **Deployment**, and the Deployment creates and replaces the Pods.
 
-That distinction matters beyond convenience. A Deployment is what makes your app survive a node dying at 3am without anyone getting paged, and what lets you ship a new image without a maintenance window. Every other team calling your Service is depending on that.
+That matters beyond convenience. A Deployment is what brings an application back after a node fails in the night, without anyone being paged, and what lets a new image ship without a maintenance window. Every team calling the application's Service depends on both.
 
 ---
 
 ## The Controller Loop: The Secret Sauce
 
-Kubernetes works on a desired-state model.
+Kubernetes works on a desired-state model:
 
 1. You say: *"I want 3 copies of my web app running."* (**desired state**)
 2. The Deployment controller looks at the cluster and sees 0 copies. (**current state**)
 3. The controller creates 3 Pods. (**action**)
 
-This loop runs forever. If a node dies and takes a Pod with it, the controller notices the count dropped to 2 and starts a replacement on a healthy node — no human involved. This is **self-healing**, and it's the whole reason naked Pods aren't a production pattern: nothing is watching them.
+The loop never stops. If a node dies and takes a Pod with it, the count drops to 2, and a replacement starts on a healthy node with no human involved. (Strictly, it's the Deployment's ReplicaSet that counts Pods; the next section explains the layering.) This is **self-healing**, and it's why naked Pods aren't a production pattern: nothing is watching them.
 
 <figure markdown>
 ![A loop run by the Deployment controller. Observe: 2 Pods are running. Compare: desired 3 is not current 2. Act: create 1 Pod. Watch again, with no human involved, and repeat forever. Desired state, replicas: 3, is authored in Git, published as an OCI artifact and applied by a GitOps controller such as Flux. When a node dies and takes a Pod with it, the next observation sees 2 and the loop puts the third back.](../images/essentials_deployments/controller_loop.svg){ width="900" }
@@ -47,21 +47,21 @@ This loop runs forever. If a node dies and takes a Pod with it, the controller n
 </figure>
 
 !!! warning "In practice: GitOps applies this, and manual changes don't stick"
-    Every example on this page uses `kubectl apply -f` directly, because that's the fastest way to *learn* what a Deployment does. In a real production setup, the applying is rarely a person typing that command — it's a controller like Flux reconciling on a loop, without anyone triggering it by hand. What Flux watches at runtime isn't Git directly, either: a live runtime dependency on GitHub (or any Git host) being reachable is an anti-pattern this site doesn't teach. Config gets *authored* in Git, then packaged and pushed to an OCI registry as an artifact — that artifact, not the Git repo, is what the cluster actually polls. Same controller loop shown above; the only thing that changes is who (or what) puts the manifest in front of the API server.
+    Every example on this page uses `kubectl apply -f` directly, because that's the fastest way to *learn* what a Deployment does. In production, the applying is done by a controller such as Flux, reconciling on a loop. The configuration is *authored* in Git, then packaged and pushed to an OCI (Open Container Initiative) registry as an artifact, and that artifact is what the cluster pulls, so the cluster doesn't depend on a Git host being reachable. It's the same controller loop shown above; only the thing putting the manifest in front of the API server changes.
 
     The consequence: if a resource is under Flux's control, editing it directly (`kubectl edit`, `kubectl scale`, `kubectl set image`, any of it) only lasts until the next reconcile. Flux compares live state back to the artifact on its own schedule and overwrites the drift, silently, whether or not the change was intentional. "It reverted my fix" is expected behavior here, not a bug.
 
-    For a genuine emergency where a manual change needs to survive — a live incident, a debugging session — suspend reconciliation on that resource first:
+    For an emergency where a manual change has to last (a live incident, a debugging session), suspend reconciliation first:
 
-    ```bash
+    ```bash title="Pause Flux for a manual change"
     flux suspend kustomization <name>
-    # make your manual change — it'll actually stick now
+    # make the manual change; it stays now
     flux resume kustomization <name>
-    # Flux immediately reconciles again, so land the real fix in Git/the
-    # artifact BEFORE resuming, or your manual change disappears anyway
+    # Flux reconciles immediately, so land the real fix in Git (and the
+    # artifact) BEFORE resuming, or the manual change disappears anyway
     ```
 
-    A suspended Kustomization stops drift-correcting in both directions — Flux won't fix it, but it also won't notice if something *else* changes underneath you. Treat suspension as a narrow, deliberately temporary window, and resume it the moment the incident's over. If this workflow is new to you, [Your Flux Workflow](https://gitops.bradpenney.io/day_one/your_flux_workflow/) on [Exploring GitOps](https://gitops.bradpenney.io) walks through it.
+    A suspended Kustomization stops correcting drift in both directions: Flux won't undo your change, and it won't notice anything *else* that changes underneath you either. Treat suspension as a narrow, deliberately temporary window, and resume it the moment the incident's over. If this workflow is new to you, [Your Flux Workflow](https://gitops.bradpenney.io/day_one/your_flux_workflow/) on [Exploring GitOps](https://gitops.bradpenney.io) walks through it.
 
 ---
 
@@ -73,17 +73,17 @@ A Deployment doesn't manage Pods directly: it manages a **ReplicaSet**, which ma
 - The **Deployment's** job is managing *which version* of those Pods should exist.
 
 <figure markdown>
-![A Deployment with image web:1.2 manages two ReplicaSets. The ReplicaSet for web:1.1 is scaled to 0 and kept for an instant rollback; its three Pod slots are empty. The ReplicaSet for web:1.2 is the current version and runs 3 Pods.](../images/essentials_deployments/versions.svg){ width="900" }
-<figcaption>A rollout makes a new ReplicaSet. The old one drops to zero but stays, which is why a rollback is instant.</figcaption>
+![A Deployment with image web:1.2 manages two ReplicaSets. The ReplicaSet for web:1.1 is scaled to 0 and kept so a rollback needs no rebuild; its three Pod slots are empty. The ReplicaSet for web:1.2 is the current version and runs 3 Pods.](../images/essentials_deployments/versions.svg){ width="900" }
+<figcaption>A rollout makes a new ReplicaSet. The old one drops to zero but stays, so a rollback needs no rebuild.</figcaption>
 </figure>
 
-**Why the extra layer?** When you update your app's version, the Deployment creates a *new* ReplicaSet for the new version while scaling the old one down. Two ReplicaSets existing side by side, briefly, is what makes rolling updates and instant rollbacks possible — see [ReplicaSets Under the Hood](replicasets.md) for exactly how that handoff works.
+**Why the extra layer?** When the Pod template changes (a new image, say), the Deployment creates a *new* ReplicaSet for the new version and scales the old one down. Two ReplicaSets side by side, briefly, is what makes rolling updates and quick rollbacks possible; [ReplicaSets Under the Hood](replicasets.md) covers the handoff in detail.
 
 ---
 
 ## Creating a Deployment
 
-The mechanics above apply to any Deployment; here's the smallest one worth actually running:
+The smallest Deployment worth running looks like this:
 
 ``` yaml title="nginx-deployment.yaml" linenums="1"
 apiVersion: apps/v1  # (1)!
@@ -109,14 +109,16 @@ spec:
         - containerPort: 80
 ```
 
-1. API group for workload controllers (Deployments, ReplicaSets, StatefulSets).
-2. Desired number of Pod replicas.
-3. Selector matches Pods carrying this label — same mechanism [Services](services.md) use, and the same [Labels and Selectors](labels_selectors.md) query layer underneath both.
-4. The Pod template: everything below `template` is what gets stamped out.
-5. Pod labels must match the selector above, or the ReplicaSet can't find what it created.
-6. Container image — this is what changes on a rolling update.
+1. The API group for workload controllers (Deployments, ReplicaSets, StatefulSets).
+2. The desired number of Pod replicas.
+3. Which Pods this Deployment owns: the same [label selectors](labels_selectors.md) [Services](services.md) use. It can't be changed after the Deployment is created.
+4. The Pod template: everything below `template` is stamped onto each Pod.
+5. The template's labels must match the selector above; the API server rejects a Deployment where they don't.
+6. The container image. Changing anything in the template, usually this, triggers a rolling update.
 
 `replicas`, `selector`, `template`, and the rolling-update controls further down are all fields on one real Go struct: [`DeploymentSpec`, apps/v1/types.go](https://github.com/kubernetes/api/blob/v0.36.2/apps/v1/types.go#L378-L421) in the Kubernetes API source.
+
+⚠️ **Caution (Modifies Resources):**
 
 ```bash title="Apply and verify"
 kubectl apply -f nginx-deployment.yaml
@@ -133,22 +135,26 @@ kubectl get pods
 # nginx-deployment-7c5ddbdf54-x7fnw   1/1     Running   0          15s
 ```
 
-A real production Deployment also declares `resources` (so the scheduler and the kernel know what to enforce) and probes (so Kubernetes knows when a Pod is actually ready for traffic) inside that same container block — both are their own articles: [Resource Requests and Limits](resource_requests_limits.md) and [Health Checks and Probes](probes.md).
+A production Deployment also sets `resources` (what the scheduler books and the kernel enforces) and probes (how Kubernetes knows a Pod is ready for traffic) in the same container block. Each has its own article: [Resource Requests and Limits](resource_requests_limits.md) and [Health Checks and Probes](probes.md).
 
 ---
 
 ## Rolling Updates: Zero Downtime
 
-When you move from `nginx:1.21` to `nginx:1.22`, you don't delete everything and start over. A Deployment performs a **rolling update**: create one new Pod, wait for it to pass its readiness check, retire one old Pod, and repeat until only the new version remains. Nobody watching your Service sees a gap.
+Moving from `nginx:1.21` to `nginx:1.22` doesn't mean deleting everything and starting over. A Deployment performs a **rolling update**: it starts some new Pods, waits for them to become ready, removes some old ones, and repeats until only the new version remains. How many at a time is set by `maxSurge` and `maxUnavailable`, [below](#controlling-rollout-speed).
 
-**The production path is declarative** — edit the manifest, re-apply. It's in Git, reviewable, and revertible:
+Whether callers see a gap depends on two things the Deployment can't supply itself. "Ready" only means something if the container has a **readiness probe**; without one, a Pod counts as ready the moment its container starts, before the application can answer, and traffic arrives too early. And the old Pods have to **shut down gracefully**: finish their in-flight requests when sent `SIGTERM` instead of dropping them. [Health Checks and Probes](probes.md) covers both.
+
+**The production path is declarative**: edit the manifest and apply it. The change is in Git, reviewable and revertible:
 
 ``` yaml title="nginx-deployment.yaml (updated)"
-spec:
-  containers:
-  - name: nginx
-    image: nginx:1.22  # changed from 1.21
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.22  # changed from 1.21
 ```
+
+⚠️ **Caution (Modifies Resources):**
 
 ```bash title="Apply the change and watch it roll out"
 kubectl apply -f nginx-deployment.yaml
@@ -160,17 +166,17 @@ kubectl rollout status deployment/nginx-deployment
 # deployment "nginx-deployment" successfully rolled out
 ```
 
-⚠️ **Caution (Modifies Resources) — dev-shortcut, not the production path:**
+⚠️ **Caution (Modifies Resources): a dev shortcut, not the production path:**
 
-```bash
+```bash title="Change the image imperatively"
 kubectl set image deployment/nginx-deployment nginx=nginx:1.22
 ```
 
-This does the same thing imperatively. Useful for a quick test against a dev cluster, but it changes nothing in Git. If someone re-applies the old manifest later, your change silently disappears. Treat it the way you'd treat editing a file directly on a server.
+This does the same thing imperatively. It's fine for a quick test on a scratch cluster, but it changes nothing in Git: the next apply of the manifest, or Flux's next reconcile, quietly puts the old image back. Treat it the way you'd treat editing a file directly on a server.
 
 ### Controlling Rollout Speed
 
-The default pace is a reasonable guess, not a law — two fields let you trade speed for safety in either direction:
+The default pace is a reasonable guess, not a rule. Two fields trade speed against capacity and availability:
 
 ``` yaml title="deployment-with-strategy.yaml" linenums="1"
 apiVersion: apps/v1
@@ -197,59 +203,83 @@ spec:
         image: myapp:v2
 ```
 
-1. `RollingUpdate` is the default; `Recreate` (kill everything, then start the new version) exists but reintroduces the downtime you're trying to avoid.
-2. Extra Pods allowed above `replicas` during the rollout.
-3. Pods allowed to be unavailable during the rollout.
+1. `RollingUpdate` is the default. `Recreate` stops every old Pod before starting new ones, which means downtime; it exists for applications that can't run two versions at once.
+2. How many Pods may exist above `replicas` during the rollout. A percentage rounds up.
+3. How many of the `replicas` may be unavailable during the rollout. A percentage rounds down.
 
-**Why a platform engineer tunes these:** `maxSurge` costs capacity: 2 extra Pods means 2 extra Pods' worth of CPU and memory the scheduler needs to find *right now*, on a cluster other teams are also scheduling onto. `maxUnavailable` costs availability: during the window, fewer replicas are serving traffic. Defaults (25%/25%) are a reasonable starting point; tighten `maxUnavailable` toward 0 for anything user-facing.
+**Why these get tuned:** `maxSurge` costs capacity: 2 extra Pods means 2 extra Pods' worth of CPU and memory the scheduler has to find *right now*, on a cluster other teams are scheduling onto too. `maxUnavailable` costs availability: during the rollout, fewer replicas serve traffic. The defaults (25% each) are a reasonable start; for anything user-facing, set `maxUnavailable: 0` so capacity never drops, as long as `maxSurge` stays above 0 (both can't be 0).
 
 ### Rollback: The Panic Button
 
-A Deployment keeps a history of prior ReplicaSets, so a bad rollout is one command away from undone:
+A Deployment keeps its previous ReplicaSets (10 by default, set by `revisionHistoryLimit`), so a bad rollout can be reversed without rebuilding anything:
 
-```bash title="Rollback Deployment"
-kubectl rollout history deployment/nginx-deployment
+✅ **Safe (Read-Only):** `rollout history`. ⚠️ **Caution (Modifies Resources):** `rollout undo`.
+
+```bash title="Roll back a Deployment"
+kubectl rollout history deployment/nginx-deployment  # (1)!
 # REVISION  CHANGE-CAUSE
 # 1         <none>
-# 2         <none>
-# 3         kubectl set image deployment/nginx-deployment nginx=nginx:1.22
+# 2         image updated to 1.22
 
-kubectl rollout undo deployment/nginx-deployment
+kubectl rollout undo deployment/nginx-deployment  # (2)!
 # deployment.apps/nginx-deployment rolled back
 
-kubectl rollout undo deployment/nginx-deployment --to-revision=1
+kubectl rollout undo deployment/nginx-deployment --to-revision=1  # (3)!
 ```
 
-Unlike routine updates, `rollout undo` **is** the normal production tool for this — you're not editing state, you're asking the controller to reuse a ReplicaSet it already has. There's no faster way back to known-good.
+1. `CHANGE-CAUSE` is copied from the Deployment's `kubernetes.io/change-cause` annotation, so setting that annotation in the manifest alongside each change gives the history meaning. (Old guides use `kubectl --record` for this; the flag is deprecated.)
+2. Puts the previous revision's Pod template back. It's a normal rolling update in reverse: the kept ReplicaSet scales up as the current one scales down, so it takes about as long as a rollout, minus any image build.
+3. Or go back to a specific revision.
+
+How a rollback fits depends on who applies the cluster's configuration. Applied by hand, `rollout undo` is the quick way back. Under Flux, it lasts only until the next reconcile, which re-applies the manifest with the bad image. The rollback that sticks is a `git revert` of the change, published as a new artifact. In an incident, `rollout undo` with the Kustomization suspended buys time while the revert goes through; the revert is still the fix.
 
 ---
 
 ## Scaling Deployments
 
-**Production path:** change `replicas` in the manifest, re-apply. Same declarative discipline as the image update above.
+Scaling is a change to `replicas`, and the production path is the same as for an image: change the number in the manifest and apply it.
 
-⚠️ **Dev-shortcut:**
+⚠️ **Caution (Modifies Resources): a dev shortcut:**
 
-```bash
+```bash title="Scale imperatively"
 kubectl scale deployment/nginx-deployment --replicas=5
 ```
 
-Fine for "I need more capacity for this load test right now." For anything that should persist past the next `kubectl apply`, put the number in the YAML.
+Fine for "more capacity for this load test, right now." It lasts until the next apply or reconcile, which resets `replicas` to the manifest's number.
 
-**Autoscaling:** Kubernetes can adjust replica count automatically based on CPU usage via a HorizontalPodAutoscaler:
+**Autoscaling:** a HorizontalPodAutoscaler (HPA) adjusts `replicas` automatically, here to keep average CPU use near 80% of what the Pods request:
 
-```bash title="Create a HorizontalPodAutoscaler"
-kubectl autoscale deployment nginx-deployment --min=2 --max=10 --cpu-percent=80
-# horizontalpodautoscaler.autoscaling/nginx-deployment autoscaled
+``` yaml title="nginx-hpa.yaml" linenums="1"
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nginx-deployment
+spec:
+  scaleTargetRef:  # (1)!
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nginx-deployment
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 80  # (2)!
 ```
 
-An HPA reads the CPU `resources.requests` you've set on the container — another reason [Resource Requests and Limits](resource_requests_limits.md) isn't optional once you're running real traffic. Autoscaling policy tuning beyond this is a platform-engineering-scale topic and out of scope here.
+1. The Deployment whose `replicas` this HPA controls.
+2. A percentage of the Pods' CPU **requests**, which is why an HPA can't work on containers without them ([Resource Requests and Limits](resource_requests_limits.md)). It also needs the cluster's metrics-server installed.
+
+Once an HPA owns `replicas`, **remove `replicas` from the Deployment's manifest**. Otherwise every apply, and every Flux reconcile, resets the count to the manifest's number and fights the autoscaler. (Removing it from a running Deployment drops it to the default of 1 at the next apply, so do it with the HPA already in place and expect a brief dip.)
 
 ---
 
 ## Working with Deployments
 
-Everything above was one command at a time, in context. Here's the same set gathered as a reference, grouped by how much damage each one can do:
+The commands from this article, gathered as a reference and grouped by how much each can affect:
 
 ``` bash title="Deployment Operations"
 # Read-only
@@ -262,14 +292,14 @@ kubectl rollout status deployment/nginx-deployment
 # ⚠️ Modifies resources
 kubectl rollout pause deployment/nginx-deployment
 kubectl rollout resume deployment/nginx-deployment
-kubectl rollout restart deployment/nginx-deployment   # recreate all Pods
+kubectl rollout restart deployment/nginx-deployment   # replace every Pod, as a rolling update
 
 # 🚨 Destructive
 kubectl delete deployment nginx-deployment
 ```
 
 !!! warning "Blast Radius: Deleting a Deployment"
-    Deleting a Deployment deletes its ReplicaSets and every Pod they own. If a Service was routing to those Pods, it now has zero healthy endpoints — anyone calling it gets connection failures, not a graceful error. Confirm you're deleting the right one before you run it.
+    Deleting a Deployment deletes its ReplicaSets and every Pod they own. A Service that routed to those Pods now has no endpoints, and callers get connection failures, not a graceful error. Check the name and your context before running it. On a cluster Flux manages, a Deployment deleted by hand comes back at the next reconcile; removing it for good means removing it from Git.
 
 ---
 
@@ -279,25 +309,35 @@ kubectl delete deployment nginx-deployment
     You have a Deployment managing 3 Pods. You manually delete one Pod with `kubectl delete pod <pod-name>`. What happens 5 seconds later?
 
     ??? tip "Solution"
-        **A new Pod is born.**
+        **A replacement Pod already exists**, with a new name.
 
-        The ReplicaSet controller notices current state (2 Pods) doesn't match desired state (3 Pods) and immediately creates a replacement. This is the same mechanism that recovers from a node failure — self-healing doesn't distinguish "you deleted it" from "hardware killed it."
+        The ReplicaSet controller sees 2 Pods where it wants 3 and creates one immediately, usually within a second. It's the same mechanism that recovers from a node failure: self-healing doesn't distinguish "someone deleted it" from "the hardware failed."
 
 ??? question "Exercise 2: Updating Images"
     You update the image from `nginx:1.21` to `nginx:1.22` on a Deployment with 10 replicas and apply it. Does Kubernetes kill all 10 Pods at once?
 
     ??? tip "Solution"
-        **No.** Default rolling-update settings are `maxUnavailable: 25%` and `maxSurge: 25%`: for 10 replicas, roughly 2-3 Pods down and up to 12-13 total Pods at any moment during the rollout. The service stays up throughout; you can tune both values if that pace doesn't suit a particular workload.
+        **No.** The defaults are `maxUnavailable: 25%` and `maxSurge: 25%`. For 10 replicas, 25% unavailable rounds down to 2 and 25% surge rounds up to 3, so at least 8 Pods stay available and there are never more than 13 in total. With readiness probes and graceful shutdown in place, the application stays up throughout.
 
 ??? question "Exercise 3: Rollback Scenario"
-    You deployed v2.0 and it's crashing in production. What's the fastest way back to the working v1.0?
+    v2.0 of `my-app` is crashing in production, and the cluster's configuration is applied by Flux. What's the fastest way back to the working v1.0, and what makes the rollback stick?
 
     ??? tip "Solution"
-        ```bash
-        kubectl rollout undo deployment/my-app
+        The fast lever is the kept ReplicaSet, but under Flux it has to be protected from the next reconcile:
+
+        ```bash title="Roll back now, fix in Git"
+        flux suspend kustomization my-app  # (1)!
+        kubectl rollout undo deployment/my-app  # (2)!
+        git revert <commit-that-shipped-v2>  # (3)!
+        flux resume kustomization my-app  # (4)!
         ```
 
-        This immediately starts rolling back to the previous revision using the ReplicaSet Kubernetes already kept around — no rebuild, no re-apply of old YAML, no waiting on CI.
+        1. Stop Flux re-applying v2.0 while you work.
+        2. Roll back to the previous ReplicaSet: no rebuild, no CI wait.
+        3. Revert the change in Git and let it publish as a new artifact.
+        4. Resume once the revert is published; Flux now applies v1.0, which matches what's running.
+
+        Without Flux, step 2 alone is the rollback, and the manifest still needs fixing before anyone applies it again.
 
 ---
 
@@ -308,13 +348,16 @@ kubectl delete deployment nginx-deployment
 | **Pod** | Atomic unit of execution |
 | **ReplicaSet** | Ensures the correct number of Pods exist |
 | **Deployment** | Manages versions, rollouts, and rollbacks |
-| **Rolling Update** | Zero-downtime replacement, old version → new |
-| **Rollback** | Instant recovery via a kept prior ReplicaSet |
+| **Rolling Update** | Gradual replacement, old version → new; no downtime only with readiness probes and graceful shutdown |
+| **Rollback** | `rollout undo` reuses a kept ReplicaSet; under GitOps, `git revert` is what makes it stick |
 | **Self-Healing** | Automatic Pod replacement on failure |
+| **HPA** | Owns `replicas` once in place; remove `replicas` from the manifest |
 
 ## What's Next?
 
-You understand how Deployments turn "3 replicas, please" into a self-repairing, updatable application. Two things every real Deployment also needs: **[Resource Requests and Limits](resource_requests_limits.md)** (so the scheduler and the node behave the way you expect under load) and **[Health Checks and Probes](probes.md)** (so Kubernetes actually knows when a Pod is ready for traffic). Then **[ReplicaSets Under the Hood](replicasets.md)** for exactly how the layer underneath this one works.
+A Deployment turns "3 replicas, please" into an application that repairs itself and updates without downtime, given two things it can't supply itself: [Resource Requests and Limits](resource_requests_limits.md), so the scheduler and the node behave predictably under load, and [Health Checks and Probes](probes.md), so Kubernetes knows when a Pod is ready.
+
+**Next:** [ReplicaSets Under the Hood](replicasets.md): the layer underneath, and how it decides which Pods are its own.
 
 ---
 
@@ -328,6 +371,7 @@ You understand how Deployments turn "3 replicas, please" into a self-repairing, 
 ### Deep Dives
 
 - [Performing a Rolling Update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/) - Tutorial walkthrough
+- [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) - How the HPA decides, including the advice on `replicas`
 
 ### Related Articles
 

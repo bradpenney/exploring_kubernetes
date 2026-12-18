@@ -121,7 +121,7 @@ def image_container_pod():
 
     return svg(w, h, "\n".join(parts),
                "On the left, the container image nginx:1.21: packaged layers stored in a registry, not running. An "
-               "arrow labelled pulled and started, done by the container runtime, leads to the right, where the "
+               "arrow labeled pulled and started, done by the container runtime, leads to the right, where the "
                "running container, a glowing amber block, sits inside a green Pod. The Pod is what Kubernetes "
                "schedules, restarts and gives an IP address; there is usually one container per Pod.")
 

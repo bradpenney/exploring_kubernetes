@@ -13,7 +13,7 @@
 5. release.svg (understanding.md): a release groups the resources it created;
    its revision history lives in sh.helm.release.v1.<name>.v<N> Secrets.
 6. layers.svg (understanding.md): the article's troubleshooting table, layer by
-   layer, with the command for each; template errors stop before the cluster.
+   layer, with the command for each; values-schema and template errors stop before the cluster.
 
 Usage:
     python3 illustrations/helm_day_one.py
@@ -275,8 +275,8 @@ def layers():
         parts.append(code(500, y - 8, cmd, col, 12, "start"))
     parts.append(f'<line x1="70" y1="{445}" x2="70" y2="105" stroke="{AMBER}" stroke-width="4" marker-end="url(#arrow)"/>')
     parts.append(text(56, 290, "trace upwards", 12, AMBER, weight="bold").replace("<text ", '<text transform="rotate(-90 56 290)" ', 1))
-    parts.append(f'<line x1="100" y1="262" x2="850" y2="262" stroke="{RED}" stroke-width="2" stroke-dasharray="8 6"/>')
-    parts.append(text(850, 282, "a template error stops here: nothing renders, nothing reaches the cluster",
+    parts.append(f'<line x1="100" y1="262" x2="872" y2="262" stroke="{RED}" stroke-width="2" stroke-dasharray="8 6"/>')
+    parts.append(text(872, 282, "a schema or template error stops here: nothing renders, nothing reaches the cluster",
                       11, RED, "end", italic=True))
     parts.append(text(w / 2, 490, "Start where you see the symptom, then go up one layer at a time.", 12, MUTED, italic=True))
     return svg(w, h, "\n".join(parts),
@@ -284,7 +284,7 @@ def layers():
                "helm show values. Applied values: what configuration was used? helm get values. Rendered YAML: what "
                "did Helm actually apply? helm get manifest. Running resources: are the Pods running? kubectl get "
                "pods and describe pod. An arrow says to trace upwards from the bottom. A dashed line between "
-               "applied values and rendered YAML marks where a template error stops: nothing renders, so nothing "
+               "applied values and rendered YAML marks where a values-schema or template error stops: nothing renders, so nothing "
                "reaches the cluster.")
 
 

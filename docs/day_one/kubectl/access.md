@@ -1,70 +1,61 @@
 ---
 date: "2026-02-08 15:51"
 title: Getting kubectl Access - Configuring Your Environment
-description: Install kubectl and configure Kubernetes cluster access using kubeconfig files. Complete setup guide for AWS, Azure, GCP, and on-premises clusters.
+description: Install kubectl, connect to your company's Kubernetes cluster with your own credentials, and verify access. Covers EKS, GKE, AKS, OIDC and on-prem.
 ---
 # Getting kubectl Access
 
 !!! tip "Part of Day One: Getting Started"
     This is the second article in [Day One: Getting Started](../overview.md). Make sure you've read [What Is Kubernetes?](../what_is_kubernetes.md) first.
 
-**Before starting, your platform team should have provided:**
+Connecting to a company cluster takes three things: the `kubectl` tool, a credential that proves who you are, and a small configuration file that ties the two to the right cluster. This article sets up all three, then checks that they work. Most of the information comes from your platform team (the people who run the cluster), so start by collecting it:
 
 !!! info "Kubernetes Onboarding Checklist"
-    Before you can connect, your platform team needs to give you:
-
     **Required:**
 
-    - **Cluster name** - Which Kubernetes cluster to connect to (e.g., `dev-cluster`, `eks-production`)
-    - **Your namespace** - Where you can deploy (e.g., `dev-yourteam`, `yourname-dev`)
-    - **Authentication method** - How to login (AWS CLI, Azure CLI, OIDC, etc.)
-    - **Connection instructions** - Commands to run or documentation link
+    - **Cluster name** - Which Kubernetes cluster to connect to (for example `dev-cluster`)
+    - **Your namespace** - The partition of the cluster where you can deploy (for example `dev-yourteam`)
+    - **Authentication method** - How you prove who you are: a cloud provider's command-line tool, a browser login through your company's identity provider, or a certificate
+    - **Connection instructions** - The commands to run, or a link to internal documentation
 
-    **Optional (depends on your company's setup):**
+    **Depends on your company's setup:**
 
-    - **Cluster region/location** - For cloud providers (e.g., `us-west-2`, `europe-west1`)
-    - **VPN requirements** - Do you need to be on VPN to access the cluster?
+    - **Cluster region** - For cloud providers (for example `us-west-2`, `europe-west1`)
+    - **VPN requirements** - Whether you must be on the company VPN (virtual private network) to reach the cluster
     - **Registry credentials** - For pulling images from private container registries
-    - **Kubeconfig file** - Some companies provide a ready-to-use config file
-    - **Resource limits** - What your namespace is allowed to use (CPU/memory quotas)
-    - **Support channel** - Slack channel or contact for help
+    - **Resource limits** - How much CPU and memory your namespace is allowed to use
+    - **Support channel** - Where to ask for help
 
-    **Missing something?** Ask your platform team:
+    **Missing something?** These four questions cover it:
 
-    - "What cluster should I connect to?"
-    - "What namespace am I assigned?"
+    - "Which cluster should I connect to?"
+    - "Which namespace am I assigned?"
     - "How do I authenticate to the cluster?"
-    - "Do I need VPN to access the cluster?"
+    - "Do I need to be on the VPN?"
 
-If your platform team sent you a Slack message like "install `kubectl` and run this command," you're ready to start!
-
-**Good news:** Modern Kubernetes authentication generates YOUR individual credentials automatically. No shared passwords, no precious files to protect. Your identity = your credentials = audit trail shows what YOU did.
-
-Let's get you connected.
+With modern setups, your credential is issued to you personally, usually by your company's existing login system. That matters for two reasons. The cluster's audit log (its record of who did what) names you, not a shared account. And when your company account is disabled, your cluster access goes with it. The credential still deserves care: the files `kubectl` stores can act as you, so treat them like a password.
 
 !!! info "What You'll Learn"
     By the end of this article, you'll be able to:
 
     - Install `kubectl` on your operating system (macOS, Linux, or Windows)
     - Understand which authentication method your company uses (cloud provider, OIDC, or certificates)
-    - Connect to your company's Kubernetes cluster with YOUR individual credentials
-    - Verify your access and check which namespace you're assigned
+    - Connect to your company's Kubernetes cluster with your own credentials
+    - Verify your access, your namespace and what you're permitted to do
     - Switch between multiple Kubernetes contexts (dev, staging, prod)
     - Troubleshoot common connection problems
 
 ## What You're Connecting To
 
-Your company has a Kubernetes cluster—a group of servers running Kubernetes. You're not managing the cluster; you're just deploying your applications to it.
+A Kubernetes cluster is a group of servers that Kubernetes runs as one system. Someone else operates it; you deploy your applications into it.
 
-**Think of it like:**
+**An analogy that holds up reasonably well:**
 
 - The cluster is a shared server
 - Your namespace is your home directory
-- `kubectl` is your SSH client
+- `kubectl` is your SSH (Secure Shell) client: the tool you connect with
 
-You have access to YOUR namespace, not the whole cluster.
-
-**Namespace isolation means you only see resources in YOUR namespace by design.** Other teams have their own namespaces isolated from yours. If `kubectl get pods` returns "No resources found," that's normal—you haven't deployed anything yet. Other teams' applications are running in their namespaces, invisible to you unless you explicitly switch namespaces with `-n other-namespace`. This isolation is a security and organizational feature, not a limitation.
+Two separate mechanisms shape what you see. **Namespaces** divide the cluster into named partitions, and `kubectl` works in one namespace at a time (your default, unless you name another with `-n`). **RBAC** (role-based access control, the cluster's permission system) decides what you're allowed to do in each one. On a typical company cluster, a developer's permissions cover their own namespace and little else. So when `kubectl get pods` answers "No resources found", that only means nothing is deployed in your namespace yet. Other teams' applications are running in theirs, and RBAC, not the namespace itself, is what keeps you out of them.
 
 <figure markdown>
 ![On the left, you run kubectl on your laptop; your kubeconfig file says which cluster to reach and who you are. The request passes an identity check, done by cloud IAM, Microsoft Entra ID, OIDC or a certificate. On the right, your company's cluster holds four namespaces: dev-yourteam is lit and holds your Pods, while team-payments, team-search and kube-system are dimmed, reachable only where role-based access control grants access.](../../images/kubectl_access/connecting.svg){ width="900" }
@@ -75,66 +66,75 @@ You have access to YOUR namespace, not the whole cluster.
 
 ## Installing kubectl
 
-`kubectl` (pronounced "kube-control" or "kube-cuttle") is the command-line tool for talking to Kubernetes.
+`kubectl` (pronounced "kube-control" or "kube-cuttle") is the command-line tool for talking to Kubernetes. Any recent release works, because `kubectl` is supported within one minor version of the cluster, older or newer ([version skew policy](https://kubernetes.io/releases/version-skew-policy/#kubectl)). A 1.38 `kubectl` talks to 1.37, 1.38 and 1.39 clusters. Pick the tab for your operating system; if you work inside WSL2 (the Windows Subsystem for Linux), use the Linux tab.
 
 === "macOS"
 
-    **Using Homebrew:**
+    **Using Homebrew** (the usual macOS package manager), which picks the right build for Apple Silicon or Intel and keeps `kubectl` updated:
+
     ```bash title="Install kubectl with Homebrew"
     brew install kubectl
     ```
 
     **Verify installation:**
+
     ```bash title="Verify kubectl installation"
     kubectl version --client
-    # Should show: Client Version: v1.28.x or similar
+    # Client Version: v1.38.0   (your number may be newer)
     ```
 
-    !!! tip "Apple Silicon (M1/M2/M3) Macs"
-        **Using Homebrew?** You're all set—Homebrew automatically installs the correct ARM64 version.
+    ??? tip "Installing without Homebrew"
+        Download the binary for your chip, then check it against the published checksum before running it. A checksum proves the file you received is the file the Kubernetes project published.
 
-        **Manual download?** Use the `darwin/arm64` binary instead of `darwin/amd64`:
-
-        ```bash title="Download kubectl for Apple Silicon"
-        curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/darwin/arm64/kubectl"
+        ```bash title="Download and verify kubectl (Apple Silicon)"
+        V="$(curl -L -s https://dl.k8s.io/release/stable.txt)"   # (1)!
+        curl -LO "https://dl.k8s.io/release/$V/bin/darwin/arm64/kubectl"
+        curl -LO "https://dl.k8s.io/release/$V/bin/darwin/arm64/kubectl.sha256"
+        echo "$(cat kubectl.sha256)  kubectl" | shasum -a 256 --check   # (2)!
         chmod +x kubectl
         sudo mv kubectl /usr/local/bin/
         ```
 
-        **Intel Mac?** Use `darwin/amd64` instead of `darwin/arm64` in the URL above.
+        1. `stable.txt` holds the current stable version number, so this always fetches the latest release.
+        2. Prints `kubectl: OK` when the file matches. If it prints `FAILED`, delete the file and download again; don't run it.
+
+        **Intel Mac?** Replace `darwin/arm64` with `darwin/amd64` in both URLs.
 
 === "Linux"
 
-    **Download and install:**
-    ```bash title="Download and install kubectl"
-    curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-    chmod +x kubectl
-    sudo mv kubectl /usr/local/bin/
+    Download the binary, then check it against the published checksum before installing it. A checksum proves the file you received is the file the Kubernetes project published.
+
+    ```bash title="Download, verify and install kubectl"
+    V="$(curl -L -s https://dl.k8s.io/release/stable.txt)"   # (1)!
+    curl -LO "https://dl.k8s.io/release/$V/bin/linux/amd64/kubectl"
+    curl -LO "https://dl.k8s.io/release/$V/bin/linux/amd64/kubectl.sha256"
+    echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check   # (2)!
+    sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl   # (3)!
     ```
+
+    1. `stable.txt` holds the current stable version number, so this always fetches the latest release. On an ARM machine, replace `amd64` with `arm64` in both URLs.
+    2. Prints `kubectl: OK` when the file matches. If it prints `FAILED`, delete the file and download again; don't install it.
+    3. `install` copies the file and sets its owner and permissions in one step.
 
     **Verify installation:**
+
     ```bash title="Verify kubectl installation"
     kubectl version --client
+    # Client Version: v1.38.0   (your number may be newer)
     ```
 
+    Prefer a package manager? The [official instructions](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management) cover the Kubernetes `apt` and `dnf` repositories, which keep `kubectl` updated with the rest of the system.
+
     ??? tip "Don't have sudo access? Install to your home directory"
-        If you don't have sudo privileges or prefer a user-space installation:
+        `sudo` runs a command with administrator rights. Without it, install into your own home directory instead. Download and verify the file as above, then:
 
         ```bash title="Install kubectl without sudo"
-        # Download kubectl
-        curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-
-        # Make it executable
-        chmod +x kubectl
-
-        # Create local bin directory if it doesn't exist
-        mkdir -p ~/.local/bin
-
-        # Move kubectl there
+        chmod +x kubectl            # make it executable
+        mkdir -p ~/.local/bin       # create a personal bin directory if needed
         mv kubectl ~/.local/bin/
         ```
 
-        **Add to PATH** (if not already):
+        **Add the directory to PATH** if it isn't there already. `PATH` is the list of directories your shell searches for commands:
 
         ```bash title="Add ~/.local/bin to PATH"
         # Add to your shell config (~/.bashrc, ~/.zshrc, etc.)
@@ -145,6 +145,7 @@ You have access to YOUR namespace, not the whole cluster.
         ```
 
         **Verify:**
+
         ```bash title="Verify kubectl installation"
         kubectl version --client
         ```
@@ -153,20 +154,23 @@ You have access to YOUR namespace, not the whole cluster.
 
     === "PowerShell (Recommended)"
 
-        Open PowerShell as Administrator and run:
+        Everything here installs into your own user folder, so a normal (non-Administrator) PowerShell window is enough:
 
-        ```powershell title="Download kubectl"
-        # Download a recent stable release (check https://kubernetes.io/releases/ for latest)
-        curl.exe -LO "https://dl.k8s.io/release/v1.31.0/bin/windows/amd64/kubectl.exe"  # (1)!
+        ```powershell title="Download and verify kubectl"
+        $v = curl.exe -sL https://dl.k8s.io/release/stable.txt   # (1)!
+        curl.exe -LO "https://dl.k8s.io/release/$v/bin/windows/amd64/kubectl.exe"
+        curl.exe -LO "https://dl.k8s.io/release/$v/bin/windows/amd64/kubectl.exe.sha256"
+        $(Get-FileHash -Algorithm SHA256 .\kubectl.exe).Hash -eq $(Get-Content .\kubectl.exe.sha256)   # (2)!
 
         # Move to a permanent location
         New-Item -Path "$env:USERPROFILE\bin" -ItemType Directory -Force
         Move-Item -Path "kubectl.exe" -Destination "$env:USERPROFILE\bin\kubectl.exe"
         ```
 
-        1. v1.31.0 is used as an example - `kubectl` versions are typically compatible across multiple Kubernetes versions. Your cluster's version doesn't need to match exactly. Check [Kubernetes releases](https://kubernetes.io/releases/) for the latest stable version.
+        1. `stable.txt` holds the current stable version number, so this fetches the latest release.
+        2. Prints `True` when the file matches the published checksum. If it prints `False`, delete the file and download again.
 
-        Add to your PATH (still in PowerShell as Administrator):
+        Add the folder to your user `PATH` (the list of folders Windows searches for commands):
 
         ```powershell title="Add kubectl to PATH"
         # Get current PATH
@@ -186,10 +190,10 @@ You have access to YOUR namespace, not the whole cluster.
 
         If you prefer clicking through:
 
-        1. Download a recent release:
+        1. Download the current release:
 
-            - **For latest version:** Check [Kubernetes releases](https://kubernetes.io/releases/) first, then download
-            - **Or use v1.31.0 (example):** [Download `kubectl.exe`](https://dl.k8s.io/release/v1.31.0/bin/windows/amd64/kubectl.exe)
+            - Find the current version number on [Kubernetes releases](https://kubernetes.io/releases/)
+            - Download `https://dl.k8s.io/release/<version>/bin/windows/amd64/kubectl.exe`, replacing `<version>` with that number (for example `v1.38.0`)
             - Save the file to your Downloads folder
 
         2. Create a directory for `kubectl`:
@@ -212,22 +216,24 @@ You have access to YOUR namespace, not the whole cluster.
     === "Package Managers"
 
         If you use Chocolatey:
+
         ```powershell title="Install with Chocolatey"
         choco install kubernetes-cli
         ```
 
         If you use winget (Windows 10+):
+
         ```powershell title="Install with winget"
         winget install -e --id Kubernetes.kubectl
         ```
 
     **Verify Installation:**
 
-    Open a **new** PowerShell window (not as Administrator needed) and run:
+    Open a **new** PowerShell window (a normal one, not Administrator) and run:
 
     ```powershell title="Verify kubectl works"
     kubectl version --client
-    # Should show: Client Version: v1.31.x
+    # Client Version: v1.38.0   (your number may be newer)
     ```
 
     !!! tip "Troubleshooting"
@@ -239,10 +245,7 @@ You have access to YOUR namespace, not the whole cluster.
 
 ### What If I Can't Install kubectl?
 
-!!! warning "Restricted Corporate Environment?"
-    **If you can't install kubectl** (restricted machine, lack of permissions, security policies), you have options:
-
-**Common Scenarios:**
+Company laptops are often locked down. When the steps above are blocked, one of these usually applies:
 
 <div class="grid cards" markdown>
 
@@ -250,12 +253,10 @@ You have access to YOUR namespace, not the whole cluster.
 
     ---
 
-    **Solution:** Install to your home directory (no permissions needed)
+    **Solution:** Install to your home directory, which needs no extra rights
 
     - **Linux/Mac:** Use the "Don't have sudo access?" section above
-    - **Windows:** Install to `$env:USERPROFILE\bin` (PowerShell method works without admin)
-
-    All installation methods shown above work without admin privileges.
+    - **Windows:** The PowerShell method already installs to `$env:USERPROFILE\bin` without Administrator rights
 
 -   :material-lock: **Corporate Security Blocks kubectl**
 
@@ -265,12 +266,11 @@ You have access to YOUR namespace, not the whole cluster.
 
     Your company may provide:
 
-    - Pre-approved kubectl installer package
-    - Company-managed software portal
-    - Already installed on developer VMs
-    - Web-based kubectl access (Kubernetes Dashboard, Lens, k9s)
+    - A pre-approved `kubectl` package
+    - A company-managed software portal
+    - Developer virtual machines with `kubectl` already installed
 
-    **Ask:** "How do I get kubectl installed on my machine?" or "Is there an approved kubectl installer?"
+    **Ask:** "Is there an approved way to install `kubectl`?"
 
 -   :material-cloud: **Using a Managed Development Environment**
 
@@ -280,43 +280,45 @@ You have access to YOUR namespace, not the whole cluster.
 
     If your company provides:
 
-    - Cloud-based IDEs (GitHub Codespaces, GitPod, AWS Cloud9)
-    - Jump boxes or bastion hosts
-    - Developer VMs
+    - Browser-based development environments (such as GitHub Codespaces)
+    - A jump host (a server you log in to first, which can reach the cluster)
+    - Developer virtual machines
 
-    **Check first:** Run `kubectl version --client` in your terminal—it might already be installed.
+    **Check first:** Run `kubectl version --client` in that environment's terminal; it may already be installed.
 
 -   :material-web: **Can't Install Anything**
 
     ---
 
-    **Solution:** Web-based alternatives exist
+    **Solution:** A graphical interface your company already runs
 
-    Ask your platform team if they provide:
+    Ask your platform team whether they provide one of these:
 
-    - **Kubernetes Dashboard** - Web UI for the cluster
-    - **Rancher** - Multi-cluster management with web UI
-    - **Lens** - Desktop Kubernetes IDE (might be pre-approved)
-    - **OpenShift Console** - Built-in web UI (if using OpenShift)
+    - **Headlamp** - A web interface for Kubernetes, maintained by the Kubernetes project (the older Kubernetes Dashboard project has been archived)
+    - **Rancher** - A multi-cluster management platform with a web interface
+    - **OpenShift Console** - Built into OpenShift clusters
+    - **Lens** - A desktop application, which may be on your company's approved-software list
 
-    These aren't as powerful as `kubectl`, but they let you explore and deploy.
+    These cover exploring and simple deploys. The rest of Day One uses `kubectl`, because every other tool is built on the same API it uses.
 
 </div>
 
-**Bottom line:** If you're blocked, your platform team can help. They want you to deploy—they'll have a solution.
+If none of these fit, your platform team has met the problem before; ask them.
 
 ---
 
 ## Using OpenShift? Use `oc` Instead
 
-!!! info "OpenShift Users: Read This First"
-    **If your company uses Red Hat OpenShift** (not vanilla Kubernetes), you'll use the `oc` command instead of `kubectl`.
+OpenShift clusters come with their own command-line tool. If your company doesn't use OpenShift, skip to [Getting Your Credentials](#getting-your-credentials).
 
-    **Good news:** The `oc` command is fully compatible with `kubectl`—all the commands you'll learn in this series work identically.
+!!! info "OpenShift Users: Read This First"
+    **If your company uses Red Hat OpenShift**, you'll usually use the `oc` command in place of `kubectl`.
+
+    `oc` includes the standard `kubectl` commands, so every command in this series works the same way with `oc` in front.
 
 **What's OpenShift?**
 
-OpenShift is Red Hat's Kubernetes distribution (like Ubuntu is a Linux distribution). It adds enterprise features on top of Kubernetes, but the core is still Kubernetes.
+OpenShift is Red Hat's Kubernetes distribution, in the way Ubuntu is a Linux distribution. It adds its own pieces on top, such as a web console, built-in image builds and stricter security defaults, but the core is standard Kubernetes.
 
 **Do I use `oc` or `kubectl`?**
 
@@ -324,7 +326,7 @@ Ask your platform team, or check their instructions:
 
 - If they mention **"OpenShift"** or **"oc login"** → use `oc`
 - If they mention **"EKS"** (AWS), **"GKE"** (Google), or **"AKS"** (Azure) → use `kubectl`
-- Not sure? Try `oc version` in your terminal—if it's installed, you're probably using OpenShift
+- Not sure? If your instructions included installing `oc`, or your login page says OpenShift, you're on OpenShift
 
 **Installing `oc`:**
 
@@ -342,7 +344,7 @@ Ask your platform team, or check their instructions:
     wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz
     tar -xzf openshift-client-linux.tar.gz
     sudo mv oc /usr/local/bin/
-    sudo mv kubectl /usr/local/bin/  # OpenShift includes kubectl too
+    sudo mv kubectl /usr/local/bin/  # the archive includes kubectl too
     ```
 
 === "Windows"
@@ -355,16 +357,13 @@ Ask your platform team, or check their instructions:
 
 **Using `oc` with this guide:**
 
-Throughout this series, whenever you see `kubectl`, just use `oc` instead:
+Throughout this series, wherever you see `kubectl`, you can type `oc`:
 
-- `kubectl get pods` → `oc get pods` (works identically)
-- `kubectl apply -f file.yaml` → `oc apply -f file.yaml` (works identically)
-- `kubectl describe pod my-pod` → `oc describe pod my-pod` (works identically)
+- `kubectl get pods` → `oc get pods`
+- `kubectl apply -f file.yaml` → `oc apply -f file.yaml`
+- `kubectl describe pod my-pod` → `oc describe pod my-pod`
 
-**Bonus:** `oc` has some OpenShift-specific commands (`oc new-app`, `oc new-project`) that `kubectl` doesn't have, but you don't need those for Day One.
-
-!!! tip "For the Rest of This Article"
-    We'll use `kubectl` in all examples, but if you're using OpenShift, mentally substitute `oc` every time you see it.
+`oc` also has OpenShift-specific commands (`oc new-app`, `oc new-project`) that `kubectl` doesn't, but Day One doesn't need them. The examples use `kubectl` throughout.
 
 ---
 
@@ -372,20 +371,20 @@ Throughout this series, whenever you see `kubectl`, just use `oc` instead:
 
 `kubectl` needs to know:
 
-1. Where the cluster is (API server address)
-2. Who you are (YOUR credentials, not shared)
-3. Which namespace to use
+1. Where the cluster is: the address of its API server, the single front door that every `kubectl` command talks to
+2. Who you are: your own credential, not a shared one
+3. Which namespace to use by default
 
-This information gets stored in a **kubeconfig file**:
+`kubectl` reads all three from a **kubeconfig file**:
 
 - **Linux/Mac:** `~/.kube/config`
 - **Windows:** `%USERPROFILE%\.kube\config` (or `$env:USERPROFILE\.kube\config` in PowerShell)
 
-But you don't create this file manually—your platform team's instructions will generate it with YOUR individual credentials.
+You rarely write this file by hand. The setup command your platform team gives you writes it, with your personal credential (or instructions for fetching one) inside.
 
 ### Which Method Does Your Company Use?
 
-**Check what your platform team told you:**
+What your platform team's instructions asked you to install tells you which method your company uses:
 
 <figure markdown>
 ![A decision fan. What your platform team's setup instructions handed you decides which tab below to read: a cloud CLI to install (aws, gcloud or az) leads to the Cloud Provider tab for EKS, GKE or AKS; a login page in your browser leads to the OIDC/SSO Login tab; certificate files ending .crt and .key lead to the Certificate-Based Auth tab; and just a kubeconfig file leads to the Shared Config File tab, marked red as an anti-pattern: ask for your own credentials.](../../images/kubectl_access/which_method.svg){ width="900" }
@@ -426,19 +425,19 @@ But you don't create this file manually—your platform team's instructions will
 
     - Instructions mention "AKS" or "Azure Kubernetes Service"
     - You were told to install Azure CLI (`az`)
-    - You have Azure Active Directory access
+    - You sign in with a Microsoft Entra ID account (formerly called Azure Active Directory)
 
     → Use the **Cloud Provider (AKS)** tab below
 
--   :material-login: **Company SSO (Okta, Azure AD, Google)**
+-   :material-login: **Company SSO (Okta, Entra ID, Google)**
 
     ---
 
-    **You know it's SSO if:**
+    **You know it's SSO (single sign-on, one company login for many systems) if:**
 
     - Instructions mention logging in through a browser
     - You were given a URL or portal to visit
-    - You log in with your company email/password + 2FA
+    - You log in with your company account and a second factor (2FA: a code or prompt on your phone)
 
     → Use the **OIDC/SSO Login** tab below
 
@@ -448,13 +447,13 @@ But you don't create this file manually—your platform team's instructions will
 
 ### How Your Company Authenticates
 
-Most enterprises use one of these methods:
+Company clusters authenticate in one of these ways. Read the tab that matches your instructions:
 
 === "Cloud Provider (Most Common)"
 
-    **Why it matters:** Your company's cloud identity (AWS IAM, Google Cloud, Azure AD) becomes your Kubernetes identity. No separate passwords, automatic credential refresh, and IT manages everything in one place. This is the most common approach for companies using managed Kubernetes services (EKS, GKE, AKS).
+    **Why it matters:** Your company's cloud identity becomes your Kubernetes identity. That's AWS IAM (Identity and Access Management) on AWS, a Google account on Google Cloud, and Microsoft Entra ID on Azure. There's no separate Kubernetes password, the credential refreshes itself, and access is managed in one place. It's the usual setup on the managed services (EKS, GKE, AKS).
 
-    **If your cluster runs on AWS, Google Cloud, or Azure**, your cloud identity generates Kubernetes credentials automatically.
+    **If your cluster runs on AWS, Google Cloud, or Azure**, the cloud's command-line tool fetches short-lived Kubernetes credentials for you.
 
     **AWS EKS:**
 
@@ -476,27 +475,24 @@ Most enterprises use one of these methods:
         done
         ```
 
-        **Most companies have a naming convention:**
-        - `dev-cluster`, `staging-cluster`, `prod-cluster`
-        - `teamname-dev`, `teamname-prod`
-        - `companyname-k8s-dev`
+        Cluster names usually follow a convention, such as `dev-cluster` or `teamname-dev`. Your onboarding documentation or internal wiki is the place to confirm it.
 
-        **Check your onboarding docs, Confluence, or internal wiki** for cluster details.
+    Sign in to AWS first, then write the cluster entry. Companies commonly sign people in through IAM Identity Center, which is what `aws sso login` talks to:
 
     ```bash title="Connect to your EKS cluster"
-    # Replace with your actual cluster name and region
-    aws eks update-kubeconfig --name my-cluster --region us-west-2
-
-    # This generates ~/.kube/config with YOUR AWS IAM identity
-    # Credentials auto-refresh using your `aws` CLI session
+    aws sso login                                  # (1)!
+    aws eks update-kubeconfig --name my-cluster --region us-west-2   # (2)!
     ```
+
+    1. Opens a browser for your company login. Your platform team's instructions may use a named profile (`aws sso login --profile dev`).
+    2. Replace `my-cluster` and `us-west-2` with your cluster's name and region.
 
     **What just happened?**
 
-    - `aws eks update-kubeconfig` called the EKS API to get cluster connection details
-    - It added/updated `~/.kube/config` with the cluster's API server address
-    - It configured authentication to use YOUR AWS IAM identity (via `aws` CLI)
-    - Every `kubectl` command now authenticates as YOU using your AWS credentials
+    - `aws eks update-kubeconfig` asked the EKS API for the cluster's connection details
+    - It added an entry for the cluster to `~/.kube/config`, alongside any you already have
+    - The entry tells `kubectl` to run `aws eks get-token` for each command, so every request carries a fresh token proving your AWS identity
+    - Your AWS identity also needs to be granted access inside the cluster. That's a one-time step for your platform team (EKS calls it an *access entry*), and without it you'll see `Unauthorized`
 
     **Google Cloud GKE:**
 
@@ -518,27 +514,26 @@ Most enterprises use one of these methods:
         gcloud config get-value project
         ```
 
-        **The output shows:** cluster name, location (zone or region), and status.
+        **The output shows:** cluster name, location (zone or region), and status. Your onboarding documentation should confirm the right project and cluster.
 
-        **Check your onboarding documentation** for the correct project and cluster names.
+    GKE needs one extra piece first: `gke-gcloud-auth-plugin`, the small program `kubectl` calls to get your Google token. Without it, every command fails with `executable gke-gcloud-auth-plugin not found` ([Google's instructions](https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl)):
 
     ```bash title="Connect to your GKE cluster"
-    # Replace with your actual cluster name and zone
-    gcloud container clusters get-credentials my-cluster --zone us-central1-a
-
-    # Or if using a regional cluster (multi-zone):
-    gcloud container clusters get-credentials my-cluster --region us-central1
-
-    # This generates ~/.kube/config with YOUR Google identity
-    # Credentials auto-refresh using your `gcloud` session
+    gcloud components install gke-gcloud-auth-plugin   # (1)!
+    gcloud auth login                                  # (2)!
+    gcloud container clusters get-credentials my-cluster --region us-central1   # (3)!
     ```
+
+    1. One-time install. If you installed the Google Cloud CLI through `apt` or `dnf`, install the package `google-cloud-cli-gke-gcloud-auth-plugin` instead.
+    2. Opens a browser for your Google login.
+    3. Replace the name and region with yours. For a zonal cluster (one that lives in a single zone), use `--zone us-central1-a` in place of `--region`.
 
     **What just happened?**
 
-    - `gcloud container clusters get-credentials` fetched cluster details from GKE API
-    - It updated `~/.kube/config` with the cluster's API server address
-    - It configured authentication to use YOUR Google Cloud identity (via `gcloud` CLI)
-    - Every `kubectl` command authenticates as YOU using your Google credentials
+    - `gcloud container clusters get-credentials` asked the GKE API for the cluster's connection details
+    - It added an entry for the cluster to `~/.kube/config`
+    - The entry tells `kubectl` to call `gke-gcloud-auth-plugin` for each command, which hands over a token for your Google identity
+    - Every `kubectl` request now carries that token, so the cluster sees you, not a shared account
 
     **Azure AKS:**
 
@@ -565,94 +560,73 @@ Most enterprises use one of these methods:
 
         **The output shows:** cluster name, resource group, location, and status.
 
-        **Resource groups typically named:**
-        - `rg-dev`, `rg-staging`, `rg-prod`
-        - `teamname-resources`, `projectname-k8s`
+        A resource group is Azure's folder for related resources; names like `rg-dev` are common. Your onboarding documentation should name the right one.
 
-        **Check your onboarding documentation** for cluster and resource group names.
+    Microsoft recommends signing in to AKS with Microsoft Entra ID. On a cluster set up that way (your instructions will say), `kubectl` needs `kubelogin`, a helper that fetches your Entra ID token ([Microsoft's instructions](https://learn.microsoft.com/en-us/azure/aks/kubelogin-authentication)):
 
     ```bash title="Connect to your AKS cluster"
-    # Replace with your actual cluster name and resource group
-    az aks get-credentials --name my-cluster --resource-group my-rg
-
-    # This generates ~/.kube/config with YOUR Azure AD identity
-    # Credentials auto-refresh using your `az` CLI session
+    az aks install-cli                                              # (1)!
+    az login                                                        # (2)!
+    az aks get-credentials --name my-cluster --resource-group my-rg # (3)!
+    kubelogin convert-kubeconfig -l azurecli                        # (4)!
     ```
+
+    1. One-time install of `kubectl` and `kubelogin` together. Skip it if both are already installed.
+    2. Opens a browser for your company login.
+    3. Replace the name and resource group with yours. Don't add `--admin` unless your platform team tells you to: it fetches an all-powerful credential instead of your own.
+    4. Tells `kubectl` to reuse your `az login` session for its tokens, so you don't sign in twice.
 
     **What just happened?**
 
-    - `az aks get-credentials` fetched cluster details from AKS API
-    - It updated `~/.kube/config` with the cluster's API server address
-    - It configured authentication to use YOUR Azure AD identity (via `az` CLI)
-    - Every `kubectl` command authenticates as YOU using your Azure credentials
+    - `az aks get-credentials` asked the AKS API for the cluster's connection details and added an entry to `~/.kube/config`
+    - `kubelogin convert-kubeconfig` set that entry to call `kubelogin` on each command, which turns your Azure CLI session into a token for the cluster
+    - Every `kubectl` request now carries your own Entra ID identity
 
     !!! success "Why this is better"
-        - **Your identity** = Audit logs show what YOU did, not "shared-user"
-        - **Auto-refresh** = No expired credentials
-        - **Revocation** = You leave the company? Your cloud access is revoked = `kubectl` access revoked
-        - **No shared secrets** = Nothing precious to protect
+        - **Your identity:** audit logs show what you did, not what "shared-user" did
+        - **Short-lived tokens:** a stolen token stops working within minutes to an hour or so, depending on the provider
+        - **Revocation:** when your cloud account is disabled, your `kubectl` access ends with it
+        - **Nothing long-lived to leak:** the kubeconfig holds a command to run, not a password
 
 === "OIDC/SSO Login"
 
-    **Why it matters:** Single sign-on means one password for everything—Kubernetes, email, internal tools. Your IT team adds/removes you from a group in Okta or Azure AD, and your Kubernetes access updates instantly. Browser-based login with 2FA is more secure than long-lived credentials.
+    **Why it matters:** Single sign-on means one company login for Kubernetes, email and internal tools. Access follows group membership in your identity provider (the system that holds company accounts, such as Okta or Entra ID): IT adds or removes you from a group, and the change reaches Kubernetes the next time your token is refreshed. A browser login with a second factor is also much harder to steal than a long-lived file.
 
-    **If your company uses Okta, Azure AD, or Google Workspace**, you authenticate through your SSO provider using a browser login.
+    **If your company uses Okta, Entra ID, or Google Workspace**, you authenticate through a browser login. The standard behind it is OIDC (OpenID Connect), which lets the cluster trust tokens issued by your company's identity provider.
 
     **Common tools your company might use:**
 
-    === "kubelogin (Azure AD)"
+    === "kubelogin (Entra ID)"
 
-        If your company uses **Azure Active Directory** for Kubernetes authentication:
+        On AKS with **Microsoft Entra ID**, the Cloud Provider tab's setup is the whole job: `az aks install-cli` installs `kubelogin`, and `kubelogin convert-kubeconfig -l azurecli` makes `kubectl` reuse your `az login` session.
 
-        **Install kubelogin:**
-        ```bash title="Install kubelogin for Azure AD authentication"
+        If you need `kubelogin` without the Azure CLI's installer:
+
+        ```bash title="Install Microsoft's kubelogin"
         # macOS
-        brew install Azure/kubelogin/kubelogin
-
-        # Linux
-        curl -LO https://github.com/Azure/kubelogin/releases/latest/download/kubelogin-linux-amd64.zip
-        unzip kubelogin-linux-amd64.zip && sudo mv bin/linux_amd64/kubelogin /usr/local/bin/
+        brew install Azure/kubelogin/kubelogin   # (1)!
 
         # Windows
-        choco install kubelogin
+        winget install --id=Microsoft.Azure.Kubelogin -e
         ```
 
-        **Your platform team will provide:**
-        - The kubeconfig file or command to generate it
-        - Instructions to convert it to use Azure AD auth
+        1. Type the full `Azure/kubelogin/kubelogin` name. A plain `brew install kubelogin` installs a *different* tool with the same name, the generic OIDC plugin in the next tab.
 
-        **Typical flow:**
-        ```bash title="Configure Azure AD authentication for kubectl"
-        # Get kubeconfig (platform team provides cluster name)
-        az aks get-credentials --name my-cluster --resource-group my-rg
-
-        # Convert to Azure AD login
-        kubelogin convert-kubeconfig -l azurecli
-
-        # Now when you run kubectl, it will open your browser for login
-        kubectl get pods
-        ```
-
-        **What happens:** First `kubectl` command opens browser → Azure AD login → token stored → future commands use the token until it expires (typically 1 hour).
+        **What happens:** with `-l azurecli`, no browser opens when you run `kubectl`. Each command asks the Azure CLI for a token from the session `az login` created, so you sign in again only when that session ends. Other login modes (`-l devicecode`, `-l interactive`) do prompt in the terminal or browser; your platform team's instructions will say which mode they expect.
 
     === "Teleport"
 
-        If your company uses **Teleport** for access management:
+        If your company uses **Teleport**, an access gateway that sits in front of the cluster, you log in with its client, `tsh`.
 
-        **Install Teleport client:**
-        ```bash title="Install Teleport"
-        # macOS
-        brew install teleport
-
-        # Linux - download from https://goteleport.com/download/
-        # Windows - download installer from https://goteleport.com/download/
-        ```
+        **Install `tsh`** from [Teleport's downloads page](https://goteleport.com/download/), choosing the version your platform team names (the client should match the server's major version). Teleport [recommends against the Homebrew package](https://goteleport.com/docs/installation/single-machine/macos/), which it doesn't maintain.
 
         **Your platform team will provide:**
-        - Teleport proxy URL (e.g., `teleport.company.com`)
-        - Cluster name to connect to
+
+        - The Teleport proxy address (for example `teleport.company.com`)
+        - The name of the cluster to connect to
 
         **Login flow:**
+
         ```bash title="Login to Kubernetes via Teleport"
         # Login to Teleport (opens browser for SSO)
         tsh login --proxy=teleport.company.com --user=your.email@company.com
@@ -667,7 +641,7 @@ Most enterprises use one of these methods:
         kubectl get pods
         ```
 
-        **What happens:** `tsh` generates short-lived certificates (typically 12 hours) and updates your kubeconfig automatically.
+        **What happens:** `tsh` fetches a short-lived certificate, valid for as long as your company's Teleport policy allows, and updates your kubeconfig to use it. When it expires, `tsh login` again.
 
     === "Generic OIDC (Okta, Google, etc.)"
 
@@ -675,27 +649,30 @@ Most enterprises use one of these methods:
 
         **Your platform team should provide:**
 
-        - Specific `kubectl` plugin or tool to install
-        - The issuer URL (identity provider)
-        - Client ID for the Kubernetes cluster
+        - The `kubectl` plugin or tool to install
+        - The issuer URL (the address of your identity provider)
+        - The client ID registered for the cluster
 
-        **Common pattern with `kubectl oidc-login` plugin:**
-        ```bash title="Setup generic OIDC authentication"
-        # Install plugin (example for macOS)
-        brew install int128/kubelogin/kubelogin
+        **The common pattern, with the `kubectl oidc-login` plugin:**
 
-        # Platform team provides kubeconfig or setup command
+        ```bash title="Set up generic OIDC authentication"
+        brew install kubelogin   # (1)!
+
         kubectl oidc-login setup \
           --oidc-issuer-url=https://accounts.company.com \
-          --oidc-client-id=kubernetes-cluster-id
+          --oidc-client-id=kubernetes-cluster-id   # (2)!
 
-        # First kubectl command opens browser
-        kubectl get pods
+        kubectl get pods   # (3)!
         ```
+
+        1. This `kubelogin` is the generic OIDC plugin from [int128/kubelogin](https://github.com/int128/kubelogin), not Microsoft's. Without Homebrew, `kubectl krew install oidc-login` installs the same plugin through `krew`, the `kubectl` plugin manager.
+        2. Your platform team supplies both values. The setup command checks the login works and prints the kubeconfig entry to add.
+        3. The first command opens a browser for the company login; later commands reuse the cached token.
 
         **Company-specific tools:**
 
         Some companies build internal tools. Your instructions might look like:
+
         ```bash title="Company-specific authentication tool"
         # Company-specific login command (example)
         company-k8s-login dev
@@ -706,47 +683,49 @@ Most enterprises use one of these methods:
 
     **General OIDC Flow:**
 
-    1. Run the command or first `kubectl` command
-    2. Browser opens automatically
-    3. Log in with company email + password + 2FA
+    1. Run the login command, or your first `kubectl` command
+    2. A browser opens automatically
+    3. Log in with your company account and second factor
     4. Browser shows "Success! You can close this window"
-    5. Token stored in `~/.kube/cache/` or similar
-    6. Token valid for hours/days (depends on company policy)
-    7. When expired, you'll be prompted to login again
+    5. The token is cached (for the `oidc-login` plugin, in `~/.kube/cache/oidc-login/`)
+    6. The token is valid for a period your company sets, usually hours
+    7. When it expires, you're prompted to log in again
 
     **What just happened?**
 
-    - Your identity provider (Okta, Azure AD, Google) verified who you are
-    - It issued a time-limited token proving your identity
-    - Kubernetes cluster trusts tokens from your company's identity provider
-    - Every `kubectl` command includes this token - audit logs show YOUR username
+    - Your identity provider (Okta, Entra ID, Google) verified who you are
+    - It issued a time-limited token stating your identity and group memberships
+    - The cluster is configured to trust tokens from that provider
+    - Every `kubectl` command carries the token, so audit logs show your own username
 
     !!! success "Why this is better"
-        - **Your identity** = Audit trail shows your actual user account
-        - **Centralized access control** = IT manages permissions in one place (add/remove from Okta group → instant K8s access change)
-        - **Token expiration** = Automatic security boundary (lost laptop = tokens expire)
-        - **Single sign-on** = Same login for Kubernetes, AWS, internal tools
+        - **Your identity:** the audit trail shows your actual user account
+        - **Central access control:** permissions follow group membership in one place, and changes apply when the token refreshes
+        - **Token expiry:** a lost laptop's cached tokens stop working on their own
+        - **Single sign-on:** the same login for Kubernetes and your other company tools
 
 === "Certificate-Based Auth"
 
-    **Why it matters:** Certificates work offline (no external identity provider needed) and are cryptographically secure. Common in self-hosted clusters, air-gapped environments, and industries with strict compliance requirements. You own the private key—maximum control, maximum responsibility.
+    **Why it matters:** A client certificate needs no external identity provider, so it works on clusters that can't reach one, including air-gapped clusters (networks with no connection to the internet). The trade-off is that you hold a private key, and the cluster can't cancel a certificate once it's issued.
 
-    **Less common in 2026**, but some companies issue individual X.509 client certificates for Kubernetes authentication.
+    Some companies, mostly with self-hosted clusters, issue each person an X.509 client certificate (the same certificate standard websites use for HTTPS).
 
     **When you'd see this:**
 
     - Self-hosted Kubernetes clusters (not managed cloud services)
-    - Companies with strict security requirements (defense, finance, healthcare)
     - Environments where OIDC integration isn't available
-    - OpenShift clusters (uses certificates internally)
+    - Clusters set up with `kubeadm`, the standard installer, before a central login was added
 
     **How certificates work:**
 
-    - Your company's Kubernetes cluster has a Certificate Authority (CA)
-    - Platform team generates a certificate + private key signed by that CA
-    - Certificate contains YOUR username (in the Common Name field)
-    - Kubernetes cluster trusts certificates signed by its CA
-    - **Certificates expire** (typically 30-90 days) for security
+    - The cluster has a Certificate Authority (CA): a key it uses to sign certificates it will trust
+    - Your platform team (or you, in the CSR tab) produces a certificate and private key, signed by that CA
+    - The certificate's Common Name (CN) field holds your username, and its Organization (O) fields become your groups
+    - The cluster accepts any unexpired certificate signed by its CA
+    - **Certificates expire** on a date your company chooses. `kubeadm`'s default for the certificates it issues is one year
+
+    !!! danger "A certificate can't be revoked"
+        Kubernetes [does not support certificate revocation](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#x509-client-certificates). If your private key leaks, whoever holds it can act as you until the certificate expires, and the only fast fix is for the platform team to remove the permissions granted to the certificate's username and groups. That is why the key needs the care described below, and why short certificate lifetimes matter.
 
     **Common workflows:**
 
@@ -759,12 +738,12 @@ Most enterprises use one of these methods:
         company-k8s-cert-generator --user yourname@company.com --cluster dev
 
         # This generates:
-        # - yourname.crt (certificate - can be shared)
-        # - yourname.key (private key - NEVER share)
-        # - Updates ~/.kube/config automatically
+        # - yourname.crt (certificate: public, safe to share)
+        # - yourname.key (private key: never share)
+        # - an updated ~/.kube/config
         ```
 
-        **This is the easiest option** - everything is automated for you.
+        **This is the easiest option**: the tool handles every step.
 
     === "Self-Service Portal"
 
@@ -789,59 +768,59 @@ Most enterprises use one of these methods:
         kubectl config set-context my-cluster \
           --cluster=my-cluster \
           --user=yourname \
-          --namespace=default
+          --namespace=dev-yourteam   # (2)!
 
         kubectl config use-context my-cluster
         ```
 
-        1. `--embed-certs=true` encodes the certificate into the kubeconfig file instead of referencing the file path. Useful if you move the kubeconfig to another machine.
+        1. `--embed-certs=true` copies the certificate and key into the kubeconfig file instead of pointing at their paths. The kubeconfig then holds your private key, so it needs the same protection the key does.
+        2. Use the namespace your platform team assigned. Leaving it as `default` sends your work into the cluster's catch-all namespace.
 
     === "CSR Workflow (Advanced)"
 
-        **Certificate Signing Request (CSR)** - Advanced setup where YOU generate the private key:
+        With a **Certificate Signing Request (CSR)**, you generate the private key yourself, so it never leaves your machine. That makes it the most secure of the three workflows. You send only the request, which contains your public key and your name:
 
-        ```bash title="Generate certificate with CSR (advanced)"
-        # Generate your private key (keep this SECRET)
-        openssl genrsa -out yourname.key 2048
+        ```bash title="Generate a key and certificate signing request"
+        openssl genrsa -out yourname.key 2048   # (1)!
+        chmod 600 yourname.key
 
-        # Generate a Certificate Signing Request
         openssl req -new -key yourname.key -out yourname.csr \
-          -subj "/CN=yourname@company.com/O=dev-team"
-
-        # Submit CSR to platform team (via portal or email)
-        # They sign it and return yourname.crt
-
-        # Configure kubectl (same as Option 2)
+          -subj "/CN=yourname@company.com/O=dev-team"   # (2)!
         ```
 
-    **What just happened?** (applies to all options)
+        1. Creates your private key. It stays on this machine.
+        2. `CN` becomes your Kubernetes username and `O` becomes a group, so use exactly the values your platform team gives you.
 
-    - You now have a cryptographic identity tied to YOUR username
-    - Every `kubectl` command uses your certificate to prove who you are
-    - Kubernetes audit logs show your certificate's Common Name (your username)
-    - When certificate expires, you'll get "Unauthorized" errors and need to request a new one
+        Send `yourname.csr` to your platform team through whatever channel they name. They sign it and return `yourname.crt`. Then configure `kubectl` with the commands in the Self-Service Portal tab.
+
+    **What just happened?** (applies to all three workflows)
+
+    - You now hold a certificate tied to your username, plus the private key that proves it's yours
+    - Every `kubectl` command uses them to prove who you are
+    - Kubernetes audit logs show the certificate's Common Name (your username)
+    - When the certificate expires, commands fail and you need a new one
 
     **Certificate renewal:**
 
     Certificates expire by design. When yours expires:
 
-    1. You'll see errors like: `Unable to connect to the server: x509: certificate has expired`
+    1. You'll see an error like `error: You must be logged in to the server (Unauthorized)`
     2. Request a new certificate using the same process
     3. Update your kubeconfig with the new certificate
-    4. Set a calendar reminder 1 week before expiration
+    4. Set a calendar reminder a week before the next expiry date. `openssl x509 -enddate -noout -in yourname.crt` prints it
 
     !!! warning "Protect Your Private Key"
-        - `yourname.key` is like a password - NEVER share it
-        - Don't commit it to git
-        - Don't email it or post it in Slack
-        - Store it securely with permissions: `chmod 600 yourname.key`
-        - If compromised, report to your platform team immediately
+        - `yourname.key` works like a password: never share it
+        - Keep it out of project directories, where it can end up in a Git commit
+        - Don't email it or paste it into chat
+        - Restrict it to your own user: `chmod 600 yourname.key`
+        - If it leaks, tell your platform team at once. Because the certificate can't be revoked, they need to remove its permissions straight away
 
 === "⚠️ Shared Config File (Anti-Pattern)"
 
-    **Why this matters (and why it's problematic):** Shared credentials mean everyone appears as the same user in audit logs—no accountability. If one person leaves or is compromised, everyone's credentials must be regenerated. This was common in 2015, but modern alternatives (cloud IAM, OIDC) are vastly superior.
+    **Why it's a problem:** With a shared credential, everyone appears as the same user in the audit log, so nobody can tell who did what. And when one person leaves, or one laptop is compromised, the credential has to be replaced for everyone. Cloud IAM and OIDC remove both problems.
 
-    **If your platform team sent you a kubeconfig file to copy**, this is an older, less secure approach. It works, but understand the risks:
+    **If your platform team sent you a kubeconfig file to copy**, it works, but understand what you're holding:
 
     ```bash title="Copy shared kubeconfig file (anti-pattern)"
     # Create kubectl config directory
@@ -850,133 +829,111 @@ Most enterprises use one of these methods:
     # Copy the file you received
     cp /path/to/received-config ~/.kube/config
 
-    # Secure it (important!)
+    # Make it readable by your user only
     chmod 600 ~/.kube/config
     ```
 
-    !!! danger "Why this is problematic"
-        - **Shared identity** = Everyone appears as the same user in audit logs
-        - **No accountability** = Can't tell who did what
-        - **Revocation nightmare** = One person leaves? Regenerate and redistribute to everyone
-        - **Credential sprawl** = File gets copied to laptops, home directories, accidentally committed to git
-        - **No expiration** = Static credentials don't rotate automatically
+    !!! danger "Two more risks of a shared file"
+        - **Copies spread:** the file ends up on laptops, in home directories and in Git repositories, and every copy works
+        - **It rarely expires:** a static token or certificate keeps working until someone replaces it by hand
 
-        **If your company uses this method**, consider asking your platform team about migrating to cloud IAM or OIDC. It's worth the effort for security and operability.
+        **If your company uses this method**, it's worth asking your platform team whether a move to cloud IAM or OIDC is planned.
 
-    **If you must use this method:**
+    **While you use it:**
 
     - Treat the file like a password
-    - Never commit it to git (add `~/.kube/config` to `.gitignore`)
-    - Never share it in Slack or public forums
-    - Request access to the cluster with YOUR identity instead
+    - Never copy it into a project directory, where it can be committed to Git by accident
+    - Never paste it into chat or a ticket
+    - Ask whether you can have access under your own identity instead
 
 ---
 
 ## Credential Lifecycle: What Happens Over Time?
 
-Understanding when your credentials expire and what to do about it:
-
-!!! tip "Quick Summary"
-    - **Cloud providers (AWS/GCP/Azure):** Auto-refresh every 15-60 minutes - you rarely notice
-    - **OIDC/SSO:** Tokens last hours/days - you'll need to re-login occasionally
-    - **Certificates:** Last weeks/months - set a calendar reminder to renew
-    - **Shared configs:** Often permanent (but shouldn't be used!)
+Every credential above expires eventually, on a different clock. Two layers are worth telling apart: the short **token** `kubectl` sends with each request, and the longer **session** (your cloud or company login) that produces new tokens. Tokens renew themselves; sessions are what send you back to a login prompt.
 
 <div class="credential-table" markdown>
 
 | Auth Method | Typical Lifespan | What Happens When Expired | How to Refresh |
 |-------------|------------------|---------------------------|----------------|
-| **AWS EKS** | 15 minutes (token auto-refreshes) | Transparent - `kubectl` automatically calls `aws` CLI to get a fresh token | Usually automatic. If you get errors, re-login to AWS: `aws sso login` or `aws configure` |
-| **GCP GKE** | 1 hour (token auto-refreshes) | Transparent - `kubectl` automatically calls `gcloud` to get a fresh token | Usually automatic. If you get errors, re-login: `gcloud auth login` |
-| **Azure AKS** | 1 hour (token auto-refreshes) | Transparent - `kubectl` automatically calls `az` CLI to get a fresh token | Usually automatic. If you get errors, re-login: `az login` |
-| **OIDC/SSO** | 1 hour - 24 hours (varies by company policy) | `kubectl` commands fail with "Unauthorized" error | Re-run the login command (e.g., `tsh kube login`, browser login again) |
-| **Certificates** | 30-90 days (no auto-refresh) | `kubectl` commands fail with "certificate has expired" error | Request new certificate from platform team or self-service portal |
-| **Shared config** | Often permanent (security risk!) | Usually doesn't expire unless manually rotated | Platform team distributes new config file |
+| **AWS EKS** | 15 minutes (refreshed automatically) | Invisible: `kubectl` runs `aws eks get-token` for a fresh token | If commands fail, sign in to AWS again: `aws sso login` |
+| **Google GKE** | About 1 hour (refreshed automatically) | Invisible: `kubectl` calls `gke-gcloud-auth-plugin` for a fresh token | If commands fail, sign in again: `gcloud auth login` |
+| **Azure AKS** | About 1 hour (refreshed automatically) | Invisible: `kubectl` calls `kubelogin` for a fresh token | If commands fail, sign in again: `az login` |
+| **OIDC/SSO** | Hours (set by company policy) | Commands fail with `Unauthorized`, or a browser opens | Re-run the login command (for example `tsh kube login`, or the browser login) |
+| **Certificates** | Fixed expiry date, often months (no automatic refresh) | Commands fail with `Unauthorized` | Request a new certificate from the platform team or portal |
+| **Shared config** | Often never expires | Keeps working until someone replaces it | Platform team distributes a new file |
 
 </div>
 
-??? info "What does 'Auto-Refresh' mean?"
+??? info "What does 'refreshed automatically' mean?"
 
-    For **cloud provider auth** (AWS, GCP, Azure):
+    For cloud provider auth, your kubeconfig doesn't hold a token at all. It holds a command, such as `aws eks get-token`, and `kubectl` runs it to get a current token (some plugins keep a short cache of their own). As long as your cloud CLI session is valid, the command succeeds and you never see the token change.
 
-    - Your kubeconfig contains a command like `aws eks get-token`
-    - Every `kubectl` command runs this command to get a fresh token
-    - As long as your cloud CLI is logged in, `kubectl` works
-    - **You rarely think about expiration** - it just works
-
-    For **OIDC/SSO**:
-
-    - Token stored in `~/.kube/cache/` or similar
-    - `kubectl` uses cached token until it expires
-    - When expired, you're prompted to login again (browser opens)
-    - **You'll know when it expires** - you'll have to login again
-
-    For **certificates**:
-
-    - Certificate file has an expiration date baked in
-    - No automatic refresh mechanism
-    - **Set a calendar reminder** to request a new cert before expiration
-    - Some companies send email reminders
+    OIDC plugins cache the token on disk (`oidc-login` uses `~/.kube/cache/oidc-login/`) and reuse it until it expires. Certificates have nothing to renew them; the expiry date is written into the certificate itself.
 
 ### Common Scenarios
 
+Three questions come up in the first week with almost every method:
+
 ??? question "I closed my laptop for the weekend - will `kubectl` still work?"
 
-    **Cloud provider auth (AWS/GCP/Azure):** Probably yes, as long as your cloud CLI session is still valid. Cloud sessions typically last days/weeks.
+    **Cloud provider auth (AWS, Google Cloud, Azure):** Only if your cloud session survived. Session length is a company setting: AWS IAM Identity Center sessions, for example, [default to eight hours](https://docs.aws.amazon.com/singlesignon/latest/userguide/user-interactive-sessions.html). After a weekend, expect to run `aws sso login` (or `gcloud auth login`, or `az login`) once.
 
-    **OIDC/SSO:** Depends on your company's token lifetime. If tokens last 1 hour, no. If they last 12 hours, maybe. Just re-login when needed.
+    **OIDC/SSO:** Probably not; tokens usually last hours. Log in again when prompted.
 
-    **Certificates:** Yes, until the certificate expiration date (weeks/months away).
+    **Certificates:** Yes, until the certificate's expiry date.
 
-??? question "I got 'Unauthorized' or 'certificate has expired' errors"
+??? question "I got an 'Unauthorized' error"
 
     **First, check which auth method you're using:**
     ```bash title="Check your authentication method"
     kubectl config view --minify | grep -E 'user:|exec:|client-certificate'
     ```
 
-    **If you see `exec:` (cloud provider):**
+    **If you see `exec:` (cloud provider or OIDC plugin):**
+
     - Check your cloud CLI login: `aws sts get-caller-identity`, `gcloud auth list`, or `az account show`
-    - Re-login if needed: `aws sso login`, `gcloud auth login`, or `az login`
+    - Sign in again if needed: `aws sso login`, `gcloud auth login`, `az login`, or your company's OIDC login command
 
-    **If you see OIDC-related fields:**
-    - Re-run your company's login command or let `kubectl` prompt you to login
+    **If you see `client-certificate`:**
 
-    **If you see `client-certificate:`:**
-    - Your certificate expired - request a new one from your platform team
+    - Check the expiry date with `openssl x509 -enddate -noout -in yourname.crt`; if it has passed, request a new certificate
+
+    If none of these explains it, your identity may not have been granted access to the cluster yet. That's a question for your platform team.
 
 ??? question "Do I need to re-run the setup command every day?"
 
-    **No!** Setup commands like `aws eks update-kubeconfig` are **one-time** (or very infrequent). They generate the kubeconfig file. After that:
+    **No.** Setup commands like `aws eks update-kubeconfig` are **one-time**: they write the kubeconfig entry. After that:
 
-    - **Cloud provider:** Just keep your cloud CLI logged in
-    - **OIDC:** Re-login when tokens expire (hours/days)
-    - **Certificates:** Only when certs expire (weeks/months)
+    - **Cloud provider:** keep your cloud CLI signed in
+    - **OIDC:** log in again when tokens expire
+    - **Certificates:** renew when the certificate expires
 
-    You DON'T re-run `aws eks update-kubeconfig` daily - that's only needed if the cluster configuration changes or you're setting up a new machine.
+    Re-run the setup command only when the cluster's details change or you set up a new machine.
 
 ---
 
 ## Understanding Contexts
 
-A **context** is a saved combination of:
+Once you work with more than one cluster or namespace, the kubeconfig file holds several entries, and `kubectl` needs to know which one to use. A **context** is a saved combination of:
 
 - **Cluster** - which Kubernetes cluster to talk to
 - **User** - which credentials to use
 - **Namespace** - your default workspace in that cluster
 
-Think of contexts as "saved profiles" - like browser profiles or AWS CLI profiles.
+Think of contexts as saved profiles, like browser profiles or AWS CLI profiles. Every setup command above added one.
 
 ### Why Multiple Contexts?
 
-You'll accumulate contexts over time:
+Contexts accumulate over time:
 
 - **Multiple environments:** dev, staging, prod clusters
 - **Multiple teams:** frontend-dev, backend-dev, data-platform
 - **Multiple projects:** project-a-dev, project-b-dev
 - **Multiple companies:** if you're a consultant working with several clients
 
-**Real-world example:**
+A developer with access to three environments and a side project might see:
+
 ```bash title="Example: Multiple contexts for different environments"
 kubectl config get-contexts
 # CURRENT   NAME                    CLUSTER         AUTHINFO       NAMESPACE
@@ -986,16 +943,12 @@ kubectl config get-contexts
 #           side-project            gke-cluster     gcp-iam        default
 ```
 
-The `*` shows your **current context** - where `kubectl` commands will run.
+The `*` marks your **current context**: the cluster, identity and namespace every `kubectl` command will use.
 
 ### Switching Contexts
 
-**View available contexts:**
-```bash title="List all available contexts"
-kubectl config get-contexts
-```
+`kubectl config get-contexts` lists them, as above. `use-context` switches, and `current-context` confirms where you are:
 
-**Switch to a different context:**
 ```bash title="Switch to a different context"
 kubectl config use-context company-staging
 # Switched to context "company-staging"
@@ -1005,11 +958,11 @@ kubectl config current-context
 # company-staging
 ```
 
-**Pro tip:** Use `kubectx` tool for faster switching:
+The `kubectx` tool shortens this, and its companion `kubens` does the same for namespaces:
+
 ```bash title="Install and use kubectx for easier context switching"
-# Install kubectx
-brew install kubectx  # macOS
-# or download from https://github.com/ahmetb/kubectx
+# Install kubectx (macOS; other systems: https://github.com/ahmetb/kubectx)
+brew install kubectx
 
 # List contexts
 kubectx
@@ -1023,7 +976,8 @@ kubectx -
 
 ### Contexts vs Authentication
 
-**Context just stores the "what" and "who":**
+A context only *names* a cluster and a user; the details live in their own sections of the same file:
+
 ```yaml title="Context configuration in kubeconfig"
 contexts:
 - name: company-dev
@@ -1033,12 +987,14 @@ contexts:
     namespace: my-team-dev     # Default namespace
 ```
 
-**The "user" references your auth method:**
+The user entry is where the authentication method lives. For EKS it's a command for `kubectl` to run:
+
 ```yaml title="User authentication configuration in kubeconfig"
 users:
 - name: aws-iam
   user:
-    exec:                      # Cloud provider auth
+    exec:                      # Cloud provider auth: run a command for a token
+      apiVersion: client.authentication.k8s.io/v1beta1
       command: aws
       args:
         - eks
@@ -1053,19 +1009,20 @@ users:
 2. Which auth credentials to use (may be same user, different cluster)
 3. Which namespace is your default
 
-**You DON'T need to re-authenticate** when switching contexts (unless auth has expired).
+Switching contexts doesn't log you in again; each context's user entry still holds a valid way to get a token, unless it has expired.
 
 ### Context Safety
 
-??? warning "Be VERY careful with prod contexts"
-    **Accidents happen when you think you're in dev but you're actually in prod.**
+Switching contexts is quick, which is exactly what makes it risky.
 
-    **Safety tips:**
+??? warning "Take care with production contexts"
+    The classic accident is running a command against production while believing you're in dev. Every habit below exists to make that mistake visible before it happens.
 
     1. **Check before destructive commands:**
+
        ```bash title="Always verify your context before deleting"
-       kubectl config current-context  # Always check first!
-       kubectl delete deployment my-app  # Then run the command
+       kubectl config current-context   # check first
+       kubectl delete deployment my-app # then run the command
        ```
 
     2. **Name your contexts clearly:**
@@ -1076,50 +1033,61 @@ users:
        - Good: `eks-dev-team-frontend`, `eks-prod-team-frontend`
        - Makes it obvious at a glance
 
-    4. **Set up shell prompt** to show current context:
-       ```bash title="Show Kubernetes context in shell prompt"
-       # Add to ~/.bashrc or ~/.zshrc
-       # Shows context in your terminal prompt
-       # Many tutorials available for "kubernetes context in prompt"
+    4. **Show the current context in your shell prompt** with [`kube-ps1`](https://github.com/jonmosco/kube-ps1), so it's in front of you on every command:
+
+       ```bash title="Show Kubernetes context in shell prompt (Homebrew install)"
+       brew install kube-ps1
+       # Then add these two lines to ~/.zshrc or ~/.bashrc:
+       source "$(brew --prefix)/opt/kube-ps1/share/kube-ps1.sh"
+       PS1='$(kube_ps1)'$PS1
        ```
 
-    5. **Consider separate kubeconfig files for prod:**
-       ```bash title="Use separate kubeconfig files for prod safety (Linux/Mac)"
-       export KUBECONFIG=~/.kube/config-dev  # Dev and staging
-       export KUBECONFIG=~/.kube/config-prod # Prod only (separate terminal)
+    5. **Keep production in a separate kubeconfig file.** The `KUBECONFIG` environment variable tells `kubectl` which file to read, so a production terminal can use a different file from your everyday ones. In your everyday terminals:
+
+       ```bash title="Everyday terminals (Linux/Mac)"
+       export KUBECONFIG=~/.kube/config-dev    # dev and staging only
        ```
 
-       ```powershell title="Use separate kubeconfig files for prod safety (Windows PowerShell)"
-       $env:KUBECONFIG="$env:USERPROFILE\.kube\config-dev"  # Dev and staging
-       $env:KUBECONFIG="$env:USERPROFILE\.kube\config-prod" # Prod only (separate window)
+       And only in a terminal opened for production work:
+
+       ```bash title="Production terminal only (Linux/Mac)"
+       export KUBECONFIG=~/.kube/config-prod
        ```
+
+       On Windows PowerShell the same idea is `$env:KUBECONFIG="$env:USERPROFILE\.kube\config-dev"` in everyday windows and `$env:KUBECONFIG="$env:USERPROFILE\.kube\config-prod"` in the production one.
+
+       To put the production entry in its own file, run its setup command with the file named: `aws eks update-kubeconfig ... --kubeconfig ~/.kube/config-prod` or `az aks get-credentials ... --file ~/.kube/config-prod`. `gcloud container clusters get-credentials` writes to whichever file `KUBECONFIG` names, so run it in the production terminal.
 
 ---
 
 ## Verifying Your Connection
 
+Four read-only checks confirm the setup, each building on the one before: the cluster answers, you're in the right namespace, you can read it, and you can deploy to it.
+
 ### Step 1: Check cluster connection
+
+`kubectl cluster-info` makes one authenticated request and prints the API server's address:
 
 ```bash title="Verify cluster connection"
 kubectl cluster-info
-# Should show: Kubernetes control plane is running at https://...
+# Kubernetes control plane is running at https://...
 ```
 
 ### Step 2: Check your namespace
 
+Your context's default namespace decides where every command without `-n` lands:
+
 ```bash title="Check your assigned namespace"
 kubectl config view --minify | grep namespace  # (1)!
-# Should show your assigned namespace
+#     namespace: dev-yourteam
 ```
 
-1. `grep namespace` filters the output to show only lines containing "namespace" - makes it easier to spot your assigned namespace in the config
+1. `grep namespace` keeps only the lines containing "namespace", so your default namespace is easy to spot
 
 !!! info "What's `--minify`?"
     The `--minify` flag shows only your **current context's configuration** (cluster, user, namespace). Without it, `kubectl config view` dumps your entire kubeconfig with all clusters and contexts, which can be overwhelming. Use `--minify` when troubleshooting to see just what's active right now.
 
-If empty, your platform team should tell you what namespace to use.
-
-**Set your namespace:**
+If nothing prints, the context has no namespace set, and `kubectl` falls back to the one called `default`. That's rarely where your team deploys, so set the namespace your platform team assigned:
 
 ```bash title="Set your default namespace"
 kubectl config set-context --current --namespace=your-namespace-here
@@ -1127,24 +1095,49 @@ kubectl config set-context --current --namespace=your-namespace-here
 
 ### Step 3: Try listing pods
 
+Listing Pods proves the cluster accepts your identity and lets you read the namespace:
+
 ```bash title="Test namespace access"
 kubectl get pods
-# Might show "No resources found" - that's OK! It means you're connected.
+# No resources found in dev-yourteam namespace.
 ```
 
-If you see an error like "Unauthorized" or "Forbidden", contact your platform team.
+"No resources found" is success: you reached the cluster, it accepted your identity, and you're allowed to look in this namespace. It's empty because nothing is deployed yet.
+
+### Step 4: Check what you're allowed to do
+
+`kubectl auth can-i` asks the cluster whether your identity may perform an action, without performing it. It's read-only, and it answers the question the next article depends on:
+
+```bash title="Ask the cluster about your permissions"
+kubectl auth can-i create deployments   # (1)!
+# yes
+
+kubectl auth can-i create deployments -n kube-system   # (2)!
+# no
+
+kubectl auth can-i --list   # (3)!
+```
+
+1. Can you deploy in your own namespace? This should say `yes` before you start the next article.
+2. The same question for a system namespace. `no` is the expected, healthy answer.
+3. Lists everything you may do in the current namespace. The output is long, but it's the authoritative answer to "what can I do here?"
+
+If a step fails, the next section explains each error.
 
 ---
 
 ## Common Connection Problems
 
-??? question "Error: The connection to the server was refused"
-    **Problem:** `kubectl` can't reach the cluster.
+Each error message says which layer failed: the network, your identity, or your permissions.
+
+??? question "Error: The connection to the server was refused (or timed out)"
+    **Problem:** `kubectl` can't reach the cluster at all. This is a network problem; your credentials haven't been checked yet.
 
     **Possible causes:**
+
     - VPN required but not connected
     - Wrong cluster address in kubeconfig
-    - Firewall blocking connection
+    - Firewall blocking the connection
 
     **Try:**
 
@@ -1152,57 +1145,73 @@ If you see an error like "Unauthorized" or "Forbidden", contact your platform te
     2. Ask platform team if cluster is accessible from your network
     3. Verify cluster address: `kubectl config view`
 
-??? question "Error: Forbidden / Unauthorized"
-    **Problem:** Authentication failed.
+??? question "Error: You must be logged in to the server (Unauthorized)"
+    **Problem:** The cluster doesn't know who you are. *Unauthorized* (HTTP 401) is about **identity**: your credential is missing, expired, or not recognized.
 
     **Possible causes:**
-    - Cloud CLI session expired (AWS, GCP, Azure)
-    - OIDC token expired (need to re-login)
-    - Access not granted yet to cluster or namespace
+
+    - Cloud CLI session expired (AWS, Google Cloud, Azure)
+    - OIDC token expired
     - Certificate expired
+    - Your identity hasn't been granted access to this cluster yet (on EKS, a missing access entry)
 
     **Try:**
 
-    1. **If using cloud provider auth:**
-        - AWS: `aws sts get-caller-identity` (verify you're logged in)
-        - GCP: `gcloud auth list` (verify active account)
-        - Azure: `az account show` (verify subscription)
-    2. **If using OIDC:** Re-run the login command (token likely expired)
-    3. **Ask platform team** if your access is active and which namespace you're assigned
-    4. **Check config:** `kubectl config view --minify` to see current user
+    1. **If using cloud provider auth**, check you're signed in:
+        - AWS: `aws sts get-caller-identity`
+        - Google Cloud: `gcloud auth list`
+        - Azure: `az account show`
+    2. **If using OIDC**, re-run the login command
+    3. **If using a certificate**, check its expiry date
+    4. **If all of that looks fine**, ask your platform team whether your access to this cluster is active
 
-??? question "Error: No resources found in namespace"
-    **Problem:** Actually not a problem! This means you're connected but haven't deployed anything yet.
+??? question "Error from server (Forbidden)"
+    **Problem:** The cluster knows exactly who you are, and you're not allowed to do this. *Forbidden* (HTTP 403) is about **permission**: identity worked, RBAC said no. The full message looks like this:
 
-    **This is success.** Move to the next article.
+    ```text title="A typical Forbidden error"
+    Error from server (Forbidden): pods is forbidden: User "you@company.com" cannot list resource "pods" in API group "" in the namespace "default"
+    ```
+
+    It names your user, the action, and the namespace. Read all three:
+
+    - **Wrong namespace?** The most common cause. Check it with `kubectl config view --minify | grep namespace`; you may be pointed at `default` or another team's namespace
+    - **Right namespace, still forbidden?** Your role doesn't include this action. `kubectl auth can-i --list` shows what it does include
+    - **Need the permission?** Send your platform team the exact error; it tells them which permission is missing
+
+??? question "Message: No resources found in namespace"
+    **Not an error.** You're connected, recognized, and allowed to look; nothing is deployed in this namespace yet. Move to the next article.
 
 ---
 
 ## Understanding Your Access
 
+Permissions are set per company, so `kubectl auth can-i --list` is the authoritative answer for your cluster. The lists below are what a typical developer role looks like.
+
 ### What You Can Do
 
-In YOUR namespace, you can typically:
+In your own namespace, a typical developer role allows:
 
-- ✅ Create pods, deployments, services
-- ✅ View logs
-- ✅ Delete resources you created
-- ✅ Scale deployments
+- ✅ Creating Pods, Deployments and Services
+- ✅ Viewing logs
+- ✅ Deleting resources in the namespace
+- ✅ Scaling Deployments
 
 ### What You Can't Do
 
-- ❌ Access other teams' namespaces
-- ❌ Modify cluster-wide resources
-- ❌ Access production (unless explicitly granted)
-- ❌ Create namespaces
+Outside it, the same role usually stops you:
 
-**This is good!** It means you can experiment safely without breaking anything outside your namespace.
+- ❌ Accessing other teams' namespaces
+- ❌ Changing cluster-wide resources
+- ❌ Accessing production (unless explicitly granted)
+- ❌ Creating namespaces
+
+Those limits are what make a shared cluster workable: a mistake in your namespace stays in your namespace.
 
 ---
 
 ## The kubectl Cheat Sheet
 
-Essential commands you'll use constantly:
+These are the commands Day One uses most, grouped by how much care they need. [Essential kubectl Commands](commands.md) covers each in detail.
 
 **✅ Safe (Read-Only) - Use these freely to explore:**
 
@@ -1224,33 +1233,37 @@ kubectl config current-context
 
 **⚠️ Caution (Modifies Resources) - Double-check before running:**
 
-```bash title="Modify resources (check your context first!)"
+```bash title="Modify resources (check your context first)"
 # Apply configuration from a file (the primary way to create or update resources)
 kubectl apply -f my-app.yaml
 
-# Execute commands inside a pod
-kubectl exec -it <pod-name> -- /bin/bash
+# Open a shell inside a running container
+kubectl exec -it <pod-name> -- sh   # (1)!
 ```
+
+1. `exec` runs a command inside a live container, with the container's access to its data and secrets, so treat it as a change, not a read. Many images include `sh` but not `bash`.
 
 **🚨 DANGER (Destructive) - Always verify context and namespace:**
 
 ```bash title="Delete resources (DANGEROUS - cannot be undone)"
-# Delete a specific resource
-kubectl delete pod <pod-name>
-
-# Delete everything matching a label
+# Delete one resource by name
 kubectl delete deployment my-app
+
+# Delete every Pod carrying a label (-l selects by label)
+kubectl delete pods -l app=my-app   # (1)!
 
 # NEVER run these without explicit instruction:
 # kubectl delete --all
 # kubectl delete namespace <name>
 ```
 
-We'll cover all of these in detail in the next article about essential `kubectl` commands.
+1. A label selector can match far more than you expect. Run the same selector with `kubectl get pods -l app=my-app` first and read the list.
 
 ---
 
 ## Practice Exercise
+
+The exercise runs the whole setup end to end, on your own machine and cluster.
 
 ??? question "Exercise: Verify Your Setup"
     Complete these steps to verify you're ready:
@@ -1260,6 +1273,7 @@ We'll cover all of these in detail in the next article about essential `kubectl`
     3. Run `kubectl cluster-info` successfully
     4. Run `kubectl get pods` (even if it says "No resources found")
     5. Check your current namespace
+    6. Confirm you're allowed to create Deployments there
 
     ??? tip "Solution"
         ```bash title="Verify your kubectl setup"
@@ -1279,34 +1293,38 @@ We'll cover all of these in detail in the next article about essential `kubectl`
         # 5. See current context and namespace
         kubectl config get-contexts
         kubectl config view --minify | grep namespace
+
+        # 6. Check you can deploy
+        kubectl auth can-i create deployments
         ```
 
         **Success looks like:**
-        - `kubectl cluster-info` shows cluster address
+
+        - `kubectl cluster-info` shows the cluster address
         - `kubectl get pods` returns (even if empty)
+        - `kubectl auth can-i create deployments` answers `yes`
         - No "Unauthorized" or "Forbidden" errors
 
 ---
 
 ## Quick Recap
 
+The commands from this article, in the order you'll first need them:
+
 | Task | Command |
 |------|---------|
 | **Install kubectl** | `brew install kubectl` (macOS) |
 | **Verify connection** | `kubectl cluster-info` |
 | **List pods** | `kubectl get pods` |
+| **Check a permission** | `kubectl auth can-i create deployments` |
 | **Switch context** | `kubectl config use-context <name>` |
 | **Set namespace** | `kubectl config set-context --current --namespace=<ns>` |
 
 ## What's Next?
 
-You're connected! `kubectl` is working, and you can access your namespace. Ready to deploy something?
+With `kubectl` connected, your namespace set and `kubectl auth can-i create deployments` answering `yes`, everything is in place to deploy.
 
 **Next:** [Your First Deployment](first_deploy.md) - Deploy a simple web application and see it run in Kubernetes.
-
----
-
-**Don't worry if `kubectl` feels foreign.** After deploying a few applications, these commands will become second nature.
 
 ---
 
@@ -1323,7 +1341,8 @@ You're connected! `kubectl` is working, and you can access your namespace. Ready
 - [Kubernetes Authentication](https://kubernetes.io/docs/reference/access-authn-authz/authentication/) - Official authentication overview
 - [AWS EKS Authentication](https://docs.aws.amazon.com/eks/latest/userguide/cluster-auth.html) - IAM integration with EKS
 - [GKE `kubectl` Access](https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl) - Configuring `kubectl` for GKE clusters
-- [AKS Authentication](https://learn.microsoft.com/en-us/azure/aks/control-kubeconfig-access) - Azure AD integration
+- [AKS Authentication with kubelogin](https://learn.microsoft.com/en-us/azure/aks/kubelogin-authentication) - Microsoft Entra ID sign-in for AKS
+- [GKE auth plugin change](https://cloud.google.com/kubernetes-engine/docs/deprecations/auth-plugin) - Why `gke-gcloud-auth-plugin` is required
 
 ### Deep Dives
 
@@ -1332,5 +1351,5 @@ You're connected! `kubectl` is working, and you can access your namespace. Ready
 
 ### Related Learning
 
-- [Getting Access](https://linux.bradpenney.io/day_one/getting_access/) - The same "day one with credentials" flow on the Linux site — the mental model of contexts, namespaces, and current working environment maps directly to Linux users, groups, and working directories
+- [Getting Access](https://linux.bradpenney.io/day_one/getting_access/) - The same first-day step on the Linux site: getting credentials and connecting to a server over SSH
 

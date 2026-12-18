@@ -12,7 +12,7 @@ Every claim is taken from the article the figure sits in:
 - gateway_api.md: GatewayClass (cluster-scoped, which implementation),
   Gateway web-gateway in ns infra (platform team: listeners, hostnames, TLS),
   HTTPRoutes in team namespaces attach by parentRef, and only from namespaces
-  labelled gateway-access: "granted" (allowedRoutes from: Selector).
+  labeled gateway-access: "granted" (allowedRoutes from: Selector).
 - cert_manager.md: the Gateway listener references Secret example-com-tls and
   carries the cert-manager annotation; cert-manager reconciles using the
   ClusterIssuer letsencrypt-prod, proves control over ACME challenges, and
@@ -193,7 +193,7 @@ def ownership():
     return svg(w, h, "\n".join(parts),
                "Three ownership bands. The platform team owns the cluster-scoped GatewayClass traefik, which says "
                "which implementation runs, and the Gateway web-gateway in the infra namespace, which holds the "
-               "listeners, hostnames and TLS and allows routes only from namespaces labelled gateway-access: "
+               "listeners, hostnames and TLS and allows routes only from namespaces labeled gateway-access: "
                "granted. App teams own HTTPRoutes in their own namespaces: shop in team-shop and api in team-api "
                "carry the label and attach to the Gateway by parentRef, sending traffic to shop-svc and api-svc. A "
                "route in team-sandbox has no label, so it never attaches.")

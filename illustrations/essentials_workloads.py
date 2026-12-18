@@ -212,7 +212,7 @@ def versions():
                       16, AMBER_LIGHT, weight="bold"))
     parts += block(450, 120, 200, "Deployment", BLUE, h=40)
     parts.append(code(460, 175, "image: web:1.2", BLUE, 12))
-    for x, ver, n, col, note in ((220, "1.1", 0, "#718096", "scaled to 0, kept for an instant rollback"),
+    for x, ver, n, col, note in ((220, "1.1", 0, "#718096", "scaled to 0, kept so a rollback needs no rebuild"),
                                  (680, "1.2", 3, GREEN, "the current version: 3 Pods")):
         parts.append(arrow(450, 190, x, 245, BLUE, "7 5"))
         parts += block(x, 265, 190, f"ReplicaSet · web:{ver}", col, h=34)
@@ -227,7 +227,7 @@ def versions():
                              f'stroke="#718096" stroke-dasharray="5 4"/>')
     return svg(w, h, "\n".join(parts),
                "A Deployment with image web:1.2 manages two ReplicaSets. The ReplicaSet for web:1.1 is scaled to 0 "
-               "and kept for an instant rollback; its three Pod slots are empty. The ReplicaSet for web:1.2 is the "
+               "and kept so a rollback needs no rebuild; its three Pod slots are empty. The ReplicaSet for web:1.2 is the "
                "current version and runs 3 Pods.")
 
 

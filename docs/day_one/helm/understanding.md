@@ -1,27 +1,24 @@
 ---
 date: "2026-02-15 14:43"
 title: "Understanding Helm Releases: Charts, Values, and Resources"
-description: "See how Helm translates values.yaml into running Kubernetes resources. Understand the rendering pipeline, release tracking, and how to troubleshoot each layer."
+description: "How Helm turns a values file into running Kubernetes objects, where it keeps each release's history, and which layer to check when a release breaks."
 ---
 # Understanding What Helm Created
 
 !!! tip "Part of Day One: Getting Started"
     This is the final article in the Helm path of [Day One: Getting Started](../overview.md). Complete [Your First Helm Deployment](first_deploy.md) and [Essential Helm Commands](commands.md) before reading this.
 
-You ran `helm install` and your application appeared on the cluster. The commands worked. But it still might feel like a black box — Helm accepted your `values.yaml` and *somehow* created a Deployment, a Service, and a handful of other resources.
+`helm install` takes a chart and a values file and produces a Deployment, a Service and whatever else the chart defines. Between the command and the running Pods there are several distinct steps, and each one fails in its own way: a values file the chart refuses, a template that can't render, YAML the cluster rejects, or Pods that start and then crash. Troubleshooting Helm is mostly a matter of knowing which step an error came from, so this article goes through them in order.
 
-**Let's open that box.**
-
-Understanding what Helm actually does makes you a better troubleshooter. When something breaks (and something always does), you need to know which layer to inspect: your values, the chart templates, the rendered YAML, or the running Kubernetes resources. This article connects those layers so you can move between them confidently.
+The examples continue with the `my-web` release of the `podinfo` chart from [Your First Helm Deployment](first_deploy.md).
 
 !!! info "What You'll Learn"
     By the end of this article, you'll understand:
 
-    - **Helm's primary job** — it's a YAML generator, not a cluster service
-    - **How `values.yaml` flows** from your file into running Kubernetes resources
-    - **How to trace a release** from rendered manifest down to individual Pods
-    - **How Helm tracks releases** using Kubernetes Secrets
-    - **How to troubleshoot** through each layer of the abstraction stack
+    - **What Helm does, step by step**, from values file to objects in the cluster, and where its job ends
+    - **What a release creates**: ordinary Kubernetes objects, and the hierarchy among them
+    - **How Helm keeps each release's history**, in Secrets in your namespace, and what that means for access
+    - **How to tell which layer an error came from**, and the command that inspects each layer
 
 ---
 
@@ -34,228 +31,245 @@ Understanding what Helm actually does makes you a better troubleshooter. When so
 
 ## Helm Is a YAML Generator
 
-The most important thing to understand about Helm is that it doesn't live inside the cluster managing your application. Helm runs locally on your machine, does its work, and hands off to Kubernetes.
+Helm doesn't run inside the cluster. It does its work on your machine (or in a pipeline), sends the result to the Kubernetes API, and records what it sent.
 
-**Helm's job, in order:**
+**`helm install` and `helm upgrade`, in order:**
 
-1. **Read** the chart templates (the blueprint)
-2. **Inject** your `values.yaml` settings into those templates
-3. **Render** the resulting Kubernetes YAML
-4. **Send** that YAML to the Kubernetes API — then its job is done
+1. **Merge** your values over the chart's defaults
+2. **Check** the result against the chart's schema, if the chart ships one (`values.schema.json`); a value the schema forbids stops everything here
+3. **Render** the chart's templates with those values, producing plain Kubernetes YAML
+4. **Send** that YAML to the Kubernetes API, which validates it and stores the objects
+5. **Record** the release, a snapshot of what was sent, as a new revision
+6. **Wait**, only if you passed `--wait`, until the new objects report ready, then exit
 
-**After that, Kubernetes runs the show.** The Pods, Services, and Deployments that Helm created are managed by Kubernetes exactly as if you had run `kubectl apply` yourself. Helm doesn't "watch" your application after deployment.
+**After that, Kubernetes does the rest.** The Deployment's controller creates Pods, the kubelet starts them, and a crashed container is restarted, exactly as for YAML you applied with `kubectl`. Helm isn't watching: it runs again only when someone runs `helm` again.
 
-**Why this matters for troubleshooting:** Once Helm delivers the YAML, you use `kubectl` to investigate. Helm is the factory; `kubectl` is the quality control inspector.
+**Why this matters for troubleshooting:** steps 1 to 3 happen before the cluster sees anything, so errors there are Helm errors, and `kubectl` can't show them. Everything from step 4 on is Kubernetes, and `kubectl` is how you investigate it.
 
 ---
 
 ## Seeing the Raw YAML
 
-At any point, you can see exactly what Helm generated and applied for a release:
+The output of step 3 is the bridge between the two tools. `helm get manifest my-web` prints it, as [Essential Helm Commands](commands.md#view-generated-yaml) showed: a `Service` and a `Deployment`, each marked with the template it came from.
 
-✅ **Safe (Read-Only):**
-
-```bash title="See the Kubernetes YAML Helm generated for this release"
-helm get manifest my-app
-# ---
-# # Source: my-app/templates/deployment.yaml
-# apiVersion: apps/v1
-# kind: Deployment
-# metadata:
-#   name: my-app
-# ...
-# ---
-# # Source: my-app/templates/service.yaml
-# apiVersion: v1
-# kind: Service
-# ...
-```
-
-You'll see familiar resource types: `kind: Deployment`, `kind: Service`, `kind: ConfigMap`. **These are standard Kubernetes resources** — the same ones you'd write with `kubectl apply`. Helm just fills in the blanks from your `values.yaml`.
+Nothing in it is specific to Helm. The `kind: Deployment` is the same object you would write by hand and apply with `kubectl apply`. As it sends each object, Helm adds one label and two annotations recording which release owns it (`app.kubernetes.io/managed-by: Helm`, `meta.helm.sh/release-name: my-web`, `meta.helm.sh/release-namespace`); they show on the live object with `kubectl get deployment my-web-podinfo -o yaml`, and that's the only difference.
 
 !!! info "The bridge between paths"
-    Whether you followed the kubectl path or the Helm path through Day One, you end up in the same place: running Pods, Services, and Deployments managed by Kubernetes. Helm is just a smarter way to generate the YAML for complex applications. The kubectl path shows you those resources directly; the Helm path generates them for you.
+    The kubectl path and the Helm path through Day One end in the same place: Deployments, ReplicaSets, Pods and Services, managed by Kubernetes. The kubectl path writes that YAML directly; the Helm path generates it from a chart. From Essentials on, this site works with the YAML directly, and it's the same YAML `helm get manifest` prints.
 
 ---
 
 ## How Resources Connect: The Hierarchy
 
-Even though Helm created everything, the Kubernetes resource hierarchy is the same as if you had written the YAML yourself. A Helm release creates a **Deployment**, which manages a **ReplicaSet**, which manages **Pods**. A **Service** routes traffic to those Pods using label selectors.
+The objects a release creates relate to each other exactly as they would without Helm. A **Deployment** creates a **ReplicaSet**, which creates the **Pods**; a **Service** sends traffic to those Pods by matching their labels. [Understanding What Happened](../kubectl/understanding.md) on the kubectl path covers each of these objects and how they behave.
 
 <figure markdown>
 ![A dashed boundary marks the Helm release my-app. Inside it, the same objects you would write by hand: a Deployment that creates a ReplicaSet, which creates two Pods, and a Service that routes to them. Beside it, the release's history: one Secret per revision, named sh.helm.release.v1.my-app.v1, v2 and v3. helm upgrade, rollback and uninstall all read these Secrets, so never edit or delete them.](../../images/helm_understanding/release.svg){ width="900" }
 <figcaption>Inside the release are the same objects you would write by hand. The release itself is only Helm's record of them.</figcaption>
 </figure>
 
-**Where Helm adds value beyond a raw `kubectl apply`:**
+**What Helm adds on top of the objects:**
 
-- It automatically ensures the labels in the Service selector match the labels in the Pods (chart templates handle the consistency)
-- It can run "Hooks" — tasks like database migrations that execute before the main application updates
-- It groups all separate resources under one Release name, so you can manage them all with a single `helm upgrade` or `helm uninstall`
+- **Consistent names and labels.** A well-written chart generates the Service's selector and the Pods' labels from one shared template, so they can't drift apart the way two hand-edited files can. `podinfo` names everything after the release (`my-web-podinfo`), which is what lets two releases of one chart share a namespace.
+- **Hooks.** A chart can mark some resources, usually Jobs, to run at a set point: before an upgrade (a schema migration, for example), or after an install.
+- **One unit.** Every object belongs to one release name, so `helm upgrade`, `helm rollback` and `helm uninstall` act on all of them together.
 
 ---
 
 ## How Helm Tracks Your Releases
 
-If Helm doesn't run in the cluster, how does it remember what Revision 1 looked like when you want to roll back?
+Helm doesn't run in the cluster, so its memory has to live somewhere it can read back: by default, in **Secrets** in the release's namespace. Each revision gets its own Secret, holding a compressed snapshot of the release: the chart, the values you supplied, and the rendered YAML.
 
-Helm stores release history as **Kubernetes Secrets** in your namespace. Each revision gets its own Secret containing the full snapshot of what was applied.
-
-```bash title="See Helm's release tracking secrets"
+```bash title="See Helm's release Secrets"
 kubectl get secrets -l owner=helm
-# NAME                             TYPE                   DATA   AGE
-# sh.helm.release.v1.my-app.v1    helm.sh/release.v1     1      1h
-# sh.helm.release.v1.my-app.v2    helm.sh/release.v1     1      30m
+# NAME                           TYPE                 DATA   AGE
+# sh.helm.release.v1.my-web.v1   helm.sh/release.v1   1      1h
+# sh.helm.release.v1.my-web.v2   helm.sh/release.v1   1      30m
 ```
 
+The name says what each one is: release `my-web`, revision `v1` or `v2`. Labels on each Secret (`name`, `status`, `version`) let Helm find them. Helm keeps the last 10 revisions by default; the `--history-max` option on `helm upgrade` changes that.
+
+Two consequences follow from where this record lives:
+
+- **Helm needs Secret permissions.** Even `helm list` reads Secrets, which is why a namespace where your role can't read Secrets gives a "forbidden" error from Helm while `kubectl get pods` works fine.
+- **Anyone who can read Secrets in the namespace can read every value passed to Helm**, passwords included, from these snapshots. Treat Secret access in a namespace with Helm releases as access to their full configuration.
+
 !!! danger "Never touch these Secrets"
-    Do not edit or delete the `sh.helm.release.v1.*` Secrets with `kubectl`. If you delete them, Helm loses its memory of the release. `helm upgrade`, `helm rollback`, and `helm uninstall` will no longer work for that release. If this happens, you'll need to manually clean up all the resources the release created.
+    Don't edit or delete the `sh.helm.release.v1.*` Secrets with `kubectl`. Without them Helm has no record of the release: `helm upgrade`, `helm rollback` and `helm uninstall` stop working for it, and its Kubernetes objects have to be found and removed by hand.
 
 ---
 
 ## Troubleshooting Through the Layers
 
-Here is the honest challenge with Helm: when something breaks, **you have to debug through multiple abstraction layers**. Each layer is a place where things can go wrong.
+A broken release can be broken at any of four layers, and each layer has its own command. Start from the symptom, which is usually at the bottom, and work upwards.
 
 <figure markdown>
-![Four stacked layers, with the command that checks each. Template logic: what does the chart expect? helm show values. Applied values: what configuration was used? helm get values. Rendered YAML: what did Helm actually apply? helm get manifest. Running resources: are the Pods running? kubectl get pods and describe pod. An arrow says to trace upwards from the bottom. A dashed line between applied values and rendered YAML marks where a template error stops: nothing renders, so nothing reaches the cluster.](../../images/helm_understanding/layers.svg){ width="900" }
-<figcaption>Each layer has its own command. A template error never gets as far as the cluster, so <code>kubectl</code> will not show it.</figcaption>
+![Four stacked layers, with the command that checks each. Template logic: what does the chart expect? helm show values. Applied values: what configuration was used? helm get values. Rendered YAML: what did Helm actually apply? helm get manifest. Running resources: are the Pods running? kubectl get pods and describe pod. An arrow says to trace upwards from the bottom. A dashed line between applied values and rendered YAML marks where a values-schema or template error stops: nothing renders, so nothing reaches the cluster.](../../images/helm_understanding/layers.svg){ width="900" }
+<figcaption>Each layer has its own command. A schema or template error never gets as far as the cluster, so <code>kubectl</code> will not show it.</figcaption>
 </figure>
 
 ### Common Troubleshooting Scenarios
 
+Each scenario below starts from what you'd actually see, and names the layer it comes from.
+
 <div class="grid cards" markdown>
 
--   :material-alert-circle: **Scenario 1: Template Rendering Error**
+-   :material-alert-circle: **Scenario 1: Values Rejected or Template Fails**
 
     ---
 
-    **The error:**
+    **The errors:** a chart with a values schema rejects a bad value by name:
+
+    ```text
+    Error: INSTALLATION FAILED: values don't meet the specifications of the schema(s) in the following chart(s):
+    podinfo:
+    - at '/service/type': value must be one of 'ClusterIP', 'NodePort', 'LoadBalancer'
     ```
-    Error: template: my-chart/templates/deployment.yaml:15:24:
-    executing "my-chart/templates/deployment.yaml" at <.Values.image.tag>:
-    nil pointer evaluating interface {}.tag
+
+    A chart without a schema can fail inside a template instead. Here a values file left out the whole `image:` section that the template reads:
+
+    ```text
+    Error: INSTALLATION FAILED: my-chart/templates/deployment.yaml:41:28
+      executing "my-chart/templates/deployment.yaml" at <.Values.image.repository>:
+        nil pointer evaluating interface {}.repository
     ```
 
-    **What happened:** A required value is missing from your `values.yaml`. The template expected `image.tag` but it wasn't set.
+    **The layer:** values or template. Both happen **before Kubernetes sees anything**, so nothing changed in the cluster.
 
-    **The key insight:** This error occurs **before Kubernetes sees anything**. You're debugging Go template logic, not a Kubernetes problem.
-
-    **How to fix:** Check your `values.yaml` for the missing key and verify the template's expected structure with `helm show values <chart>`.
+    **How to fix:** the error names the value (`/service/type`) or the template line (`deployment.yaml:41`) and the value it was reading (`.Values.image.repository`). Compare your file with the chart's own defaults: `helm show values <chart>`.
 
 -   :material-alert-circle: **Scenario 2: Helm Says "deployed" But App Isn't Working**
 
     ---
 
-    **The symptom:** `helm list` shows `STATUS: deployed` but `kubectl get pods` shows `CrashLoopBackOff`.
+    **The symptom:** `helm list` shows `deployed`, but `kubectl get pods` shows `CrashLoopBackOff`.
 
-    **What happened:** Helm only cares that the Kubernetes API *accepted* the YAML. It doesn't wait to confirm the application actually started successfully.
+    **What happened:** the install ran without `--wait`, so Helm reported success as soon as the API accepted the YAML. (With `--wait`, the same release would have ended `failed` after the timeout, which is the better outcome: the problem is reported where you ran the command.)
 
-    **Trace backwards:**
-    ```bash title="Debug pod startup failure"
-    # 1. Check the pod
+    **The layer:** running resources. Start at the bottom:
+
+    ```bash title="Debug a Pod that won't stay up"
+    # 1. The Pod's events and container state
     kubectl describe pod <pod-name>
 
-    # 2. Read the logs
-    kubectl logs <pod-name>
+    # 2. The application's own output, from the crashed attempt
+    kubectl logs <pod-name> --previous
 
-    # 3. Check what Helm actually applied
-    helm get manifest my-app
+    # 3. If the cause looks like configuration, what Helm sent
+    helm get manifest my-web
 
-    # 4. Verify what values were used
-    helm get values my-app
+    # 4. And the values it was rendered from
+    helm get values my-web
     ```
 
 -   :material-alert-circle: **Scenario 3: Service Returns 503 Errors**
 
     ---
 
-    **The symptom:** Application deployed, pods running, but the Service returns errors.
+    **The symptom:** the Pods are running, but requests through the Service fail. Through an Ingress or gateway this usually shows as a 503 (Service Unavailable); from inside the cluster, as a refused or timed-out connection.
 
-    **What happened:** The label selector in the Service doesn't match the labels on the Pods — often caused by a misconfigured value in the chart.
+    **What happened:** the Service has no ready Pods to send traffic to. Either the Pods aren't passing their readiness probe, or the Service's selector doesn't match their labels.
 
-    **Trace backwards:**
-    ```bash title="Debug 503 Service errors"
-    # 1. Find the Service selector
-    helm get manifest my-app | grep -A 20 "kind: Service"
+    **The layer:** running resources first, then rendered YAML:
 
-    # 2. Compare to pod labels
+    ```bash title="Find out why a Service has nowhere to send traffic"
+    # 1. Which Pods the Service currently sends traffic to
+    kubectl get endpointslices -l kubernetes.io/service-name=my-web-podinfo
+
+    # 2. Are the Pods ready? (READY 0/1 means a failing readiness probe)
     kubectl get pods --show-labels
 
-    # 3. Identify which value controls these labels
-    helm get values my-app --all | grep -i label
+    # 3. If they're ready, compare the selector with those labels
+    helm get manifest my-web | grep -A 30 "kind: Service" | grep -A 1 "selector:"
     ```
+
+    An empty `ENDPOINTS` column with `0/1` Pods points at the probe; check `kubectl describe pod` for the probe failure. Ready Pods with no endpoints point at the selector.
 
 </div>
 
 ### The Troubleshooting Stack
 
-When something breaks, work backwards through the layers:
+The same four layers as a table, in the order you check them:
 
 | Layer | What to Check | Command |
 |---|---|---|
-| **Running resources** | Are pods actually running? | `kubectl get pods` / `kubectl describe pod` |
+| **Running resources** | Are the Pods running and ready? | `kubectl get pods` / `kubectl describe pod` |
 | **Rendered YAML** | What did Helm actually apply? | `helm get manifest <release>` |
 | **Applied values** | What configuration was used? | `helm get values <release>` |
 | **Template logic** | What does the chart expect? | `helm show values <chart>` |
 
 ### What You Need to Succeed with Helm
 
-1. **Strong `kubectl` skills** — you debug with `kubectl`, not `helm`
-2. **Rendered YAML inspection** — always check `helm get manifest` when things break
-3. **Values verification** — always confirm with `helm get values` before blaming the chart
-4. **Template literacy** — understanding Go template syntax (`{{ .Values.foo }}`) helps when reading error messages, but you don't need to write templates at Day One level
+The skills the layers call for, from most used to least:
+
+1. **`kubectl`** - most problems surface in running resources, and Helm has no commands for those
+2. **Reading rendered YAML** - `helm get manifest` shows what really reached the cluster
+3. **Checking applied values** - `helm get values` before assuming the chart is wrong
+4. **Reading templates** - enough Go template syntax (`{{ .Values.foo }}`) to follow an error message to its source; writing templates isn't needed at this stage
 
 !!! tip "Day One Reality Check"
-    If you're learning Kubernetes *and* Helm simultaneously, you're learning two complex systems at once. Every error requires asking: "Is this a Kubernetes problem or a Helm problem?" That judgment call takes practice. The exercises below will help you build it.
+    Learning Kubernetes and Helm at the same time means learning two systems, and every error starts with the question "is this a Kubernetes problem or a Helm problem?" The layer an error comes from answers it, and the second exercise below practices exactly that.
 
 ---
 
+## You've Completed Day One
+
+Day One covered the path from an empty namespace to a running, managed application: what Kubernetes is for, connecting with your own credentials, installing a chart with a committed values file, the commands for inspecting, upgrading and rolling back a release, and, here, how Helm produces Kubernetes objects and how to find which layer a problem is in.
+
+That's enough to install and look after a chart-based application in a development namespace, and to describe a problem to a platform team in terms they'll recognize. The Essentials tier goes beneath the chart to the objects themselves, and the most useful places to start depend on what charts you're running:
+
+- [Pods](../../essentials/pods.md), for what a Pod is and how it fails
+- [Health Checks and Probes](../../essentials/probes.md), for the readiness checks that `--wait` and every rolling update depend on
+- [ConfigMaps and Secrets](../../essentials/config_and_secrets.md), for the configuration objects most charts create
+
 ## Practice Exercises
 
-??? question "Exercise 1: Trace Your Release"
-    Deploy any Helm release, then use the troubleshooting stack to answer these questions without looking at your `values.yaml`:
+Both exercises use the `my-web` release and `podinfo` chart.
 
-    1. What is the Deployment's `revisionHistoryLimit`?
-    2. What labels does the Service use to select Pods?
-    3. Does the rendered YAML match what `helm get values` shows?
+??? question "Exercise 1: Trace Your Release"
+    Using the troubleshooting stack, and without opening your values file, answer:
+
+    1. What readiness probe does the Deployment use?
+    2. Which labels does the Service select Pods by?
+    3. Does the rendered YAML match what `helm get values` reports?
 
     ??? tip "Solution"
-        ```bash title="Inspect rendered manifest"
-        # Start with the rendered manifest
-        helm get manifest <release-name>
+        ```bash title="Inspect the rendered manifest"
+        # 1. The readiness probe, from the rendered Deployment
+        helm get manifest my-web | grep -A 8 "readinessProbe"
 
-        # Extract specific sections:
-        helm get manifest <release-name> | grep -A 5 "revisionHistoryLimit"
-        helm get manifest <release-name> | grep -A 10 "kind: Service"
+        # 2. The Service's selector
+        helm get manifest my-web | grep -A 30 "kind: Service" | grep -A 1 "selector:"
+        #   selector:
+        #     app.kubernetes.io/name: my-web-podinfo
 
-        # Cross-reference with your values:
-        helm get values <release-name> --all
+        # 3. Your values, then the full set the templates used
+        helm get values my-web
+        helm get values my-web --all
         ```
 
-        If the manifest reflects what you expect from your values, the rendering is correct. If something looks wrong, the problem is either in your values or in the chart templates.
+        If the manifest reflects your values (two or three replicas, your `ui.message` in the container's environment as `PODINFO_UI_MESSAGE`), rendering did what you expected. If it doesn't, the problem is in your values or in the chart's templates.
 
 ??? question "Exercise 2: Simulate and Trace a Misconfiguration"
-    Deploy nginx from Bitnami. Then introduce a misconfiguration: set `service.type: InvalidType` in your `values.yaml` and run `helm upgrade --dry-run`. Read the error and identify which layer it came from.
+    Preview three broken upgrades of `my-web` with `--dry-run=server`, which changes nothing, and work out which layer stops each one:
+
+    1. `service.type: InvalidType`
+    2. `resources.requests.memory: lots`
+    3. `image.tag: "0.0.0-missing"` (a tag that doesn't exist)
+
+    Add each to a copy of your values file, one at a time.
 
     ??? tip "Solution"
-        ```bash title="Simulate misconfiguration with dry-run"
-        # First deploy
-        helm install trace-test bitnami/nginx -f values.yaml
-
-        # Set service.type: InvalidType in values.yaml, then:
-        helm upgrade trace-test bitnami/nginx -f values.yaml --dry-run
-
-        # For service.type: InvalidType, you'll see a Kubernetes validation error —
-        # the value passes through template rendering fine (it's just a string),
-        # but the Kubernetes API rejects the rendered manifest because InvalidType
-        # is not a recognized Service type.
-        #
-        # To see a template rendering error instead, try omitting a required value
-        # (e.g., delete image.tag from values.yaml) — that fails before K8s even sees it.
+        ```bash title="Preview a broken upgrade"
+        helm upgrade my-web oci://ghcr.io/stefanprodan/charts/podinfo \
+          --version 7.0.0 -f broken-values.yaml --dry-run=server --hide-secret
         ```
 
-        Recognizing which layer an error comes from is the core troubleshooting skill for Helm. `service.type: InvalidType` always fails at the Kubernetes validation layer — the template renders successfully, K8s rejects the output.
+        1. **`InvalidType` stops at the values layer.** `podinfo`'s schema only allows `ClusterIP`, `NodePort` or `LoadBalancer`, so Helm refuses before rendering anything. On a chart without a schema, the same value would render fine and be rejected by the Kubernetes API instead.
+        2. **`lots` gets through Helm and stops at the API.** The schema doesn't check resource quantities and the template copies the string straight in, so Helm renders it and sends it. The API server rejects it, with an error that includes `quantities must match the regular expression`.
+        3. **A missing tag passes every check before the cluster.** It's a valid string, and Kubernetes accepts a Deployment for any image name without checking that it exists. The dry run succeeds. Run for real, the new Pods would sit in `ImagePullBackOff`, and only `kubectl describe pod` would say why.
+
+        The third case is the reason to deploy with `--wait`: it's the only one of the three that a dry run can't catch, and `--wait` turns it into a failed upgrade instead of a silent one.
 
 ---
 
@@ -263,17 +277,17 @@ When something breaks, work backwards through the layers:
 
 | Concept | What to Know |
 |---------|-------------|
-| **Helm is a YAML generator** | It runs locally, generates Kubernetes YAML, sends it to the API, then its job is done |
-| **Standard Kubernetes resources** | Helm creates Deployments, Services, etc. — the same resources `kubectl apply` would create |
-| **Release tracking** | Helm stores each revision as a Kubernetes Secret — never delete these manually |
+| **Helm is a YAML generator** | It checks values, renders templates on your machine, sends the YAML to the API, and records what it sent |
+| **Standard Kubernetes resources** | A release creates the same Deployments and Services `kubectl apply` would |
+| **Release tracking** | One Secret per revision in the namespace; never edit them, and treat read access to them as access to every value |
 | **Troubleshooting order** | Running resources → Rendered YAML → Applied values → Template logic |
-| **`kubectl` for debugging** | After Helm deploys, `kubectl` is your investigation tool |
+| **`kubectl` for debugging** | Once the YAML reaches the cluster, investigation is a `kubectl` job |
 
 ## What's Next?
 
-Day One is complete. Now it's time to understand the building blocks that Helm has been creating for you.
+The Helm path ends here. Essentials goes beneath the chart, one object at a time, starting with what every chart ultimately runs:
 
-**[Essentials: Core Primitives](../../essentials/overview.md)** — Deep dive into Pods, Services, and the other fundamental Kubernetes resources. You've deployed them; now you'll understand exactly how they work.
+**[Essentials: Core Primitives](../../essentials/overview.md)** - Pods, Services, ConfigMaps and Secrets, Namespaces and Labels, worked with directly as YAML. Start with **[Pods](../../essentials/pods.md)**.
 
 ---
 
@@ -281,36 +295,19 @@ Day One is complete. Now it's time to understand the building blocks that Helm h
 
 ### Official Documentation
 
-- [Helm Architecture](https://helm.sh/docs/topics/architecture/) - How Helm works internally
-- [Chart Templates Guide](https://helm.sh/docs/chart_template_guide/) - Go templating in Helm charts
-- [Helm Provenance and Integrity](https://helm.sh/docs/topics/provenance/) - Verifying chart authenticity
+- [Introduction to Helm](https://helm.sh/docs/intro/introduction/) - What Helm is made of: the client, the library, and charts
+- [Chart Template Guide](https://helm.sh/docs/chart_template_guide/) - Go templating in Helm charts
+- [Helm Provenance and Integrity](https://helm.sh/docs/topics/provenance/) - Verifying that a chart is what its author published
 
 ### Deep Dives
 
 - [Helm Chart Best Practices](https://helm.sh/docs/chart_best_practices/) - Writing and using charts effectively
-- [Debugging Templates](https://helm.sh/docs/chart_template_guide/debugging/) - Official guide to template debugging with `--dry-run` and `--debug`
+- [Debugging Templates](https://helm.sh/docs/chart_template_guide/debugging/) - The official guide to finding template errors
+- [Storage backends](https://helm.sh/docs/topics/advanced/#storage-backends) - The release Secrets in detail, and the ConfigMap and SQL alternatives
 
 ### Related Articles
 
-- [Essential Helm Commands](commands.md) - The commands that interact with each layer
+- [Essential Helm Commands](commands.md) - The commands that inspect each layer
 - [Your First Helm Deployment](first_deploy.md) - The hands-on deployment workflow
-- [YAML on the Python Site](https://python.bradpenney.io/essentials/yaml/) - YAML syntax reference if the values format feels unfamiliar
-
----
-
-## You've Completed Day One
-
-You arrived knowing that Kubernetes existed. You leave knowing how to connect to a cluster, deploy an application, manage its lifecycle, and understand what's actually running.
-
-Whether you took the `kubectl` path (writing YAML directly) or the Helm path (using chart templates), the destination is the same: **running Pods, stable Services, and the confidence to deploy and debug.**
-
-**Look at what you've built:**
-
-- Connected to your company's cluster with proper authentication
-- Deployed an application and verified it running
-- Learned to read and investigate the resources you created
-- Understood how Helm generates and tracks Kubernetes resources
-- Practiced the troubleshooting workflow from symptoms to root cause
-
-This is the foundation. Everything in the Essentials tier and beyond builds directly on these skills.
-
+- [Understanding What Happened](../kubectl/understanding.md) - The Deployment, ReplicaSet, Pod and Service hierarchy in depth
+- [Reading and Modifying YAML in Python](https://python.bradpenney.io/essentials/yaml/) - YAML syntax, if the values format is unfamiliar

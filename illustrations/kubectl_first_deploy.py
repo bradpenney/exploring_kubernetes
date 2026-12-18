@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figures for docs/day_one/kubectl/first_deploy.md.
 
-The manifest in the article: a Deployment named nginx-deployment, replicas: 2,
+The manifest in the article: a Deployment named my-first-app, replicas: 2,
 image nginx:1.21, label app: nginx; a Service selecting app: nginx.
 
 1. what_apply_creates.svg: kubectl apply creates one object; the Deployment
@@ -58,11 +58,11 @@ def what_apply_creates():
     parts.append(text(150, 175, "you send one file", 12, MUTED, italic=True))
     parts.append(f'<line x1="255" y1="123" x2="350" y2="123" stroke="{AMBER}" stroke-width="3" marker-end="url(#arrow)"/>')
 
-    parts += slab(470, 160, 200, "Deployment", "nginx-deployment", SLATE_MID)
+    parts += slab(470, 160, 200, "Deployment", "my-first-app", SLATE_MID)
     parts.append(text(720, 125, "keeps 2 replicas of nginx:1.21", 12, MUTED, italic=True))
     parts.append(owns(470, 180, 470, 238))
     parts.append(text(480, 216, "creates", 11, AMBER, "start"))
-    parts += slab(470, 300, 200, "ReplicaSet", "nginx-deployment-7c5ddbdf54", "#2d3748")
+    parts += slab(470, 300, 200, "ReplicaSet", "my-first-app-7c5ddbdf54", "#2d3748")
     parts.append(text(720, 265, "keeps the Pod count at 2", 12, MUTED, italic=True))
 
     for k, px in enumerate((330, 610)):
@@ -74,7 +74,7 @@ def what_apply_creates():
     parts.append(text(470, 360, "creates", 11, AMBER))
 
     return svg(w, h, "\n".join(parts),
-               "kubectl apply sends one file. It creates a Deployment named nginx-deployment, which keeps 2 replicas "
+               "kubectl apply sends one file. It creates a Deployment named my-first-app, which keeps 2 replicas "
                "of nginx:1.21. The Deployment creates a ReplicaSet, which keeps the Pod count at 2, and the "
                "ReplicaSet creates Pod 1 and Pod 2, each running an nginx container.")
 

@@ -73,7 +73,7 @@ def read_only():
     parts.append(text(574, 392, "built-in docs for any field", 11, TEXT, "start", italic=True))
     parts.append(text(cx, 435, "Safe to run as often as you like", 12, GREEN, weight="bold"))
     return svg(w, h, "\n".join(parts),
-               "A Pod in the centre with four read-only commands around it. kubectl get lists what exists and "
+               "A Pod in the center with four read-only commands around it. kubectl get lists what exists and "
                "whether it is running. kubectl describe shows the detail plus recent events. kubectl logs shows "
                "what the application printed. kubectl explain gives built-in documentation for any field. None of "
                "them change anything, so they are safe to run as often as you like.")

@@ -1,42 +1,35 @@
 ---
 date: "2026-02-08 15:51"
 title: Getting Started with Kubernetes - Day One Guide
-description: Developer-focused introduction to Kubernetes. Learn what K8s is, deploy your first application, and master essential kubectl commands with confidence.
+description: Developer-focused introduction to Kubernetes. Learn what K8s is, deploy your first application, and use the everyday kubectl commands safely.
 ---
 # Day One: Getting Started with Kubernetes
 
-!!! tip "Your First Day with Kubernetes"
-    You just got access to your company's dev cluster. You have an application to deploy. You're probably thinking: *What is this? How do I use it? Will I break something?*
+!!! tip "Where Day One Starts"
+    Day One starts from a common position: access to a company's development cluster, an application to deploy, and three questions. What is this? How do I use it? Will I break something?
 
 ## Welcome to Kubernetes
 
-This is your first time working with Kubernetes, and you're probably feeling one of two ways:
-
-- **Curious:** "Everyone talks about Kubernetes. Time to see what it's about!"
-- **Nervous:** "I just got cluster access and need to deploy my app. No idea where to start..."
-
-**Both are valid. You're in the right place.**
-
-This guide is for application developers who need to deploy their code to a Kubernetes cluster. Not infrastructure engineers (yet)—just developers who need to ship their applications.
+Day One answers those three questions. It covers the part of Kubernetes you need to deploy and debug your own application on a cluster someone else runs. Building and operating clusters comes later, in the higher tiers.
 
 !!! info "What You'll Learn"
     By the end of Day One, you'll know how to:
 
     - **Understand Kubernetes** - What it is, why your company uses it, what problem it solves
     - **Connect to your cluster** - Authentication, contexts, and namespaces
-    - **Deploy your first application** - From container image to running pods
+    - **Deploy your first application** - From container image to running Pods
     - **Use essential commands** - The tools you'll use daily for deployment and troubleshooting
     - **Understand what you just did** - What actually happens when you deploy
     - **Explore safely** - Read-only vs. destructive operations, troubleshooting basics
 
 ## Your First Day: The Journey
 
-Day One offers two paths depending on how your team works with Kubernetes:
+Day One offers two paths, depending on how your team works with Kubernetes:
 
-- **kubectl Path (From Scratch)**: Write YAML manifests manually and deploy with `kubectl apply` commands
-- **Helm Path (Package Manager)**: Use packaged charts, deploy with `helm install`, and customize through a values file instead of raw YAML
+- **kubectl Path (From Scratch)**: Write YAML manifests (plain-text files describing what should run) and deploy them with `kubectl apply`, using the standard Kubernetes command-line tool
+- **Helm Path (Package Manager)**: Helm installs prepackaged bundles of manifests called *charts*. You deploy with `helm install` and customize through a values file instead of editing the manifests
 
-Both paths follow a similar pattern and reach the same destination—a deployed application. The difference is in the tools you use. The map below shows where they split and where they meet again:
+Both paths follow the same pattern and reach the same destination: a running application. Only the tools in the middle differ. The map below shows where the paths split and where they meet again:
 
 <figure markdown>
 ![A route map of the two Day One paths. Both start the same way: get credentials from your platform team, then connect with a kubeconfig context and check your namespace, which Helm uses too. The route then forks. The kubectl path writes the YAML and runs kubectl apply. The Helm path installs the helm CLI and runs helm install with a chart. Both rejoin to watch the Pods start with kubectl get pods and read them with kubectl logs, ending at a running application.](../images/day_one_overview/two_paths.svg){ width="900" }
@@ -45,52 +38,34 @@ Both paths follow a similar pattern and reach the same destination—a deployed 
 
 ## Understanding Your Context
 
-This guide is written for a specific situation—one that's incredibly common but rarely addressed directly in Kubernetes tutorials.
+Many Kubernetes tutorials begin by building a cluster on a laptop. Day One begins with a cluster that already exists and is run by someone else.
 
 <div class="grid cards" markdown>
 
--   :material-account-check: **Your Setup**
+-   :material-account-check: **What Day One Assumes**
 
     ---
 
-    **You have:**
+    **In place before you start:**
 
-    - A containerized application (Docker image in a registry)
-    - Cluster access configured (IT/ops gave you credentials)
-    - Access to a development Kubernetes cluster (real cluster, not minikube)
-    - A namespace you can deploy to
-    - Basic understanding that containers exist
-    - Either `kubectl` for manual YAML or Helm charts from your CI/CD pipeline
+    - A containerized application: a container image stored in a registry (a server that hosts images)
+    - Credentials for a shared development cluster, usually issued by a platform or operations team
+    - A namespace you're allowed to deploy into (a namespace is a named partition of the cluster; [Getting kubectl Access](kubectl/access.md) explains them)
+    - For the Helm path, the chart your team or pipeline uses
 
-    **You don't have:**
+    **Not needed:**
 
-    - Deep Kubernetes knowledge (that's why you're here!)
-    - Infrastructure or ops responsibilities (yet)
-    - A cluster to manage (you're using an existing one)
-    - Command line confidence (we'll fix that)
+    - Any Kubernetes knowledge
+    - Your own cluster, or any cluster administration
+    - Much command-line experience; every command is shown and explained
 
-    **You are:**
-
-    - An application developer
-    - Possibly intimidated by the terminal
-    - Responsible for getting your app running in dev/staging
-    - Learning Kubernetes because your company adopted it
-
--   :material-account-group: **The Team Reality**
+-   :material-flag-checkered: **What Day One Delivers**
 
     ---
 
-    Let's be honest about what's probably happening at your company:
+    The working knowledge to deploy your own application, check that it's healthy, read its logs when something fails, and undo a bad change.
 
-    - **Your manager said "we're using Kubernetes now"** but doesn't know how it works either
-    - **Your teammates are figuring this out alongside you** - nobody on the team is a Kubernetes expert
-    - **The platform/ops team gave you access** but can't hand-hold through every deployment
-    - **Nobody expects you to become a Kubernetes expert** - just functional enough to deploy your app
-    - **You're learning by necessity, not choice** - this wasn't on your career roadmap, but here you are
-
-    **This guide gets you unblocked.** Not certified, not expert-level—just competent enough to ship code and debug when things break.
-
-    **You're not alone.** Thousands of application developers are in the exact same situation: handed cluster credentials and told "figure it out." This guide is for all of you.
+    It isn't certification preparation, and it doesn't make you the person who runs the cluster. The [Essentials](../essentials/overview.md) tier starts where Day One stops, with how each piece works and why it's designed that way.
 
 </div>
 
@@ -98,18 +73,18 @@ This guide is written for a specific situation—one that's incredibly common bu
 
 ## Common Developer Scenarios
 
-Why are you really here? Probably one of these situations (examples show both paths):
+Most Day One work falls into five tasks. Each tab shows what the task involves on both paths:
 
 === ":material-rocket-launch: Deploy My App to Dev"
 
-    **Your situation:** QA needs to test your latest build. You have a Docker image. Now what?
+    **Your situation:** The QA (quality assurance) team needs to test your latest build. You have a container image. Now what?
 
     === "kubectl Path"
 
         **What you need to learn:**
 
-        - How to write a deployment YAML (or modify the existing one)
-        - `kubectl apply -f deployment.yaml` - push your changes
+        - How to write a Deployment manifest (or modify the existing one)
+        - `kubectl apply -f deployment.yaml` - send it to the cluster
         - `kubectl get pods` - verify it's running
         - `kubectl rollout status` - watch the deployment happen
 
@@ -117,12 +92,12 @@ Why are you really here? Probably one of these situations (examples show both pa
 
         **What you need to learn:**
 
-        - How to customize your chart's `values.yaml` file
-        - `helm install my-app ./chart` - deploy your application
-        - `kubectl get pods` - verify it's running (same as kubectl path!)
+        - How to write a values file that holds your settings for the chart
+        - `helm install my-app ./chart -f values-dev.yaml --wait` - deploy your application and wait until it's ready
+        - `kubectl get pods` - verify it's running (the same command as on the kubectl path)
         - `helm status my-app` - check deployment status
 
-    **Day One gets you here.** By the end, you'll deploy confidently.
+    **Covered in:** [Your First Deployment](kubectl/first_deploy.md) and [Your First Helm Deployment](helm/first_deploy.md).
 
 === ":material-bug: Check Logs When Bug Reported"
 
@@ -136,21 +111,21 @@ Why are you really here? Probably one of these situations (examples show both pa
     - `kubectl describe pod pod-name-xyz` - see why it crashed
 
     !!! info "Both Paths Use kubectl for Debugging"
-        Even Helm users rely on `kubectl` commands for troubleshooting. Helm deploys resources, but you inspect and debug them with kubectl.
+        Helm users rely on `kubectl` for troubleshooting too. Helm creates the resources, but they're ordinary Kubernetes objects, and `kubectl` is how you inspect them.
 
-    **Essential Commands teaches this.** Debugging becomes routine.
+    **Covered in:** [Essential kubectl Commands](kubectl/commands.md).
 
 === ":material-cog: Update Environment Variable"
 
-    **Your situation:** Need to point to a different database, change an API key, or update a config value.
+    **Your situation:** The app needs to point at a different service, use a replacement API key, or pick up a changed setting.
 
     === "kubectl Path"
 
         **What you need to learn:**
 
-        - ConfigMaps and Secrets (where config lives)
+        - ConfigMaps and Secrets (the Kubernetes objects that hold settings and sensitive values)
         - How to update them with `kubectl apply`
-        - How to restart your deployment to pick up changes
+        - Why Pods that read them as environment variables need a restart to see the change
         - How to verify the new value is being used
 
     === "Helm Path"
@@ -158,21 +133,21 @@ Why are you really here? Probably one of these situations (examples show both pa
         **What you need to learn:**
 
         - How values flow from `values.yaml` to ConfigMaps/Secrets
-        - Update `values.yaml` with new configuration
-        - Run `helm upgrade my-app ./chart` to apply changes
+        - Update your values file with the new configuration, and commit it
+        - Run `helm upgrade my-app ./chart -f values-dev.yaml --wait` to apply the change
         - How to verify the new value is being used
 
-    **Essentials: ConfigMaps and Secrets covers this.** Configuration management made clear.
+    **Covered in:** [ConfigMaps and Secrets](../essentials/config_and_secrets.md), in Essentials.
 
 === ":material-undo: Roll Back Bad Deploy"
 
-    **Your situation:** You deployed something and now dev is broken. You need to undo it. Fast.
+    **Your situation:** A deploy broke the dev environment, and the previous version needs to come back quickly.
 
     === "kubectl Path"
 
         **What you need to learn:**
 
-        - `kubectl rollout undo deployment/yourapp` - instant rollback
+        - `kubectl rollout undo deployment/yourapp` - roll back to the previous version
         - `kubectl rollout history` - see what versions exist
         - How to verify you're back to the working version
 
@@ -180,21 +155,21 @@ Why are you really here? Probably one of these situations (examples show both pa
 
         **What you need to learn:**
 
-        - `helm rollback my-app` - instant rollback to previous release
+        - `helm rollback my-app` - roll back to the previous release
         - `helm history my-app` - see all release versions
         - How to verify you're back to the working version
 
-    **Day One and the Efficiency tier cover this.** Rollbacks become your safety net.
+    **Covered in:** [Essential kubectl Commands](kubectl/commands.md) and [Essential Helm Commands](helm/commands.md), then in depth in [Deployments](../essentials/deployments.md).
 
 === ":material-scale-balance: Scale Up for Load Testing"
 
-    **Your situation:** Performance team wants to load test. You need more instances running.
+    **Your situation:** A load test needs more copies of the app running.
 
     === "kubectl Path"
 
         **What you need to learn:**
 
-        - Edit `replicas:` in your YAML and `kubectl apply` — scaling declaratively
+        - Edit `replicas:` in your YAML and run `kubectl apply` (scaling by changing the file, so the file stays the record of what runs)
         - How to verify all replicas are running
         - How to scale back down when done
 
@@ -202,14 +177,14 @@ Why are you really here? Probably one of these situations (examples show both pa
 
         **What you need to learn:**
 
-        - Update `replicas: 10` in your `values.yaml`
-        - Run `helm upgrade my-app ./chart` to apply new scale
+        - Set the replica count in your values file (most charts call it `replicaCount`)
+        - Run `helm upgrade my-app ./chart -f values-dev.yaml --wait` to apply the new scale
         - How to verify all replicas are running
         - Update values and upgrade again to scale back down
 
-    **Efficiency: Deployments covers scaling.** It's easier than you think.
+    **Covered in:** [Deployments](../essentials/deployments.md), in Essentials.
 
-**Sound familiar?** These are the real-world tasks you'll master. Not theoretical Kubernetes architecture—practical skills for shipping code.
+Each of these is a practical task, and Day One teaches the parts of Kubernetes they need. Architecture comes in Essentials, where these tasks give it something concrete to explain.
 
 ---
 
@@ -236,8 +211,8 @@ Not sure which path to choose? Use these criteria to decide:
 
     **Choose this if:**
 
-    - Your CI/CD pipeline generates Helm charts for you
-    - You need to deploy vendor charts (Prometheus, Grafana, Redis, etc.)
+    - Your CI/CD pipeline (the automated build-and-deploy system) deploys with a Helm chart
+    - You need to install vendor software from its published chart (Prometheus, Grafana, Redis)
     - Your team standardizes on Helm for all deployments
     - You were told "just run `helm install`"
 
@@ -248,9 +223,14 @@ Not sure which path to choose? Use these criteria to decide:
 ## The Articles
 
 ### Shared Foundation
+
+Both paths begin with one shared article:
+
 - :material-help-circle: **[What Is Kubernetes and Why?](what_is_kubernetes.md)** - Understand the problem Kubernetes solves.
 
 === "kubectl Path (From Scratch)"
+
+    The kubectl path writes every manifest by hand, so you see each field Kubernetes uses.
 
     <div class="grid cards" markdown>
 
@@ -261,7 +241,7 @@ Not sure which path to choose? Use these criteria to decide:
       Deploy a simple application from a YAML file.
 
     - :material-console: **[Essential kubectl Commands](kubectl/commands.md)**
-      The 10 commands you'll use every single day.
+      The commands you'll use most, and which ones change things.
 
     - :material-lightbulb: **[Understanding What Happened](kubectl/understanding.md)**
       Learn about Pods, ReplicaSets, and how they fit together.
@@ -270,7 +250,7 @@ Not sure which path to choose? Use these criteria to decide:
 
 === "Helm Path (Package Manager)"
 
-    The Helm path focuses on using a package manager rather than writing raw YAML. It's the standard for teams that use CI/CD pipelines or vendor-provided software.
+    The Helm path uses a package manager in place of hand-written YAML. Helm is common for installing vendor software, and many pipelines deploy with it, so it's often the first tool a developer is handed.
 
     <div class="grid cards" markdown>
 
@@ -284,7 +264,7 @@ Not sure which path to choose? Use these criteria to decide:
 
     - :material-console: **[Essential Helm Commands](helm/commands.md)**
 
-      Master `helm list`, `helm history`, `helm upgrade`, `helm rollback`, and release management.
+      Use `helm list`, `helm history`, `helm upgrade` and `helm rollback` to manage releases.
 
     - :material-lightbulb: **[Understanding What Helm Created](helm/understanding.md)**
 
@@ -292,52 +272,43 @@ Not sure which path to choose? Use these criteria to decide:
 
     </div>
 
-!!! success "Day One Paths Available"
-    **kubectl Path:** Complete! All four articles published.
-
-    **Helm Path:** Complete! All four articles published.
-
-    Start with **[What Is Kubernetes?](what_is_kubernetes.md)** then choose your path!
-
 ---
 
 ## The Philosophy
 
-Throughout Day One, we emphasize **safety and confidence**. You're working on a shared development cluster:
+Throughout Day One, the emphasis is on **safety and confidence**. A development cluster is usually shared, so it helps to know from the start which commands only look and which ones change things:
 
 !!! tip "Read-Only Commands Are Safe"
 
-    These commands won't hurt anything—explore freely:
+    These commands only read, so they can't change anything:
 
     - `kubectl get` - See what's running
     - `kubectl describe` - Inspect resources
     - `kubectl logs` - Read application logs
     - `kubectl explain` - Get documentation
 
+Every command in Day One carries a label saying which kind it is.
+
 !!! warning "Some Commands Need Care"
 
-    These commands modify or delete resources—use with namespace awareness:
+    These commands create, change or delete resources, so check which namespace they'll act on before running them:
 
-    - `kubectl apply` - Creates/updates resources (stay in your namespace!)
-    - `kubectl delete` - Removes resources (yours, hopefully!)
+    - `kubectl apply` - Creates or updates resources
+    - `kubectl delete` - Removes resources, and there's no undo
 
-    **We'll clearly label which is which** throughout the articles.
+The namespace is what keeps that care manageable. Companies commonly give each developer or team a namespace of their own (named something like `dev-yourname` or `team-frontend-dev`), and your permissions usually stop at its edge:
 
-!!! info "Your Namespace Is Your Sandbox"
+- **Your namespace** is where you create and delete your own work
+- **Other namespaces** are off-limits unless you've been given access
+- **Production namespaces** hold what customers use; a mistake there is an outage
 
-    Your company likely gave you a namespace (like `dev-yourname` or `team-frontend-dev`). Think of it as your personal workspace:
-
-    - **You can create/delete freely in YOUR namespace**
-    - **Other namespaces are off-limits** (unless you're explicitly given access)
-    - **Production namespaces require extra caution** (healthy respect for production!)
-
-    We'll teach you to always check which namespace you're working in.
+Day One shows how to check which namespace a command will use, every time.
 
 ---
 
 ## Our Teaching Approach
 
-Day One focuses on **practical, immediate needs**—the skills you need to deploy your application today.
+Day One focuses on **practical, immediate needs**: what it takes to deploy your application today.
 
 <div class="grid cards" markdown>
 
@@ -347,7 +318,7 @@ Day One focuses on **practical, immediate needs**—the skills you need to deplo
 
     **The "Why"** — Why Kubernetes exists, why this command, why it matters
 
-    **Real Scenarios** — "You need to deploy your app to dev" not abstract theory
+    **Real Scenarios** — Deploying an app to dev, not abstract theory
 
     **Finding Answers** — How to help yourself when stuck (`kubectl explain`, `describe`, `logs`)
 
@@ -359,14 +330,10 @@ Day One focuses on **practical, immediate needs**—the skills you need to deplo
 
 ## What's Next?
 
-Once you're comfortable deploying applications and troubleshooting them, you're ready for **Essentials: Core Primitives**. That's where you'll dive deeper into Pods, Services, ConfigMaps, and the fundamental building blocks of Kubernetes—regardless of whether you deployed them with kubectl or Helm.
-
-But first, let's get you deploying applications. That's what Day One is all about.
+Once deploying and troubleshooting feel routine, the next step is **[Essentials](../essentials/overview.md)**. It explains how Pods, Services, ConfigMaps and the other building blocks work, whichever tool deployed them.
 
 ---
 
 ## Ready?
 
-Start with **[What Is Kubernetes and Why?](what_is_kubernetes.md)** to understand what you're working with and why it matters.
-
-Your journey from intimidated app developer to confident Kubernetes user starts here. Let's get you deploying.
+Start with **[What Is Kubernetes and Why?](what_is_kubernetes.md)**, which explains the problem Kubernetes solves before any commands appear.
