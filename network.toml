@@ -1,0 +1,9 @@
+# This site's place in the bradpenney.io network. exploring-toolkit network build
+# turns it, with the toolkit's site registry, into snippets/network.md.
+id = "kubernetes"
+
+[reasons]  # why this site links each sibling on its track; others use the registry blurb
+containers = "what a container is, before Kubernetes schedules it"
+gitops = "how changes reach a production cluster from Git"
+linux = "the kernel features (namespaces, cgroups) every container runs on"
+networking = "how traffic reaches Services and Ingress on the wire"

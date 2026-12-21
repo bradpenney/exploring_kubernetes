@@ -91,12 +91,7 @@ A Deep Dive follows one topic from its first article to its last without leaving
 
 ## Part of the BradPenney.io Network
 
-This site is part of a family of progressive technical learning resources:
-
-- [Exploring Containers](https://containers.bradpenney.io) — what a container is, before Kubernetes schedules it
-- [Exploring GitOps](https://gitops.bradpenney.io) — how changes reach a production cluster from Git
-- [Exploring Linux](https://linux.bradpenney.io) — the kernel features (namespaces, cgroups) every container runs on
-- [Exploring Networking](https://networking.bradpenney.io) — how traffic reaches Services and Ingress on the wire
+--8<-- "snippets/network.md"
 
 ## Subscribe by RSS
 
