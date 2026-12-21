@@ -22,7 +22,7 @@ description: "How kube-scheduler picks a Node: filtering, scoring, taints, affin
 
         [Start the deep dive →](../essentials/architecture.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 13 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 13 of 16
 
         ---
 

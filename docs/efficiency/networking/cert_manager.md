@@ -22,11 +22,11 @@ description: "Issuers, Certificates and one Gateway annotation: how cert-manager
 
         [Start the deep dive →](../../essentials/loadbalancer_services.md)
 
-    -   :material-server-network: __Put Your Kubernetes App on the Internet__ — step 10 of 13
+    -   :material-server-network: __Put Your Kubernetes App on the Internet__ — step 11 of 13
 
         ---
 
-        ← [Kubernetes Ingress: Reading the Front Door You Inherit](https://k8s.bradpenney.io/essentials/ingress/) · **you are here** · [Pointing Your Domain at the Cluster with external-dns](https://k8s.bradpenney.io/efficiency/networking/external_dns/) →
+        ← [Automating TLS Certificates: ACME and Let's Encrypt](https://networking.bradpenney.io/efficiency/tls/certificate_management/) · **you are here** · [Pointing Your Domain at the Cluster with external-dns](https://k8s.bradpenney.io/efficiency/networking/external_dns/) →
 
         [Start the pathway →](https://bradpenney.io/pathways/cluster-to-internet)
 

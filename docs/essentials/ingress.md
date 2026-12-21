@@ -26,7 +26,7 @@ description: "Every existing cluster still routes through Ingress. Read rules, p
 
         ---
 
-        ← [Gateway API: Gateways and HTTPRoutes with Traefik](https://k8s.bradpenney.io/efficiency/networking/gateway_api/) · **you are here** · [cert-manager: Certificates as Cluster Resources](https://k8s.bradpenney.io/efficiency/networking/cert_manager/) →
+        ← [Gateway API: Gateways and HTTPRoutes with Traefik](https://k8s.bradpenney.io/efficiency/networking/gateway_api/) · **you are here** · [Automating TLS Certificates: ACME and Let's Encrypt](https://networking.bradpenney.io/efficiency/tls/certificate_management/) →
 
         [Start the pathway →](https://bradpenney.io/pathways/cluster-to-internet)
 

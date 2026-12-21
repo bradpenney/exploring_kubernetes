@@ -22,7 +22,7 @@ description: "The last manual step, automated: external-dns turns HTTPRoutes int
 
         [Start the deep dive →](../../essentials/loadbalancer_services.md)
 
-    -   :material-server-network: __Put Your Kubernetes App on the Internet__ — step 11 of 13
+    -   :material-server-network: __Put Your Kubernetes App on the Internet__ — step 12 of 13
 
         ---
 

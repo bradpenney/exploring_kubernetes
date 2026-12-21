@@ -22,7 +22,7 @@ description: "Requests and limits explained the way they behave in the kernel, i
 
         [Start the deep dive →](deployments.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 14 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 14 of 16
 
         ---
 

@@ -22,7 +22,7 @@ description: "How kubelet talks to containerd or CRI-O through the CRI: the inte
 
         [Start the deep dive →](../essentials/architecture.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 12 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 12 of 16
 
         ---
 

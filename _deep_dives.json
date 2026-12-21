@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "architecture",
+    "title": "Architecture",
+    "icon": ":material-sitemap:",
+    "steps": [
+      {
+        "title": "How a Kubernetes Cluster Is Built",
+        "path": "essentials/architecture.md"
+      },
+      {
+        "title": "The CRI: How kubelet Talks to Container Runtimes",
+        "path": "efficiency/container_runtime.md"
+      },
+      {
+        "title": "The Kubernetes Scheduler: How a Pod Picks a Node",
+        "path": "efficiency/scheduler.md"
+      }
+    ]
+  },
+  {
+    "slug": "core-primitives",
+    "title": "Core Primitives",
+    "icon": ":material-cube-outline:",
+    "steps": [
+      {
+        "title": "Pods Deep Dive",
+        "path": "essentials/pods.md"
+      },
+      {
+        "title": "Services - Stable Networking for Pods",
+        "path": "essentials/services.md"
+      },
+      {
+        "title": "ConfigMaps and Secrets",
+        "path": "essentials/config_and_secrets.md"
+      },
+      {
+        "title": "Namespaces",
+        "path": "essentials/namespaces.md"
+      },
+      {
+        "title": "Labels and Selectors",
+        "path": "essentials/labels_selectors.md"
+      }
+    ]
+  },
+  {
+    "slug": "networking",
+    "title": "Networking",
+    "icon": ":material-lan:",
+    "steps": [
+      {
+        "title": "LoadBalancer Services: From Cloud to Bare Metal",
+        "path": "essentials/loadbalancer_services.md"
+      },
+      {
+        "title": "Kubernetes Ingress: Reading the Front Door You Inherit",
+        "path": "essentials/ingress.md"
+      },
+      {
+        "title": "Gateway API with Traefik: The Standard Front Door",
+        "path": "efficiency/networking/gateway_api.md"
+      },
+      {
+        "title": "cert-manager: Certificates as Cluster Resources",
+        "path": "efficiency/networking/cert_manager.md"
+      },
+      {
+        "title": "Pointing Your Domain at the Cluster with external-dns",
+        "path": "efficiency/networking/external_dns.md"
+      }
+    ]
+  },
+  {
+    "slug": "workloads",
+    "title": "Workloads",
+    "icon": ":material-rocket-launch-outline:",
+    "steps": [
+      {
+        "title": "Deployments",
+        "path": "essentials/deployments.md"
+      },
+      {
+        "title": "ReplicaSets Under the Hood",
+        "path": "essentials/replicasets.md"
+      },
+      {
+        "title": "Jobs and CronJobs",
+        "path": "essentials/jobs_cronjobs.md"
+      },
+      {
+        "title": "Resource Requests and Limits",
+        "path": "essentials/resource_requests_limits.md"
+      },
+      {
+        "title": "Health Checks and Probes",
+        "path": "essentials/probes.md"
+      }
+    ]
+  }
+]

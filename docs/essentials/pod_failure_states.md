@@ -14,7 +14,7 @@ description: "What CrashLoopBackOff, Pending, ImagePullBackOff and OOMKilled mea
 
     <div class="grid cards" markdown>
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 15 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 15 of 16
 
         ---
 

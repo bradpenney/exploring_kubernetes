@@ -22,7 +22,7 @@ description: "A working model of a Kubernetes cluster: the control plane that de
 
         [Start the deep dive →](architecture.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 11 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 11 of 16
 
         ---
 
