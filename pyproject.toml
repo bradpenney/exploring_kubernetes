@@ -28,7 +28,7 @@ optional = true
 [tool.poetry.group.toolkit.dependencies]
 # Shared exploring_* tools (the generated network section and the cross-site
 # link check), pinned to a release: poetry install --with toolkit
-exploring-toolkit = { git = "https://github.com/bradpenney/exploring_toolkit.git", tag = "v0.3.0" }
+exploring-toolkit = { git = "https://github.com/bradpenney/exploring_toolkit.git", tag = "v0.4.0" }
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

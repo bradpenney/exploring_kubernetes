@@ -19,8 +19,9 @@ jobs:
           python-version: "3.15"
       - run: pipx install poetry
       - run: poetry install --with toolkit
-      # Fail before deploying if the network section is stale, or a link to another site is broken.
+      # Fail before deploying if the network section or brand layer is stale, or a link to another site is broken.
       - run: poetry run exploring-toolkit network check .
+      - run: poetry run exploring-toolkit brand check .
       - run: poetry run mkdocs build --strict
       - run: poetry run exploring-toolkit links check site
       - run: poetry run mkdocs gh-deploy --force
