@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A Pod is placed in three steps. Filtering starts from all six nodes and removes the three that cannot run it: one without enough CPU left, one with a taint the Pod doesn't tolerate, and one whose labels don't match its nodeSelector. Scoring ranks the three feasible nodes, here 87, 64 and 52. Bind writes the winner, node-4, into the Pod's nodeName. If no node survives filtering, the Pod stays Pending. The scores are illustrative.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Filter out who can't, score who can, bind the winner</text>
+<polygon points="65.0,110.0 155.0,110.0 173.2,98.3 83.2,98.3" fill="#808895"/>
+<rect x="65.0" y="110.0" width="90.0" height="26.0" fill="#4a5568"/>
+<rect x="65.0" y="110.0" width="90.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,136.0 155.0,110.0 173.2,98.3 173.2,124.3" fill="#282e39"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="172.0" y="128.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-1</text>
+<polygon points="65.0,168.0 155.0,168.0 173.2,156.3 83.2,156.3" fill="#9ba6b5"/>
+<rect x="65.0" y="168.0" width="90.0" height="26.0" fill="#718096"/>
+<rect x="65.0" y="168.0" width="90.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,194.0 155.0,168.0 173.2,156.3 173.2,182.3" fill="#3e4652"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="172.0" y="186.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-2</text>
+<polygon points="65.0,226.0 155.0,226.0 173.2,214.3 83.2,214.3" fill="#808895"/>
+<rect x="65.0" y="226.0" width="90.0" height="26.0" fill="#4a5568"/>
+<rect x="65.0" y="226.0" width="90.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,252.0 155.0,226.0 173.2,214.3 173.2,240.3" fill="#282e39"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="172.0" y="244.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-3</text>
+<polygon points="65.0,284.0 155.0,284.0 173.2,272.3 83.2,272.3" fill="#9ba6b5"/>
+<rect x="65.0" y="284.0" width="90.0" height="26.0" fill="#718096"/>
+<rect x="65.0" y="284.0" width="90.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,310.0 155.0,284.0 173.2,272.3 173.2,298.3" fill="#3e4652"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="172.0" y="302.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-4</text>
+<polygon points="65.0,342.0 155.0,342.0 173.2,330.3 83.2,330.3" fill="#9ba6b5"/>
+<rect x="65.0" y="342.0" width="90.0" height="26.0" fill="#718096"/>
+<rect x="65.0" y="342.0" width="90.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,368.0 155.0,342.0 173.2,330.3 173.2,356.3" fill="#3e4652"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="172.0" y="360.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-5</text>
+<polygon points="65.0,400.0 155.0,400.0 173.2,388.3 83.2,388.3" fill="#808895"/>
+<rect x="65.0" y="400.0" width="90.0" height="26.0" fill="#4a5568"/>
+<rect x="65.0" y="400.0" width="90.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="155.0,426.0 155.0,400.0 173.2,388.3 173.2,414.3" fill="#282e39"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="172.0" y="418.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-6</text>
+<text x="110.0" y="90.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Every node</text>
+<text x="330.0" y="90.0" font-size="13" fill="#fc8181" text-anchor="middle" font-weight="bold">1 · Filtering</text>
+<text x="330.0" y="106.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">which nodes CAN run it?</text>
+<line x1="235" y1="124" x2="300" y2="124" stroke="#fc8181" stroke-width="2"/>
+<path d="M300,116 l16,16 M316,116 l-16,16" stroke="#fc8181" stroke-width="3"/>
+<text x="325.0" y="128.0" font-size="11" fill="#fc8181" text-anchor="start" font-weight="normal" font-style="italic">not enough CPU left</text>
+<line x1="235" y1="182" x2="430" y2="182" stroke="#48bb78" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="235" y1="240" x2="300" y2="240" stroke="#fc8181" stroke-width="2"/>
+<path d="M300,232 l16,16 M316,232 l-16,16" stroke="#fc8181" stroke-width="3"/>
+<text x="325.0" y="244.0" font-size="11" fill="#fc8181" text-anchor="start" font-weight="normal" font-style="italic">a taint it doesn't tolerate</text>
+<line x1="235" y1="298" x2="430" y2="298" stroke="#48bb78" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="235" y1="356" x2="430" y2="356" stroke="#48bb78" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="235" y1="414" x2="300" y2="414" stroke="#fc8181" stroke-width="2"/>
+<path d="M300,406 l16,16 M316,406 l-16,16" stroke="#fc8181" stroke-width="3"/>
+<text x="325.0" y="418.0" font-size="11" fill="#fc8181" text-anchor="start" font-weight="normal" font-style="italic">nodeSelector doesn't match</text>
+<text x="560.0" y="90.0" font-size="13" fill="#d69e2e" text-anchor="middle" font-weight="bold">2 · Scoring</text>
+<text x="560.0" y="106.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">which feasible node is BEST?</text>
+<rect x="440" y="170" width="128" height="24" rx="4" fill="#956e20"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="576.0" y="186.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-2: 64</text>
+<rect x="440" y="286" width="174" height="24" rx="4" fill="#48bb78"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="622.0" y="302.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-4: 87</text>
+<rect x="440" y="344" width="104" height="24" rx="4" fill="#956e20"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="552.0" y="360.0" font-size="11" fill="#e6e6e6" text-anchor="start" font-weight="normal">node-5: 52</text>
+<text x="780.0" y="90.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">3 · Bind</text>
+<line x1="690" y1="298" x2="720" y2="298" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="725" y="268" width="135" height="60" rx="10" fill="#1a202c" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="792.0" y="292.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal">nodeName:</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="792.0" y="312.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="normal">node-4</text>
+<text x="450.0" y="450.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">No feasible node at all? The Pod stays Pending: a scheduling failure, not a mystery. (Scores here are illustrative.)</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A client on the internet sends traffic to the external IP 203.0.113.10, which lives on a load balancer outside the Pods: a cloud load balancer, or MetalLB on bare metal. The load balancer forwards to NodePort 31672 on any node. On each node, kube-proxy's ClusterIP rules pick a Pod, which may be on another node. Each layer is built on the one below: LoadBalancer, then NodePort, then ClusterIP.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="450" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">A LoadBalancer Service is a NodePort Service with an external IP in front</text>
+<circle cx="80" cy="240" r="22" fill="url(#eball)"/>
+<text x="80.0" y="285.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">client on</text>
+<text x="80.0" y="301.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">the internet</text>
+<line x1="105" y1="240" x2="170" y2="240" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="250.5" cy="253.0" rx="76.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="180.0,204.0 300.0,204.0 321.0,190.5 201.0,190.5" fill="#897ba6"/>
+<rect x="180.0" y="204.0" width="120.0" height="44.0" fill="#574380"/>
+<rect x="180.0" y="204.0" width="120.0" height="44.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="300.0,248.0 300.0,204.0 321.0,190.5 321.0,234.5" fill="#2f2446"/>
+<text x="250.0" y="212.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Load balancer</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="250.0" y="160.0" font-size="12" fill="#9f7aea" text-anchor="middle" font-weight="normal">203.0.113.10</text>
+<text x="250.0" y="300.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the external IP lives here:</text>
+<text x="250.0" y="316.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a cloud LB, or MetalLB</text>
+<text x="250.0" y="332.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">on bare metal</text>
+<line x1="320" y1="235" x2="410" y2="160" stroke="#9f7aea" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="420" y="100" width="410" height="120" rx="12" fill="#a0aec0" fill-opacity="0.08" stroke="#a0aec0" stroke-width="2"/>
+<text x="440.0" y="122.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="bold">Node 1</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="440.0" y="144.0" font-size="11" fill="#4299e1" text-anchor="start" font-weight="normal">NodePort 31672</text>
+<rect x="560" y="110" width="110" height="100" rx="8" fill="#38b2ac" fill-opacity="0.12" stroke="#38b2ac" stroke-dasharray="5 4"/>
+<text x="615.0" y="128.0" font-size="11" fill="#38b2ac" text-anchor="middle" font-weight="bold">kube-proxy</text>
+<text x="615.0" y="144.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">ClusterIP rules</text>
+<line x1="520" y1="160" x2="555" y2="160" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="320" y1="235" x2="410" y2="350" stroke="#9f7aea" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="420" y="290" width="410" height="120" rx="12" fill="#a0aec0" fill-opacity="0.08" stroke="#a0aec0" stroke-width="2"/>
+<text x="440.0" y="312.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="bold">Node 2</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="440.0" y="334.0" font-size="11" fill="#4299e1" text-anchor="start" font-weight="normal">NodePort 31672</text>
+<rect x="560" y="300" width="110" height="100" rx="8" fill="#38b2ac" fill-opacity="0.12" stroke="#38b2ac" stroke-dasharray="5 4"/>
+<text x="615.0" y="318.0" font-size="11" fill="#38b2ac" text-anchor="middle" font-weight="bold">kube-proxy</text>
+<text x="615.0" y="334.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">ClusterIP rules</text>
+<line x1="520" y1="350" x2="555" y2="350" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<ellipse cx="764.8" cy="177.0" rx="50.8" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="720.0,142.0 790.0,142.0 809.6,129.4 739.6,129.4" fill="#6a9a7e"/>
+<rect x="720.0" y="142.0" width="70.0" height="30.0" fill="#2b7048"/>
+<rect x="720.0" y="142.0" width="70.0" height="30.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="790.0,172.0 790.0,142.0 809.6,129.4 809.6,159.4" fill="#173d27"/>
+<polygon points="744.0,138.0 766.0,138.0 774.4,132.6 752.4,132.6" fill="#f8bb54"/>
+<rect x="744.0" y="138.0" width="22.0" height="20.0" fill="#f59e0b"/>
+<rect x="744.0" y="138.0" width="22.0" height="20.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="766.0,158.0 766.0,138.0 774.4,132.6 774.4,152.6" fill="#865606"/>
+<ellipse cx="764.8" cy="367.0" rx="50.8" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="720.0,332.0 790.0,332.0 809.6,319.4 739.6,319.4" fill="#6a9a7e"/>
+<rect x="720.0" y="332.0" width="70.0" height="30.0" fill="#2b7048"/>
+<rect x="720.0" y="332.0" width="70.0" height="30.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="790.0,362.0 790.0,332.0 809.6,319.4 809.6,349.4" fill="#173d27"/>
+<polygon points="744.0,328.0 766.0,328.0 774.4,322.6 752.4,322.6" fill="#f8bb54"/>
+<rect x="744.0" y="328.0" width="22.0" height="20.0" fill="#f59e0b"/>
+<rect x="744.0" y="328.0" width="22.0" height="20.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="766.0,348.0 766.0,328.0 774.4,322.6 774.4,342.6" fill="#865606"/>
+<line x1="672" y1="160" x2="712" y2="160" stroke="#38b2ac" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="672" y1="350" x2="712" y2="350" stroke="#38b2ac" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M672,172 C700,230 705,290 718,325" fill="none" stroke="#38b2ac" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="708.0" y="250.0" font-size="10" fill="#38b2ac" text-anchor="start" font-weight="normal" font-style="italic">may pick a Pod</text>
+<text x="708.0" y="263.0" font-size="10" fill="#38b2ac" text-anchor="start" font-weight="normal" font-style="italic">on another node</text>
+<text x="450.0" y="450.0" font-size="12" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Each layer is built on the one below: LoadBalancer → NodePort → ClusterIP</text>
+</svg>

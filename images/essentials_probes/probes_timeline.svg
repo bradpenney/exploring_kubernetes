@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A timeline. First the startup probe checks until it passes once, giving a slow-booting app time; liveness and readiness are held off meanwhile, and if startup fails for too long the container is restarted. After it passes, two probes run side by side and independently. Liveness: when it fails, the container is restarted. Readiness: when it fails, the Pod is taken out of the Service until it passes again. A Pod can be alive and not ready.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="430" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Startup gates the others; then liveness and readiness run side by side</text>
+<line x1="60" y1="400" x2="860" y2="400" stroke="#a0aec0" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="860.0" y="420.0" font-size="11" fill="#a0aec0" text-anchor="end" font-weight="normal" font-style="italic">time</text>
+<rect x="60" y="90" width="230" height="290" rx="12" fill="#9f7aea" fill-opacity="0.1" stroke="#9f7aea" stroke-width="2"/>
+<text x="175.0" y="118.0" font-size="14" fill="#9f7aea" text-anchor="middle" font-weight="bold">Startup probe</text>
+<text x="175.0" y="138.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">slow boot? give it time</text>
+<circle cx="100" cy="200" r="9" fill="#4a5568" stroke="#9f7aea"/>
+<circle cx="150" cy="200" r="9" fill="#4a5568" stroke="#9f7aea"/>
+<circle cx="200" cy="200" r="9" fill="#4a5568" stroke="#9f7aea"/>
+<circle cx="250" cy="200" r="9" fill="#9f7aea" stroke="#9f7aea"/>
+<text x="175.0" y="235.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">checks until it passes once</text>
+<text x="175.0" y="270.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">liveness and readiness</text>
+<text x="175.0" y="286.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">are held off meanwhile</text>
+<text x="175.0" y="340.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="bold">fails for too long:</text>
+<text x="175.0" y="356.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="normal">container restarted</text>
+<rect x="310" y="95" width="550" height="110" rx="12" fill="#4299e1" fill-opacity="0.08" stroke="#4299e1" stroke-width="2"/>
+<text x="330.0" y="120.0" font-size="14" fill="#4299e1" text-anchor="start" font-weight="bold">Liveness probe</text>
+<circle cx="345" cy="150" r="9" fill="#48bb78"/>
+<circle cx="400" cy="150" r="9" fill="#48bb78"/>
+<circle cx="455" cy="150" r="9" fill="#48bb78"/>
+<circle cx="510" cy="150" r="9" fill="#48bb78"/>
+<circle cx="565" cy="150" r="9" fill="#fc8181"/>
+<circle cx="620" cy="150" r="9" fill="#fc8181"/>
+<text x="330.0" y="188.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">alive: leave it</text>
+<text x="845.0" y="188.0" font-size="11" fill="#fc8181" text-anchor="end" font-weight="bold">fails: restart the container</text>
+<rect x="310" y="245" width="550" height="110" rx="12" fill="#48bb78" fill-opacity="0.08" stroke="#48bb78" stroke-width="2"/>
+<text x="330.0" y="270.0" font-size="14" fill="#48bb78" text-anchor="start" font-weight="bold">Readiness probe</text>
+<circle cx="345" cy="300" r="9" fill="#48bb78"/>
+<circle cx="400" cy="300" r="9" fill="#48bb78"/>
+<circle cx="455" cy="300" r="9" fill="#fc8181"/>
+<circle cx="510" cy="300" r="9" fill="#fc8181"/>
+<circle cx="565" cy="300" r="9" fill="#48bb78"/>
+<circle cx="620" cy="300" r="9" fill="#48bb78"/>
+<text x="330.0" y="338.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">ready: in the Service</text>
+<text x="845.0" y="338.0" font-size="11" fill="#fc8181" text-anchor="end" font-weight="bold">fails: out of the Service</text>
+<path d="M290,235 L310,150 M290,235 L310,300" fill="none" stroke="#9f7aea" stroke-width="2.5"/>
+<text x="600.0" y="380.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">independent: a Pod can be alive and not ready</text>
+</svg>

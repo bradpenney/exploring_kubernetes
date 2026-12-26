@@ -1,0 +1,236 @@
+{
+    "version": "https://jsonfeed.org/version/1.1",
+    "title": "Exploring Kubernetes",
+    "home_page_url": "https://k8s.bradpenney.io/",
+    "feed_url": "https://k8s.bradpenney.io/feed_json_updated.json",
+    "description": "A progressive journey through Kubernetes, from your first deployment to production operations.",
+    "icon": "https://k8s.bradpenney.io/images/exploring_kubernetes.png",
+    "authors": [
+        {
+            "name": "Brad Penney"
+        }
+    ],
+    "language": "en",
+    "items": [
+        {
+            "id": "https://k8s.bradpenney.io/",
+            "url": "https://k8s.bradpenney.io/",
+            "title": "Home",
+            "content_html": "A practical journey through Kubernetes for developers and platform engineers. Learn core concepts, kubectl, and Helm through real-world scenarios.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2025-07-13T07:55:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/overview/",
+            "url": "https://k8s.bradpenney.io/day_one/overview/",
+            "title": "Overview",
+            "content_html": "Developer-focused introduction to Kubernetes. Learn what K8s is, deploy your first application, and use the everyday kubectl commands safely.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-08T15:51:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/what_is_kubernetes/",
+            "url": "https://k8s.bradpenney.io/day_one/what_is_kubernetes/",
+            "title": "What Is Kubernetes?",
+            "content_html": "An easy-to-understand introduction to Kubernetes (K8s) for beginners. Learn about container orchestration, why it exists, and the benefits of using it.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-08T15:51:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/helm/access/",
+            "url": "https://k8s.bradpenney.io/day_one/helm/access/",
+            "title": "Getting Helm Access",
+            "content_html": "Install Helm 4 on macOS, Linux or Windows, confirm it reaches your cluster with your existing kubeconfig, and find charts in OCI registries and chart repositories.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-15T14:43:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/helm/commands/",
+            "url": "https://k8s.bradpenney.io/day_one/helm/commands/",
+            "title": "Essential Helm Commands",
+            "content_html": "The everyday Helm commands for inspecting, upgrading, previewing and rolling back releases, and how to tell a Helm problem from a job for kubectl.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-15T14:43:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/helm/first_deploy/",
+            "url": "https://k8s.bradpenney.io/day_one/helm/first_deploy/",
+            "title": "Your First Helm Deployment",
+            "content_html": "Install your first Helm chart from your team's CI pipeline or a third-party OCI registry, with a committed values file, then upgrade, roll back and remove it.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-15T14:43:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/helm/understanding/",
+            "url": "https://k8s.bradpenney.io/day_one/helm/understanding/",
+            "title": "Understanding What Helm Created",
+            "content_html": "How Helm turns a values file into running Kubernetes objects, where it keeps each release's history, and which layer to check when a release breaks.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-15T14:43:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/kubectl/access/",
+            "url": "https://k8s.bradpenney.io/day_one/kubectl/access/",
+            "title": "Getting kubectl Access",
+            "content_html": "Install kubectl, connect to your company's Kubernetes cluster with your own credentials, and verify access. Covers EKS, GKE, AKS, OIDC and on-prem.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-08T15:51:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/kubectl/commands/",
+            "url": "https://k8s.bradpenney.io/day_one/kubectl/commands/",
+            "title": "Essential kubectl Commands",
+            "content_html": "The everyday kubectl commands for inspecting, changing and debugging Pods, Deployments and Services, each labeled by risk, with real output.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-08T15:51:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/kubectl/first_deploy/",
+            "url": "https://k8s.bradpenney.io/day_one/kubectl/first_deploy/",
+            "title": "Your First Deployment",
+            "content_html": "Deploy your first containerized application to Kubernetes with kubectl. Step-by-step guide covering Pods, Services, and troubleshooting common issues.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-08T15:51:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/day_one/kubectl/understanding/",
+            "url": "https://k8s.bradpenney.io/day_one/kubectl/understanding/",
+            "title": "Understanding What Happened",
+            "content_html": "What kubectl apply really creates, and how Deployments, ReplicaSets, Pods and Services keep an app running, update it and find each other by label.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-15T14:43:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/efficiency/container_runtime/",
+            "url": "https://k8s.bradpenney.io/efficiency/container_runtime/",
+            "title": "The CRI: How kubelet Talks to Container Runtimes",
+            "content_html": "How kubelet talks to containerd or CRI-O through the CRI: the interface, the dockershim history, and the full path from apply to a running container.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-14T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/efficiency/overview/",
+            "url": "https://k8s.bradpenney.io/efficiency/overview/",
+            "title": "Overview",
+            "content_html": "Beyond the objects: how the container runtime interface runs containers, how the scheduler picks a Node, and how a cluster app reaches the internet.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-30T10:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/efficiency/scheduler/",
+            "url": "https://k8s.bradpenney.io/efficiency/scheduler/",
+            "title": "The Kubernetes Scheduler: How a Pod Picks a Node",
+            "content_html": "How kube-scheduler picks a Node: filtering, scoring, taints, affinity and preemption, and how to read the Events of a Pod stuck in Pending.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-26T10:30:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/efficiency/networking/cert_manager/",
+            "url": "https://k8s.bradpenney.io/efficiency/networking/cert_manager/",
+            "title": "cert-manager: Certificates as Cluster Resources",
+            "content_html": "Issuers, Certificates and one Gateway annotation: how cert-manager turns TLS issuance into desired state, and the debug chain for when it won't issue.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-09T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/efficiency/networking/external_dns/",
+            "url": "https://k8s.bradpenney.io/efficiency/networking/external_dns/",
+            "title": "Pointing Your Domain at the Cluster with external-dns",
+            "content_html": "The last manual step, automated: external-dns turns HTTPRoutes into DNS records, safely scoped and owned, in a cloud provider or DNS servers you run yourself.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-09T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/efficiency/networking/gateway_api/",
+            "url": "https://k8s.bradpenney.io/efficiency/networking/gateway_api/",
+            "title": "Gateway API with Traefik: The Standard Front Door",
+            "content_html": "How Gateway API splits the front door by owner (GatewayClass, Gateway, HTTPRoute, ReferenceGrant), wired end to end with Traefik, TLS included.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-09T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/essentials/architecture/",
+            "url": "https://k8s.bradpenney.io/essentials/architecture/",
+            "title": "Cluster Architecture",
+            "content_html": "A working model of a Kubernetes cluster: the control plane that decides, the nodes that run your Pods, and the reconcile loop that connects them.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-14T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/essentials/config_and_secrets/",
+            "url": "https://k8s.bradpenney.io/essentials/config_and_secrets/",
+            "title": "ConfigMaps and Secrets",
+            "content_html": "How ConfigMaps and Secrets keep configuration out of container images: env vars vs files, how updates reach Pods, and what a Secret protects.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-02-08T15:51:00-04:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://k8s.bradpenney.io/essentials/deployments/",
+            "url": "https://k8s.bradpenney.io/essentials/deployments/",
+            "title": "Deployments",
+            "content_html": "How Kubernetes Deployments manage ReplicaSets to scale, self-heal, roll out updates and roll back, and what a GitOps controller changes about each.",
+            "image": null,
+            "date_modified": "2026-12-26T20:43:08-04:00",
+            "date_published": "2026-07-19T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        }
+    ]
+}

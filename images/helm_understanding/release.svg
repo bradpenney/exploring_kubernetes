@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A dashed boundary marks the Helm release my-app. Inside it, the same objects you would write by hand: a Deployment that creates a ReplicaSet, which creates two Pods, and a Service that routes to them. Beside it, the release's history: one Secret per revision, named sh.helm.release.v1.my-app.v1, v2 and v3. helm upgrade, rollback and uninstall all read these Secrets, so never edit or delete them.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="50.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">A release is Helm's record of everything one install created</text>
+<rect x="50" y="80" width="560" height="390" rx="22" fill="#9f7aea" fill-opacity="0.07" stroke="#9f7aea" stroke-width="2.5" stroke-dasharray="10 6"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="80.0" y="110.0" font-size="14" fill="#9f7aea" text-anchor="start" font-weight="normal">Helm release: my-app</text>
+<ellipse cx="329.0" cy="195.0" rx="105.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="230.0,160.0 400.0,160.0 428.0,142.0 258.0,142.0" fill="#6587a2"/>
+<rect x="230.0" y="160.0" width="170.0" height="30.0" fill="#24547b"/>
+<rect x="230.0" y="160.0" width="170.0" height="30.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="400.0,190.0 400.0,160.0 428.0,142.0 428.0,172.0" fill="#132e43"/>
+<text x="325.0" y="175.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Deployment</text>
+<line x1="315" y1="195" x2="315" y2="235" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<ellipse cx="329.0" cy="290.0" rx="105.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="230.0,255.0 400.0,255.0 428.0,237.0 258.0,237.0" fill="#5e778b"/>
+<rect x="230.0" y="255.0" width="170.0" height="30.0" fill="#1a3d5a"/>
+<rect x="230.0" y="255.0" width="170.0" height="30.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="400.0,285.0 400.0,255.0 428.0,237.0 428.0,267.0" fill="#0e2131"/>
+<text x="325.0" y="270.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">ReplicaSet</text>
+<line x1="290" y1="292" x2="245" y2="345" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<line x1="345" y1="292" x2="390" y2="345" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<ellipse cx="265.5" cy="415.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="210.0,374.0 300.0,374.0 321.0,360.5 231.0,360.5" fill="#6a9a7e"/>
+<rect x="210.0" y="374.0" width="90.0" height="36.0" fill="#2b7048"/>
+<rect x="210.0" y="374.0" width="90.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="300.0,410.0 300.0,374.0 321.0,360.5 321.0,396.5" fill="#173d27"/>
+<polygon points="243.0,372.0 267.0,372.0 276.8,365.7 252.8,365.7" fill="#f8bb54"/>
+<rect x="243.0" y="372.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="243.0" y="372.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="267.0,394.0 267.0,372.0 276.8,365.7 276.8,387.7" fill="#865606"/>
+<ellipse cx="385.5" cy="415.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="330.0,374.0 420.0,374.0 441.0,360.5 351.0,360.5" fill="#6a9a7e"/>
+<rect x="330.0" y="374.0" width="90.0" height="36.0" fill="#2b7048"/>
+<rect x="330.0" y="374.0" width="90.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="420.0,410.0 420.0,374.0 441.0,360.5 441.0,396.5" fill="#173d27"/>
+<polygon points="363.0,372.0 387.0,372.0 396.8,365.7 372.8,365.7" fill="#f8bb54"/>
+<rect x="363.0" y="372.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="363.0" y="372.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="387.0,394.0 387.0,372.0 396.8,365.7 396.8,387.7" fill="#865606"/>
+<text x="325.0" y="445.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Pods</text>
+<ellipse cx="537.6" cy="415.0" rx="73.6" ry="6.5" fill="#000" fill-opacity="0.4"/>
+<polygon points="470.0,376.0 580.0,376.0 605.2,359.8 495.2,359.8" fill="#897ba6"/>
+<rect x="470.0" y="376.0" width="110.0" height="34.0" fill="#574380"/>
+<rect x="470.0" y="376.0" width="110.0" height="34.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="580.0,410.0 580.0,376.0 605.2,359.8 605.2,393.8" fill="#2f2446"/>
+<text x="533.0" y="392.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Service</text>
+<line x1="470" y1="400" x2="415" y2="395" stroke="#9f7aea" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="533.0" y="455.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">routes to the Pods</text>
+<text x="750.0" y="150.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Its history lives in</text>
+<text x="750.0" y="168.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Secrets, one per revision</text>
+<ellipse cx="760.5" cy="235.0" rx="106.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="660.0,204.0 840.0,204.0 861.0,190.5 681.0,190.5" fill="#808895"/>
+<rect x="660.0" y="204.0" width="180.0" height="26.0" fill="#4a5568"/>
+<rect x="660.0" y="204.0" width="180.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="840.0,230.0 840.0,204.0 861.0,190.5 861.0,216.5" fill="#282e39"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="758.0" y="222.0" font-size="10" fill="#e6e6e6" text-anchor="middle" font-weight="normal">sh.helm.release.v1.my-app.v1</text>
+<ellipse cx="760.5" cy="297.0" rx="106.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="660.0,266.0 840.0,266.0 861.0,252.5 681.0,252.5" fill="#808895"/>
+<rect x="660.0" y="266.0" width="180.0" height="26.0" fill="#4a5568"/>
+<rect x="660.0" y="266.0" width="180.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="840.0,292.0 840.0,266.0 861.0,252.5 861.0,278.5" fill="#282e39"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="758.0" y="284.0" font-size="10" fill="#e6e6e6" text-anchor="middle" font-weight="normal">sh.helm.release.v1.my-app.v2</text>
+<ellipse cx="760.5" cy="359.0" rx="106.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="660.0,328.0 840.0,328.0 861.0,314.5 681.0,314.5" fill="#808895"/>
+<rect x="660.0" y="328.0" width="180.0" height="26.0" fill="#4a5568"/>
+<rect x="660.0" y="328.0" width="180.0" height="26.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="840.0,354.0 840.0,328.0 861.0,314.5 861.0,340.5" fill="#282e39"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="758.0" y="346.0" font-size="10" fill="#e6e6e6" text-anchor="middle" font-weight="normal">sh.helm.release.v1.my-app.v3</text>
+<text x="750.0" y="410.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">helm upgrade, rollback and</text>
+<text x="750.0" y="426.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">uninstall all read these:</text>
+<text x="750.0" y="442.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="bold">never edit or delete them</text>
+</svg>

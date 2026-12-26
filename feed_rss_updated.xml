@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xml-stylesheet type="text/xsl" href="rss.xsl"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    
+    <title>Exploring Kubernetes</title>
+    <description>A progressive journey through Kubernetes, from your first deployment to production operations.</description>
+    <link>https://k8s.bradpenney.io/</link>
+    <atom:link href="https://k8s.bradpenney.io/feed_rss_updated.xml" rel="self" type="application/rss+xml" />
+
+    
+    <managingEditor>Brad Penney</managingEditor>
+    
+    <language>en</language>
+
+    
+    <pubDate>Sat, 26 Dec 2026 20:43:57 -0000</pubDate>
+    <lastBuildDate>Sat, 26 Dec 2026 20:43:57 -0000</lastBuildDate>
+    <ttl>1440</ttl>
+
+    
+    <generator>MkDocs RSS plugin - v1.19.0</generator>
+
+    
+    
+    <image>
+      <url>https://k8s.bradpenney.io/images/exploring_kubernetes.png</url>
+      <title>Exploring Kubernetes</title>
+      <link>https://k8s.bradpenney.io/</link>
+    </image>
+    
+
+    
+    
+    <item>
+      <title>Home</title>
+      
+      
+      
+      
+        
+      
+      <description>A practical journey through Kubernetes for developers and platform engineers. Learn core concepts, kubectl, and Helm through real-world scenarios.</description>
+      <link>https://k8s.bradpenney.io/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Overview</title>
+      
+      
+      
+      
+        
+      
+      <description>Developer-focused introduction to Kubernetes. Learn what K8s is, deploy your first application, and use the everyday kubectl commands safely.</description>
+      <link>https://k8s.bradpenney.io/day_one/overview/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/overview/</guid>
+      
+    </item>
+    
+    <item>
+      <title>What Is Kubernetes?</title>
+      
+      
+      
+      
+        
+      
+      <description>An easy-to-understand introduction to Kubernetes (K8s) for beginners. Learn about container orchestration, why it exists, and the benefits of using it.</description>
+      <link>https://k8s.bradpenney.io/day_one/what_is_kubernetes/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/what_is_kubernetes/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Getting Helm Access</title>
+      
+      
+      
+      
+        
+      
+      <description>Install Helm 4 on macOS, Linux or Windows, confirm it reaches your cluster with your existing kubeconfig, and find charts in OCI registries and chart repositories.</description>
+      <link>https://k8s.bradpenney.io/day_one/helm/access/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/helm/access/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Essential Helm Commands</title>
+      
+      
+      
+      
+        
+      
+      <description>The everyday Helm commands for inspecting, upgrading, previewing and rolling back releases, and how to tell a Helm problem from a job for kubectl.</description>
+      <link>https://k8s.bradpenney.io/day_one/helm/commands/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/helm/commands/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Your First Helm Deployment</title>
+      
+      
+      
+      
+        
+      
+      <description>Install your first Helm chart from your team&#39;s CI pipeline or a third-party OCI registry, with a committed values file, then upgrade, roll back and remove it.</description>
+      <link>https://k8s.bradpenney.io/day_one/helm/first_deploy/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/helm/first_deploy/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Understanding What Helm Created</title>
+      
+      
+      
+      
+        
+      
+      <description>How Helm turns a values file into running Kubernetes objects, where it keeps each release&#39;s history, and which layer to check when a release breaks.</description>
+      <link>https://k8s.bradpenney.io/day_one/helm/understanding/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/helm/understanding/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Getting kubectl Access</title>
+      
+      
+      
+      
+        
+      
+      <description>Install kubectl, connect to your company&#39;s Kubernetes cluster with your own credentials, and verify access. Covers EKS, GKE, AKS, OIDC and on-prem.</description>
+      <link>https://k8s.bradpenney.io/day_one/kubectl/access/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/kubectl/access/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Essential kubectl Commands</title>
+      
+      
+      
+      
+        
+      
+      <description>The everyday kubectl commands for inspecting, changing and debugging Pods, Deployments and Services, each labeled by risk, with real output.</description>
+      <link>https://k8s.bradpenney.io/day_one/kubectl/commands/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/kubectl/commands/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Your First Deployment</title>
+      
+      
+      
+      
+        
+      
+      <description>Deploy your first containerized application to Kubernetes with kubectl. Step-by-step guide covering Pods, Services, and troubleshooting common issues.</description>
+      <link>https://k8s.bradpenney.io/day_one/kubectl/first_deploy/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/kubectl/first_deploy/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Understanding What Happened</title>
+      
+      
+      
+      
+        
+      
+      <description>What kubectl apply really creates, and how Deployments, ReplicaSets, Pods and Services keep an app running, update it and find each other by label.</description>
+      <link>https://k8s.bradpenney.io/day_one/kubectl/understanding/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/day_one/kubectl/understanding/</guid>
+      
+    </item>
+    
+    <item>
+      <title>The CRI: How kubelet Talks to Container Runtimes</title>
+      
+      
+      
+      
+        
+      
+      <description>How kubelet talks to containerd or CRI-O through the CRI: the interface, the dockershim history, and the full path from apply to a running container.</description>
+      <link>https://k8s.bradpenney.io/efficiency/container_runtime/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/efficiency/container_runtime/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Overview</title>
+      
+      
+      
+      
+        
+      
+      <description>Beyond the objects: how the container runtime interface runs containers, how the scheduler picks a Node, and how a cluster app reaches the internet.</description>
+      <link>https://k8s.bradpenney.io/efficiency/overview/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/efficiency/overview/</guid>
+      
+    </item>
+    
+    <item>
+      <title>The Kubernetes Scheduler: How a Pod Picks a Node</title>
+      
+      
+      
+      
+        
+      
+      <description>How kube-scheduler picks a Node: filtering, scoring, taints, affinity and preemption, and how to read the Events of a Pod stuck in Pending.</description>
+      <link>https://k8s.bradpenney.io/efficiency/scheduler/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/efficiency/scheduler/</guid>
+      
+    </item>
+    
+    <item>
+      <title>cert-manager: Certificates as Cluster Resources</title>
+      
+      
+      
+      
+        
+      
+      <description>Issuers, Certificates and one Gateway annotation: how cert-manager turns TLS issuance into desired state, and the debug chain for when it won&#39;t issue.</description>
+      <link>https://k8s.bradpenney.io/efficiency/networking/cert_manager/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/efficiency/networking/cert_manager/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Pointing Your Domain at the Cluster with external-dns</title>
+      
+      
+      
+      
+        
+      
+      <description>The last manual step, automated: external-dns turns HTTPRoutes into DNS records, safely scoped and owned, in a cloud provider or DNS servers you run yourself.</description>
+      <link>https://k8s.bradpenney.io/efficiency/networking/external_dns/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/efficiency/networking/external_dns/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Gateway API with Traefik: The Standard Front Door</title>
+      
+      
+      
+      
+        
+      
+      <description>How Gateway API splits the front door by owner (GatewayClass, Gateway, HTTPRoute, ReferenceGrant), wired end to end with Traefik, TLS included.</description>
+      <link>https://k8s.bradpenney.io/efficiency/networking/gateway_api/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/efficiency/networking/gateway_api/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Cluster Architecture</title>
+      
+      
+      
+      
+        
+      
+      <description>A working model of a Kubernetes cluster: the control plane that decides, the nodes that run your Pods, and the reconcile loop that connects them.</description>
+      <link>https://k8s.bradpenney.io/essentials/architecture/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/essentials/architecture/</guid>
+      
+    </item>
+    
+    <item>
+      <title>ConfigMaps and Secrets</title>
+      
+      
+      
+      
+        
+      
+      <description>How ConfigMaps and Secrets keep configuration out of container images: env vars vs files, how updates reach Pods, and what a Secret protects.</description>
+      <link>https://k8s.bradpenney.io/essentials/config_and_secrets/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/essentials/config_and_secrets/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Deployments</title>
+      
+      
+      
+      
+        
+      
+      <description>How Kubernetes Deployments manage ReplicaSets to scale, self-heal, roll out updates and roll back, and what a GitOps controller changes about each.</description>
+      <link>https://k8s.bradpenney.io/essentials/deployments/</link>
+      <pubDate>Sat, 26 Dec 2026 20:43:08 -0400</pubDate>
+      <source url="https://k8s.bradpenney.io/feed_rss_updated.xml">Exploring Kubernetes</source>
+      
+      <guid isPermaLink="true">https://k8s.bradpenney.io/essentials/deployments/</guid>
+      
+    </item>
+    
+  </channel>
+</rss>

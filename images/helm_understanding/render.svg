@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A chart template has blanks such as replicas: {{ .Values.replicaCount }} and image: {{ .Values.image.tag }}. Your values.yaml sets replicaCount: 2 and image tag 1.21. Helm renders the two together on your machine into plain Kubernetes YAML, replicas: 2 and the 1.21 image, and that plain YAML is what reaches the cluster, which runs 2 Pods.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="50.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Helm fills in the blanks on your machine; the cluster only sees plain YAML</text>
+<rect x="40" y="90" width="330" height="124" rx="10" fill="#1a202c" stroke="#4299e1" stroke-width="2"/>
+<text x="54.0" y="114.0" font-size="12" fill="#4299e1" text-anchor="start" font-weight="bold">Chart template (the blueprint)</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="138.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="normal">kind: Deployment</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="158.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="normal">spec:</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="178.0" font-size="12" fill="#fbbf24" text-anchor="start" font-weight="normal">  replicas: {{ .Values.replicaCount }}</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="198.0" font-size="12" fill="#fbbf24" text-anchor="start" font-weight="normal">  image: {{ .Values.image.tag }}</text>
+<rect x="40" y="290" width="330" height="104" rx="10" fill="#1a202c" stroke="#9f7aea" stroke-width="2"/>
+<text x="54.0" y="314.0" font-size="12" fill="#9f7aea" text-anchor="start" font-weight="bold">Your values.yaml (your settings)</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="338.0" font-size="12" fill="#fbbf24" text-anchor="start" font-weight="normal">replicaCount: 2</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="358.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="normal">image:</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="54.0" y="378.0" font-size="12" fill="#fbbf24" text-anchor="start" font-weight="normal">  tag: "1.21"</text>
+<line x1="375" y1="160" x2="425" y2="215" stroke="#4299e1" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="375" y1="330" x2="425" y2="265" stroke="#9f7aea" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="460" cy="240" r="64" fill="url(#glow)"/>
+<circle cx="460" cy="240" r="30" fill="url(#vball)"/>
+<text x="460.0" y="300.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">helm renders</text>
+<text x="460.0" y="318.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">on your machine</text>
+<line x1="495" y1="240" x2="535" y2="240" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="545" y="160" width="210" height="124" rx="10" fill="#1a202c" stroke="#48bb78" stroke-width="2"/>
+<text x="559.0" y="184.0" font-size="12" fill="#48bb78" text-anchor="start" font-weight="bold">Plain Kubernetes YAML</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="559.0" y="208.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="normal">kind: Deployment</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="559.0" y="228.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="normal">spec:</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="559.0" y="248.0" font-size="12" fill="#fbbf24" text-anchor="start" font-weight="normal">  replicas: 2</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="559.0" y="268.0" font-size="12" fill="#fbbf24" text-anchor="start" font-weight="normal">  image: …:1.21</text>
+<line x1="650" y1="290" x2="650" y2="345" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="600.5" cy="425.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="545.0,384.0 635.0,384.0 656.0,370.5 566.0,370.5" fill="#6a9a7e"/>
+<rect x="545.0" y="384.0" width="90.0" height="36.0" fill="#2b7048"/>
+<rect x="545.0" y="384.0" width="90.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="635.0,420.0 635.0,384.0 656.0,370.5 656.0,406.5" fill="#173d27"/>
+<polygon points="578.0,382.0 602.0,382.0 611.8,375.7 587.8,375.7" fill="#f8bb54"/>
+<rect x="578.0" y="382.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="578.0" y="382.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="602.0,404.0 602.0,382.0 611.8,375.7 611.8,397.7" fill="#865606"/>
+<ellipse cx="720.5" cy="425.0" rx="61.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="665.0,384.0 755.0,384.0 776.0,370.5 686.0,370.5" fill="#6a9a7e"/>
+<rect x="665.0" y="384.0" width="90.0" height="36.0" fill="#2b7048"/>
+<rect x="665.0" y="384.0" width="90.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="755.0,420.0 755.0,384.0 776.0,370.5 776.0,406.5" fill="#173d27"/>
+<polygon points="698.0,382.0 722.0,382.0 731.8,375.7 707.8,375.7" fill="#f8bb54"/>
+<rect x="698.0" y="382.0" width="24.0" height="22.0" fill="#f59e0b"/>
+<rect x="698.0" y="382.0" width="24.0" height="22.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="722.0,404.0 722.0,382.0 731.8,375.7 731.8,397.7" fill="#865606"/>
+<text x="800.0" y="400.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">2 Pods</text>
+<text x="800.0" y="418.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">in the cluster</text>
+</svg>

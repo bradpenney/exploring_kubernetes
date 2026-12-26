@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>kubectl get pods, then read the STATUS column. CrashLoopBackOff: the container started, then crashed; run kubectl logs --previous to read its last output, and check whether its Last State is OOMKilled: if yes, the memory limit killed it; if not, it is the app's own error. Pending: the scheduler rejected every node; run kubectl describe pod and read the Events. ImagePullBackOff: a registry or image problem, such as the name, tag or credentials; run kubectl describe pod. Running but unresponsive: an application problem, not a Kubernetes one; use kubectl logs or kubectl exec.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Read the STATUS column; each one points to a different place to look</text>
+<rect x="300" y="72" width="300" height="44" rx="10" fill="#1a202c" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="100.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="normal">kubectl get pods</text>
+<path d="M450,118 C450,150 125,140 125,170" fill="none" stroke="#fc8181" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="25" y="178" width="200" height="40" rx="20" fill="#713a3a" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="125.0" y="203.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">CrashLoopBackOff</text>
+<line x1="125" y1="222" x2="125" y2="252" stroke="#fc8181" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="25" y="258" width="200" height="36" rx="8" fill="#1a202c" stroke="#fc8181"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="125.0" y="281.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="normal">kubectl logs --previous</text>
+<text x="125.0" y="318.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">started, then crashed:</text>
+<text x="125.0" y="334.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">read the last output</text>
+<path d="M450,118 C450,150 342,140 342,170" fill="none" stroke="#d69e2e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="242" y="178" width="200" height="40" rx="20" fill="#604714" stroke="#d69e2e" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="342.0" y="203.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Pending</text>
+<line x1="342" y1="222" x2="342" y2="252" stroke="#d69e2e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="242" y="258" width="200" height="36" rx="8" fill="#1a202c" stroke="#d69e2e"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="342.0" y="281.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="normal">kubectl describe pod</text>
+<text x="342.0" y="318.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">the scheduler rejected</text>
+<text x="342.0" y="334.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">every node: read Events</text>
+<path d="M450,118 C450,150 559,140 559,170" fill="none" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="459" y="178" width="200" height="40" rx="20" fill="#473669" stroke="#9f7aea" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="559.0" y="203.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">ImagePullBackOff</text>
+<line x1="559" y1="222" x2="559" y2="252" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="459" y="258" width="200" height="36" rx="8" fill="#1a202c" stroke="#9f7aea"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="559.0" y="281.0" font-size="11" fill="#9f7aea" text-anchor="middle" font-weight="normal">kubectl describe pod</text>
+<text x="559.0" y="318.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">registry or image</text>
+<text x="559.0" y="334.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">problem: name, tag, auth</text>
+<path d="M450,118 C450,150 776,140 776,170" fill="none" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="676" y="178" width="200" height="40" rx="20" fill="#1d4465" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="776.0" y="203.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Running, unresponsive</text>
+<line x1="776" y1="222" x2="776" y2="252" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="676" y="258" width="200" height="36" rx="8" fill="#1a202c" stroke="#4299e1"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="776.0" y="281.0" font-size="11" fill="#4299e1" text-anchor="middle" font-weight="normal">kubectl logs / exec</text>
+<text x="776.0" y="318.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">an app problem,</text>
+<text x="776.0" y="334.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">not a Kubernetes one</text>
+<line x1="125" y1="350" x2="125" y2="380" stroke="#fc8181" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="25" y="386" width="420" height="62" rx="10" fill="#1a202c" stroke="#fc8181" stroke-dasharray="6 4"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="40.0" y="410.0" font-size="12" fill="#fc8181" text-anchor="start" font-weight="normal">Last State: OOMKilled ?</text>
+<text x="40.0" y="432.0" font-size="11" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">yes: the memory limit killed it · no: the app's own error</text>
+</svg>
