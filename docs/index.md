@@ -63,12 +63,6 @@ Three tiers follow Day One. Essentials and Efficiency each have an overview page
 
     The platform underneath: the Container Runtime Interface (CRI, how Kubernetes hands containers to the software that runs them), the scheduler, and putting a cluster app on the real internet with Gateway API (routing traffic in), cert-manager (certificates) and external-dns (DNS records).
 
--   :material-target: **Mastery** *(in progress)*
-
-    ---
-
-    Production Kubernetes: Storage & State, Scheduling & Security, and Production Operations, for running clusters that other teams depend on.
-
 </div>
 
 ## Deep Dives
